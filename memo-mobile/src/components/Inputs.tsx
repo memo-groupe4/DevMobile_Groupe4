@@ -39,15 +39,46 @@ export function SearchBar({ placeholder, value, onChangeText, onSubmit, onPress,
   return onPress ? <Pressable onPress={onPress}>{field}</Pressable> : field;
 }
 
+type FieldProps = {
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  secure?: boolean;
+  email?: boolean;
+  onSubmit?: () => void;
+};
+
+// Champ de formulaire (connexion, titre d'un document)
+export function TextField({ value, onChangeText, placeholder, secure, email, onSubmit }: FieldProps) {
+  return (
+    <View style={styles.field}>
+      <TextInput
+        style={styles.input}
+        placeholder={placeholder}
+        placeholderTextColor={C.text3}
+        value={value}
+        onChangeText={onChangeText}
+        secureTextEntry={secure}
+        keyboardType={email ? 'email-address' : 'default'}
+        autoCapitalize={email || secure ? 'none' : 'sentences'}
+        autoCorrect={!email && !secure}
+        onSubmitEditing={onSubmit}
+      />
+    </View>
+  );
+}
+
 type ChatInputProps = {
   value: string;
   onChangeText: (t: string) => void;
   onSend: () => void;
   offline?: boolean;
+  /** Fourni pendant la rédaction : le bouton d'envoi devient « arrêter ». */
+  onStop?: () => void;
 };
 
 // Zone de saisie de la conversation
-export function ChatInput({ value, onChangeText, onSend, offline }: ChatInputProps) {
+export function ChatInput({ value, onChangeText, onSend, offline, onStop }: ChatInputProps) {
   return (
     <View style={styles.chat}>
       {offline ? <Icon name="cloud-offline-outline" size={20} color={C.warningInk} /> : null}
@@ -58,8 +89,13 @@ export function ChatInput({ value, onChangeText, onSend, offline }: ChatInputPro
         value={value}
         onChangeText={onChangeText}
         multiline
+        maxLength={1000}
       />
-      <IconButton icon={offline ? 'file-tray-outline' : 'send'} variant={offline ? 'soft' : 'primary'} onPress={onSend} />
+      {onStop ? (
+        <IconButton icon="stop" variant="soft" onPress={onStop} />
+      ) : (
+        <IconButton icon={offline ? 'file-tray-outline' : 'send'} variant={offline ? 'soft' : 'primary'} onPress={onSend} />
+      )}
     </View>
   );
 }
@@ -91,6 +127,10 @@ const styles = StyleSheet.create({
   chat: {
     borderRadius: 30, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 5, paddingVertical: 5
+  },
+  field: {
+    height: 52, borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, alignSelf: 'stretch'
   },
   area: { borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, padding: 14, gap: 8 }
 });

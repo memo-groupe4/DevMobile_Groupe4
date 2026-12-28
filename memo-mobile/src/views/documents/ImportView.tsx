@@ -4,47 +4,104 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import AppText from '@/components/AppText';
 import { AppButton } from '@/components/Buttons';
 import { Card, Divider } from '@/components/Cards';
-import { BackHeader, Screen } from '@/components/Layout';
-import { FileIcon, Note, ProcessingStepper, ProgressBar, StatusPill } from '@/components/Status';
+import { TextField } from '@/components/Inputs';
+import { BackHeader, Screen, SectionLabel } from '@/components/Layout';
+import { RadioList } from '@/components/Selection';
+import { FileIcon, Note, ProcessingStepper, StatusPill } from '@/components/Status';
+import { api } from '@/api';
+import type { EtatTraitement } from '@/api/types';
+import { libraryService } from '@/services/library.service';
 import { notify } from '@/services/notify.service';
+import { useStored } from '@/services/store';
+import { syncNow } from '@/services/sync.service';
+import { uploadDocument } from '@/services/upload.service';
 import { C } from '@/theme';
 
-// Suivi de l'import : OCR, segmentation, indexation
+/** Étape affichée selon l'état renvoyé par le serveur. */
+const STEP: Record<EtatTraitement, number> = { en_attente: 1, ocr: 1, segmentation: 2, indexation: 3, disponible: 5, erreur: 1 };
+
+// Import : choix de l'espace, envoi, puis suivi du traitement (OCR, segmentation, indexation)
 export default function ImportView() {
   const router = useRouter();
-  const { name = 'TP_Réseaux.pdf' } = useLocalSearchParams<{ name?: string }>();
-  const [step, setStep] = useState(1);
-  const isImage = /\.(jpe?g|png|heic)$/i.test(name);
+  const { uri, name = 'document.pdf', mime = 'application/pdf' } = useLocalSearchParams<{ uri?: string; name?: string; mime?: string }>();
+  const { data: spaces } = useStored(() => libraryService.spaces(), []);
+  const [space, setSpace] = useState(0);
+  const [title, setTitle] = useState(name.replace(/\.[^.]+$/, ''));
+  const [sending, setSending] = useState(false);
+  const [documentId, setDocumentId] = useState<string | null>(null);
+  const [state, setState] = useState<EtatTraitement>('en_attente');
+  const [error, setError] = useState('');
+  const isImage = mime.startsWith('image/');
+  const finished = state === 'disponible' || state === 'erreur';
 
-  useEffect(() => {
-    if (step >= 5) {
-      notify('Document disponible pour Mémo');
-      return;
+  const send = async () => {
+    const target = spaces[space];
+    if (!uri || !target) return;
+    setSending(true);
+    setError('');
+    try {
+      const doc = await uploadDocument({ uri, name, mimeType: mime }, target.id, title.trim() || name);
+      setDocumentId(doc.id);
+      setState(doc.version_courante?.etat ?? 'en_attente');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSending(false);
     }
-    const t = setTimeout(() => setStep((s) => s + 1), 1500);
-    return () => clearTimeout(t);
-  }, [step]);
+  };
 
-  const percent = Math.min(100, step * 20);
+  // Suit le traitement fait par le serveur
+  useEffect(() => {
+    if (!documentId || finished) return;
+    const timer = setInterval(async () => {
+      try {
+        const doc = await api.document(documentId);
+        const next = doc.version_courante?.etat ?? 'en_attente';
+        setState(next);
+        if (next === 'erreur') setError(doc.version_courante?.derniere_erreur ?? 'Le traitement a échoué.');
+        if (next === 'disponible') {
+          notify('Document disponible pour Mémo');
+          syncNow();
+        }
+      } catch {
+        // réseau coupé : on réessaie au prochain tour
+      }
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [documentId, finished]);
 
   return (
-    <Screen gap={16} footer={<AppButton title="Retour à mes documents" type="secondary" onPress={() => router.navigate('/documents')} />}>
-      <BackHeader title={step >= 5 ? 'Import terminé' : 'Import en cours'} subtitle="Espace : Cours" />
+    <Screen gap={16} footer={documentId ? <AppButton title="Retour à mes documents" type="secondary" onPress={() => router.navigate('/documents')} />
+      : <AppButton title={sending ? 'Envoi en cours…' : 'Envoyer le document'} icon="cloud-upload-outline" disabled={sending || !uri || !spaces.length} onPress={send} />}>
+      <BackHeader title={!documentId ? 'Importer un document' : finished ? 'Import terminé' : 'Traitement en cours'} />
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <FileIcon type={isImage ? 'Image' : 'PDF'} />
           <View style={{ flex: 1 }}>
             <AppText variant="title" numberOfLines={1}>{name}</AppText>
-            <AppText variant="caption" color={C.text2}>Espace : Cours</AppText>
+            <AppText variant="caption" color={C.text2}>Espace : {spaces[space]?.nom ?? '—'}</AppText>
           </View>
-          <AppText variant="captionM" color={C.pInk}>{percent} %</AppText>
         </View>
-        <ProgressBar value={percent} />
-        {step >= 5 ? <StatusPill type="success" label="Disponible pour vos questions" /> : null}
-        <Divider />
-        <ProcessingStepper step={step} />
+        {documentId ? (
+          <>
+            {state === 'disponible' ? <StatusPill type="success" label="Disponible pour vos questions" /> : null}
+            <Divider />
+            <ProcessingStepper step={STEP[state]} error={state === 'erreur'} />
+          </>
+        ) : null}
       </Card>
-      <Note>Vous pouvez quitter cet écran : une notification vous préviendra quand le document sera disponible.</Note>
+      {error ? <Note icon="alert-circle-outline" warn>{error}</Note> : null}
+      {!documentId ? (
+        <>
+          <SectionLabel>Titre</SectionLabel>
+          <TextField value={title} onChangeText={setTitle} placeholder="Titre du document" />
+          <SectionLabel>Espace de destination</SectionLabel>
+          {spaces.length ? <RadioList options={spaces.map((s) => s.nom)} selected={space} onChange={setSpace} />
+            : <Note>Aucun espace accessible. Synchronisez vos données puis réessayez.</Note>}
+        </>
+      ) : (
+        <Note>Vous pouvez quitter cet écran : le traitement continue sur le serveur.</Note>
+      )}
     </Screen>
   );
 }

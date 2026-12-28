@@ -3,13 +3,15 @@ import { ActivityIndicator, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import AppText from '@/components/AppText';
+import { AppButton } from '@/components/Buttons';
 import { Card } from '@/components/Cards';
 import { IMAGES, Screen } from '@/components/Layout';
 import { IconTile } from '@/components/Status';
-import { syncService } from '@/services/sync.service';
+import { authService } from '@/services/auth.service';
+import { syncNow } from '@/services/sync.service';
 import { C, SHADOW } from '@/theme';
 
-const STEPS = ['Identité Google vérifiée', 'Rattachement à votre école', 'Synchronisation de vos documents'];
+const STEPS = ['Identité vérifiée', 'Rattachement à votre école', 'Synchronisation de vos documents'];
 
 // Vérification du compte puis synchronisation automatique des données
 export default function VerificationView() {
@@ -19,18 +21,18 @@ export default function VerificationView() {
   useEffect(() => {
     let active = true;
     const run = async () => {
-      setDone(2);
-      const start = Date.now();
-      await syncService.syncAll();
-      const wait = Math.max(0, 2000 - (Date.now() - start));
-      setTimeout(() => {
-        if (!active) return;
-        setDone(3);
-        router.replace('/home');
-      }, wait);
+      // Le serveur vient de vérifier le jeton ; on relit les droits puis on synchronise
+      await authService.refreshProfile();
+      if (active) setDone(2);
+      await syncNow();
+      if (!active) return;
+      setDone(3);
+      router.replace('/home');
     };
-    run();
-    return () => { active = false; };
+    run().catch(() => active && router.replace('/home'));
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   return (
@@ -53,6 +55,7 @@ export default function VerificationView() {
           </View>
         ))}
       </Card>
+      <AppButton title="Continuer sans attendre" type="ghost" small full={false} onPress={() => router.replace('/home')} />
     </Screen>
   );
 }

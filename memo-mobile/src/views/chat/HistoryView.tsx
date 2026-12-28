@@ -5,69 +5,87 @@ import AppText from '@/components/AppText';
 import { Card, ConversationCard } from '@/components/Cards';
 import { SearchBar } from '@/components/Inputs';
 import { AppHeader, PageTitle, Screen } from '@/components/Layout';
+import { confirmDelete } from '@/components/Sheets';
 import { FilterChips, Segmented } from '@/components/Selection';
 import { EmptyState, IconTile, StatusPill } from '@/components/Status';
-import type { Conversation, SavedAnswer } from '@/models';
-import { dbService } from '@/services/db.service';
-import { CONVERSATIONS, SAVED } from '@/services/mock.data';
-import { confirm, notify } from '@/services/notify.service';
-import { useCollection } from '@/services/sync.service';
+import { normalize } from '@/services/db.service';
+import { historyService } from '@/services/history.service';
+import { networkService } from '@/services/network.service';
+import { notify } from '@/services/notify.service';
+import { useStored } from '@/services/store';
+import { syncNow } from '@/services/sync.service';
+import { PERMISSIONS, useProfile } from '@/services/auth.service';
 import { C } from '@/theme';
+import { daysAgo, formatDate } from '@/utils/format';
 
 const PERIODES = [{ label: 'Tous' }, { label: 'Aujourd’hui' }, { label: 'Cette semaine' }, { label: 'Ce mois' }];
+const MAX_DAYS = [Infinity, 0, 6, 30];
 
 // Historique des conversations et réponses sauvegardées
 export default function HistoryView() {
   const router = useRouter();
+  const { can } = useProfile();
   const [tab, setTab] = useState(0);
   const [periode, setPeriode] = useState(0);
   const [search, setSearch] = useState('');
-  const conversations = useCollection<Conversation>('conversations', CONVERSATIONS);
-  const saved = useCollection<SavedAnswer>('saved', SAVED);
+  const { data: conversations } = useStored(() => historyService.conversations(), []);
+  const { data: saved } = useStored(() => historyService.saved(), []);
 
-  const filtre = (texte: string) => texte.toLowerCase().includes(search.toLowerCase());
-  const convs = conversations.items.filter((c) => {
-    if (!filtre(c.titre)) return false;
-    if (periode === 1) return c.date.startsWith('Aujourd');
-    if (periode === 2) return c.date.startsWith('Aujourd') || c.date.startsWith('Hier');
-    return true;
-  });
+  const filtre = (texte: string) => normalize(texte).includes(normalize(search));
+  const convs = conversations.filter((c) => filtre(`${c.titre} ${c.apercu}`) && daysAgo(c.mis_a_jour_a) <= MAX_DAYS[periode]);
+
+  const remove = async (ids: string[]) => {
+    if (!(await networkService.isOnline())) return notify('La suppression nécessite une connexion');
+    try {
+      for (const id of ids) await historyService.delete(id);
+      notify(ids.length > 1 ? 'Historique effacé' : 'Conversation supprimée');
+    } catch (e) {
+      notify((e as Error).message);
+    }
+    syncNow();
+  };
 
   const clearHistory = () =>
-    confirm('Effacer l’historique ?', 'Toutes vos conversations seront supprimées de cet appareil et de votre compte.', 'Effacer', async () => {
-      await dbService.clear('conversations');
-      conversations.setItems([]);
-      notify('Historique effacé');
-    });
+    confirmDelete('Effacer l’historique ?', 'Toutes vos conversations seront supprimées de cet appareil et de votre compte.',
+      () => remove(conversations.map((c) => c.id)));
 
   return (
     <Screen gap={18}>
-      <AppHeader action="trash-outline" onAction={clearHistory} />
+      <AppHeader action={conversations.length ? 'trash-outline' : undefined} onAction={clearHistory} />
       <PageTitle title="Historique" subtitle="Retrouvez vos anciennes conversations avec Mémo." />
       <SearchBar placeholder={tab === 0 ? 'Rechercher dans l’historique…' : 'Rechercher une réponse…'} value={search} onChangeText={setSearch} />
       <Segmented options={['Conversations', 'Sauvegardées']} selected={tab} onChange={setTab} />
       {tab === 0 ? (
         <>
           <FilterChips chips={PERIODES} selected={periode} onChange={setPeriode} />
-          {convs.length === 0 ? <EmptyState icon="chatbubbles-outline" title="Aucune conversation" description="Posez une question à Mémo depuis l’accueil." /> : null}
-          {convs.map((c) => (
-            <ConversationCard key={c.id} conv={c} onPress={() => router.navigate({ pathname: '/chat', params: { id: String(c.id) } })} />
-          ))}
+          {!can(PERMISSIONS.history) ? (
+            <EmptyState icon="lock-closed-outline" title="Historique non autorisé" description="Votre rôle ne permet pas de consulter l’historique." />
+          ) : convs.length === 0 ? (
+            <EmptyState icon="chatbubbles-outline" title="Aucune conversation" description="Posez une question à Mémo depuis l’accueil." />
+          ) : (
+            convs.map((c) => (
+              <ConversationCard key={c.id} conv={c}
+                onPress={() => router.navigate({ pathname: '/chat', params: { id: c.id } })}
+                onLongPress={() => confirmDelete('Supprimer cette conversation ?', c.titre, () => remove([c.id]))} />
+            ))
+          )}
         </>
+      ) : saved.length === 0 ? (
+        <EmptyState icon="bookmark-outline" title="Aucune réponse enregistrée" description="Enregistrez une réponse pour la retrouver ici." />
       ) : (
-        saved.items.filter((s) => filtre(s.titre)).map((s) => (
-          <Card key={s.id} onPress={() => router.navigate({ pathname: '/chat', params: { id: '1' } })}>
+        saved.filter((s) => filtre(s.message.question)).map((s) => (
+          <Card key={s.message.id} onPress={() => router.navigate({ pathname: '/chat', params: { id: s.message.conversation_id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <IconTile icon="bookmark-outline" bg={s.sourceDisponible ? C.bleu : C.orange} color={s.sourceDisponible ? C.p500 : C.warningInk} size={40} radius={12} iconSize={20} />
+              <IconTile icon="bookmark-outline" bg={s.offline ? C.bleu : C.orange} color={s.offline ? C.p500 : C.warningInk} size={40} radius={12} iconSize={20} />
               <View style={{ flex: 1 }}>
-                <AppText variant="title">{s.titre}</AppText>
-                <AppText variant="caption" color={C.text2}>{s.date}</AppText>
+                <AppText variant="title">{s.message.question}</AppText>
+                <AppText variant="caption" color={C.text2}>Enregistrée · {formatDate(s.savedAt)}</AppText>
               </View>
             </View>
-            <AppText variant="caption" color={C.text2} numberOfLines={2}>{s.extrait}</AppText>
+            <AppText variant="caption" color={C.text2} numberOfLines={2}>{s.message.reponse}</AppText>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <StatusPill type={s.sourceDisponible ? 'success' : 'warning'} label={s.sourceDisponible ? 'Disponible hors ligne' : 'Source n’est plus disponible'} />
-              <AppText variant="label" color={C.text3}>{s.references} référence{s.references > 1 ? 's' : ''}</AppText>
+              <StatusPill type={s.offline ? 'success' : 'warning'} label={s.offline ? 'Disponible hors ligne' : 'Sources à télécharger'} />
+              <AppText variant="label" color={C.text3}>{s.message.citations.length} référence{s.message.citations.length > 1 ? 's' : ''}</AppText>
             </View>
           </Card>
         ))

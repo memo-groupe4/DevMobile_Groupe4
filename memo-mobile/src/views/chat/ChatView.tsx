@@ -1,111 +1,148 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Share, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Share, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import AppText from '@/components/AppText';
-import { AssistantBubble, InsufficientBubble, TypingBubble, UserBubble } from '@/components/Chat';
+import { AppButton } from '@/components/Buttons';
+import { AssistantBubble, NoticeBubble, TypingBubble, UserBubble } from '@/components/Chat';
 import { ChatInput } from '@/components/Inputs';
 import { BackHeader, Screen } from '@/components/Layout';
 import { ReferenceSheet, ReportSheet } from '@/components/Sheets';
-import { OfflineBanner } from '@/components/Status';
-import type { Message, Reference } from '@/models';
-import { apiService } from '@/services/api.service';
-import { dbService } from '@/services/db.service';
-import { MESSAGES } from '@/services/mock.data';
+import { OfflineBanner, StatusPill } from '@/components/Status';
+import type { Citation, Message } from '@/api/types';
+import { historyService } from '@/services/history.service';
 import { useOnline } from '@/services/network.service';
 import { notify } from '@/services/notify.service';
+import { useSettings } from '@/services/settings.service';
+import { useStored } from '@/services/store';
 import { C } from '@/theme';
-
-const now = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+import { formatDay } from '@/utils/format';
+import { useChat } from '@/viewmodels/useChat';
 
 // Conversation avec l'assistant : réponses sourcées, citations, actions
 export default function ChatView() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const online = useOnline();
   const { q, id } = useLocalSearchParams<{ q?: string; id?: string }>();
-  const [messages, setMessages] = useState<Message[]>(id ? MESSAGES : []);
-  const [typing, setTyping] = useState(false);
+  const { messages, queued, pending, send, stop } = useChat(id);
   const [input, setInput] = useState('');
-  const [reference, setReference] = useState<Reference | null>(null);
-  const [report, setReport] = useState(false);
+  const [reference, setReference] = useState<Citation | null>(null);
+  const [report, setReport] = useState<string | null>(null);
+  const { showExcerpts } = useSettings();
+  const { data: saved } = useStored(async () => new Set((await historyService.saved()).map((s) => s.message.id)), new Set<string>());
   const listRef = useRef<FlatList<Message>>(null);
-  const title = messages.find((m) => m.role === 'user')?.texte ?? q ?? 'Nouvelle conversation';
+  const asked = useRef(false);
+  const title = messages[0]?.question ?? pending?.question ?? queued[0]?.question ?? q ?? 'Nouvelle conversation';
 
-  const send = async (texte: string) => {
-    const question = texte.trim();
-    if (!question) return;
+  const submit = async (text: string) => {
     setInput('');
-    if (!online) {
-      await dbService.save('queue', { id: Date.now(), question, date: 'Posée à l’instant', espace: 'Étudiants' });
-      notify('Hors ligne : question ajoutée à la file d’attente');
-      return;
-    }
-    setMessages((m) => [...m, { id: Date.now(), role: 'user', texte: question, heure: now() }]);
-    setTyping(true);
-    const answer = await apiService.ask(question);
-    setTimeout(() => {
-      setTyping(false);
-      setMessages((m) => [...m, { ...answer, id: Date.now() + 1, heure: now() }]);
-    }, 1200);
+    // Envoi impossible : on rend le texte à la personne
+    if (!(await send(text))) setInput(text);
   };
 
   useEffect(() => {
-    if (q) send(q);
+    if (q && !asked.current) {
+      asked.current = true;
+      submit(q);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const copy = async (m: Message) => {
-    await Clipboard.setStringAsync(m.texte);
+    await Clipboard.setStringAsync(m.reponse ?? '');
     notify('Réponse copiée');
   };
   const save = async (m: Message) => {
-    await dbService.save('saved', { id: m.id, titre: title, date: 'Enregistrée aujourd’hui', extrait: m.texte, references: m.references?.length ?? 0, sourceDisponible: true });
-    notify('Réponse enregistrée · disponible hors ligne');
+    notify((await historyService.toggleSaved(m)) ? 'Réponse enregistrée' : 'Réponse retirée des enregistrements');
+  };
+  const share = (m: Message) => {
+    const sources = m.citations.map((c) => `[${c.numero}] ${c.titre_document}${c.page ? `, p. ${c.page}` : ''}`).join('\n');
+    Share.share({ message: `${m.question}\n\n${m.reponse}\n\n${sources}\n— Réponse de Mémo` });
+  };
+
+  const answer = (m: Message) => {
+    if (m.statut === 'en_cours') return <AppText variant="caption" color={C.text2}>Réponse en préparation…</AppText>;
+    if (m.statut === 'sans_preuve') {
+      return (
+        <NoticeBubble title="Preuves insuffisantes" message={m}>
+          <AppButton title="Reformuler" type="secondary" small icon="pencil-outline" full={false} onPress={() => setInput(m.question)} />
+          <AppButton title="Rechercher dans le corpus" type="secondary" small icon="search-outline" full={false}
+            onPress={() => router.navigate({ pathname: '/search', params: { q: m.question } })} />
+        </NoticeBubble>
+      );
+    }
+    if (m.statut === 'refuse_quota') return <NoticeBubble title="Quota de questions atteint" message={m} />;
+    if (m.statut === 'erreur' || (m.statut === 'interrompu' && !m.reponse)) {
+      return (
+        <NoticeBubble title="Réponse non obtenue" message={m}>
+          <AppButton title="Réessayer" type="secondary" small icon="refresh-outline" full={false} disabled={!!pending} onPress={() => submit(m.question)} />
+        </NoticeBubble>
+      );
+    }
+    return (
+      <AssistantBubble
+        message={m}
+        saved={saved.has(m.id)}
+        showExcerpts={showExcerpts}
+        onReference={setReference}
+        onCopy={() => copy(m)}
+        onSave={() => save(m)}
+        onShare={() => share(m)}
+        onReport={() => (online ? setReport(m.id) : notify('Le signalement nécessite une connexion'))}
+      />
+    );
   };
 
   return (
     <Screen scroll={false} gap={12} contentStyle={{ paddingBottom: 0 }}>
-      <BackHeader title={title} subtitle="Espace : Étudiants · réponses sourcées" />
+      <BackHeader title={title} subtitle="Réponses tirées de vos documents autorisés" />
       {!online ? <OfflineBanner message="Vous êtes hors ligne · vos questions seront envoyées plus tard" /> : null}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={8}>
+      {/* Android plein écran : la fenêtre n'est plus redimensionnée par le clavier, on compense comme sur iOS */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={insets.top + 8}>
         <FlatList
           ref={listRef}
           data={messages}
-          keyExtractor={(m) => String(m.id)}
+          keyExtractor={(m) => m.id}
           contentContainerStyle={{ gap: 16, paddingBottom: 16 }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-          ListHeaderComponent={
-            <View style={{ alignItems: 'center' }}>
-              <View style={{ paddingVertical: 4, paddingHorizontal: 12, borderRadius: 100, backgroundColor: C.segTrack }}>
-                <AppText variant="label" color={C.text2}>Aujourd’hui</AppText>
-              </View>
+          renderItem={({ item, index }) => (
+            <View style={{ gap: 16 }}>
+              {index === 0 || formatDay(messages[index - 1].cree_a) !== formatDay(item.cree_a) ? (
+                <View style={{ alignSelf: 'center', paddingVertical: 4, paddingHorizontal: 12, borderRadius: 100, backgroundColor: C.segTrack }}>
+                  <AppText variant="label" color={C.text2}>{formatDay(item.cree_a)}</AppText>
+                </View>
+              ) : null}
+              <UserBubble text={item.question} />
+              {answer(item)}
+            </View>
+          )}
+          ListFooterComponent={
+            <View style={{ gap: 16 }}>
+              {queued.map((item) => (
+                <View key={item.id_client} style={{ gap: 6, alignItems: 'flex-end' }}>
+                  <UserBubble text={item.question} />
+                  <StatusPill type="warning" label="En attente de connexion" style={{ alignSelf: 'flex-end' }} />
+                </View>
+              ))}
+              {pending ? (
+                <>
+                  <UserBubble text={pending.question} />
+                  <TypingBubble stage={pending.stage} text={pending.text} />
+                </>
+              ) : null}
             </View>
           }
-          ListFooterComponent={typing ? <TypingBubble /> : undefined}
-          renderItem={({ item }) => {
-            if (item.role === 'user') return <UserBubble text={item.texte} />;
-            if (item.insuffisant) {
-              return <InsufficientBubble message={item} onRephrase={() => setInput(title)} onSearch={() => router.navigate('/search')} />;
-            }
-            return (
-              <AssistantBubble
-                message={item}
-                onReference={setReference}
-                onCopy={() => copy(item)}
-                onSave={() => save(item)}
-                onShare={() => Share.share({ message: `${item.texte}\n\n— Réponse de Mémo` })}
-                onReport={() => setReport(true)}
-              />
-            );
-          }}
         />
         <View style={{ paddingBottom: 12 }}>
-          <ChatInput value={input} onChangeText={setInput} onSend={() => send(input)} offline={!online} />
+          <ChatInput value={input} onChangeText={setInput} onSend={() => submit(input)} offline={!online} onStop={pending ? stop : undefined} />
         </View>
       </KeyboardAvoidingView>
       <ReferenceSheet reference={reference} onClose={() => setReference(null)} />
-      <ReportSheet visible={report} onClose={() => setReport(false)} />
+      <ReportSheet messageId={report} onClose={() => setReport(null)} />
     </Screen>
   );
 }

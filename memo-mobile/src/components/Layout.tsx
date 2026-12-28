@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, type RefreshControlProps, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -54,17 +54,19 @@ type ScreenProps = {
   gap?: number;
   footer?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
+  /** « Tirer pour actualiser » (écrans défilants). */
+  refreshControl?: ReactElement<RefreshControlProps>;
 };
 
 // Conteneur commun des vues : fond, vagues, zone sûre et défilement
-export function Screen({ children, waves = 'header', scroll = true, tabs, dark, gap = 20, footer, contentStyle }: ScreenProps) {
+export function Screen({ children, waves = 'header', scroll = true, tabs, dark, gap = 20, footer, contentStyle, refreshControl }: ScreenProps) {
   const content = [styles.content, { gap, paddingBottom: tabs ? TAB_SPACE : 32 }, contentStyle];
   return (
     <View style={[styles.root, dark && { backgroundColor: C.dark }]}>
       <Waves kind={waves} />
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
         {scroll ? (
-          <ScrollView contentContainerStyle={content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
             {children}
           </ScrollView>
         ) : (

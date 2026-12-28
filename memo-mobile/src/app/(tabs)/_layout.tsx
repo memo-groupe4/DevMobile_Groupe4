@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from '@/components/AppText';
+import { useNotifications } from '@/services/feed.service';
 import { C, SHADOW } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -28,6 +29,7 @@ function tab(label: string, icon: IconName, iconActive: IconName) {
 // Navigation par onglets (barre flottante en bas de l'écran)
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const unread = useNotifications().filter((n) => n.nonLu).length;
   return (
     <Tabs
       screenOptions={{
@@ -55,7 +57,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="documents" options={tab('Documents', 'document-text-outline', 'document-text')} />
       <Tabs.Screen
         name="notifications"
-        options={{ ...tab('Notifications', 'notifications-outline', 'notifications'), tabBarBadge: 2, tabBarBadgeStyle: { backgroundColor: C.danger, fontSize: 10 } }}
+        options={{ ...tab('Notifications', 'notifications-outline', 'notifications'), tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: C.danger, fontSize: 10 } }}
       />
       <Tabs.Screen name="profile" options={tab('Profil', 'person-outline', 'person')} />
     </Tabs>

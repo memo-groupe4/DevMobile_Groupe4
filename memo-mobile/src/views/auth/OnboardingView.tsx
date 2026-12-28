@@ -7,6 +7,7 @@ import { AppButton } from '@/components/Buttons';
 import Icon from '@/components/Icon';
 import { IMAGES, Screen } from '@/components/Layout';
 import { Dots, IconTile, SpaceBadge } from '@/components/Status';
+import { dbService } from '@/services/db.service';
 import { C, SHADOW } from '@/theme';
 
 const SLIDES = [
@@ -80,15 +81,19 @@ export default function OnboardingView() {
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
   };
+  const finish = () => {
+    dbService.setValue('onboarding.seen', true);
+    router.replace('/login');
+  };
   const next = () => {
     if (index < SLIDES.length - 1) listRef.current?.scrollToIndex({ index: index + 1 });
-    else router.replace('/login');
+    else finish();
   };
 
   return (
     <Screen waves="soft" scroll={false} contentStyle={{ paddingHorizontal: 0 }}>
       <View style={styles.top}>
-        {index < 2 ? <AppButton title="Passer" type="ghost" small full={false} onPress={() => router.replace('/login')} /> : <View style={{ height: 42 }} />}
+        {index < 2 ? <AppButton title="Passer" type="ghost" small full={false} onPress={finish} /> : <View style={{ height: 42 }} />}
       </View>
       <FlatList
         ref={listRef}

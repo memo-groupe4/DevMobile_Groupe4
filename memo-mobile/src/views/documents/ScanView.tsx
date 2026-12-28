@@ -4,6 +4,9 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
+import * as Print from 'expo-print';
+import { File } from 'expo-file-system';
+import { notify } from '@/services/notify.service';
 import AppText from '@/components/AppText';
 import { AppButton } from '@/components/Buttons';
 import Icon from '@/components/Icon';
@@ -17,7 +20,9 @@ export default function ScanView() {
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
-  const [pages, setPages] = useState(0);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [building, setBuilding] = useState(false);
+  const pages = photos.length;
 
   if (!permission) return <View style={{ flex: 1, backgroundColor: C.dark }} />;
 
@@ -32,11 +37,30 @@ export default function ScanView() {
   }
 
   const capture = async () => {
-    const photo = await camera.current?.takePictureAsync({ quality: 0.8 });
-    if (photo) setPages((p) => p + 1);
+    const photo = await camera.current?.takePictureAsync({ quality: 0.6 });
+    if (photo) setPhotos((list) => [...list, photo.uri]);
   };
 
-  const finish = () => router.replace({ pathname: '/import', params: { name: `Scan_${pages || 1}_pages.jpg` } });
+  // Une page : l'image est envoyée telle quelle. Plusieurs : elles sont réunies en un PDF.
+  const finish = async () => {
+    if (!pages) return notify('Prenez au moins une photo');
+    const name = `Scan ${new Date().toLocaleDateString('fr-FR').replace(/\//g, '-')}`;
+    if (pages === 1) {
+      return router.replace({ pathname: '/import', params: { uri: photos[0], name: `${name}.jpg`, mime: 'image/jpeg' } });
+    }
+    setBuilding(true);
+    try {
+      const images = await Promise.all(photos.map((uri) => new File(uri).base64()));
+      const html = images
+        .map((data) => `<div style="page-break-after:always;text-align:center"><img src="data:image/jpeg;base64,${data}" style="max-width:100%;max-height:100vh"/></div>`)
+        .join('');
+      const pdf = await Print.printToFileAsync({ html: `<html><head><style>@page{margin:0}body{margin:0}</style></head><body>${html}</body></html>` });
+      router.replace({ pathname: '/import', params: { uri: pdf.uri, name: `${name}.pdf`, mime: 'application/pdf' } });
+    } catch (e) {
+      notify((e as Error).message);
+      setBuilding(false);
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -65,8 +89,8 @@ export default function ScanView() {
         <View style={styles.controls}>
           <View style={styles.thumb}><Icon name="document-text-outline" size={24} color="#9AA0B8" /></View>
           <Pressable onPress={capture} style={styles.shutter}><View style={styles.shutterInner} /></Pressable>
-          <Pressable onPress={finish} style={styles.done}>
-            <AppText variant="buttonS" color={C.white}>Terminer</AppText>
+          <Pressable onPress={finish} disabled={building} style={styles.done}>
+            <AppText variant="buttonS" color={C.white}>{building ? 'Création…' : 'Terminer'}</AppText>
             <View style={styles.count}><AppText variant="tab" color={C.white}>{pages}</AppText></View>
           </Pressable>
         </View>

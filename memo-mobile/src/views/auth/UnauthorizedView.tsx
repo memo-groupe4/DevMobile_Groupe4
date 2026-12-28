@@ -17,10 +17,10 @@ export default function UnauthorizedView() {
           <IconTile icon="hourglass-outline" bg={C.white} color={C.warningInk} size={60} iconSize={36} />
         </View>
       </View>
-      <StatusPill type="warning" label="Compte en attente de validation" style={{ alignSelf: 'center' }} />
+      <StatusPill type="warning" label="Compte non autorisé" style={{ alignSelf: 'center' }} />
       <View style={{ gap: 8 }}>
         <AppText variant="h2" center>Votre accès n’est pas encore activé</AppText>
-        <AppText color={C.text2} center>Votre compte Google est bien reconnu, mais votre établissement ne vous a pas encore attribué de rôle.</AppText>
+        <AppText color={C.text2} center>Votre établissement n’a pas encore créé ou activé un compte pour cette adresse Google, ou ce compte est suspendu.</AppText>
       </View>
       <Card style={{ alignSelf: 'stretch' }}>
         <AppText variant="title">Que faire ?</AppText>
@@ -34,8 +34,7 @@ export default function UnauthorizedView() {
         </View>
       </Card>
       <View style={{ alignSelf: 'stretch', gap: 10, alignItems: 'center' }}>
-        <AppButton title="Réessayer" icon="refresh-outline" onPress={() => router.replace('/verification')} />
-        <AppButton title="Utiliser un autre compte Google" type="secondary" onPress={() => router.replace('/login')} />
+        <AppButton title="Réessayer" icon="refresh-outline" onPress={() => router.replace('/login')} />
         <AppButton title="Contacter mon établissement" type="ghost" small full={false} onPress={() => router.navigate('/help')} />
       </View>
     </Screen>

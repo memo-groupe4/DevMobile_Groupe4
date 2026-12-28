@@ -1,9 +1,14 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { AppState } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { ActionSheetProvider } from '@expo/react-native-action-sheet';
+import { onSessionExpired } from '@/api';
 import { dbService } from '@/services/db.service';
+import { networkService } from '@/services/network.service';
+import { notify } from '@/services/notify.service';
+import { syncNow } from '@/services/sync.service';
 import { C } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -15,9 +20,30 @@ export default function RootLayout() {
     'PJS-SemiBold': require('../../assets/fonts/PlusJakartaSans_600SemiBold.ttf')
   });
 
+  const router = useRouter();
+
   useEffect(() => {
     dbService.init();
+    // Synchronisation au retour du réseau et à la réouverture de l'application
+    const stopNetwork = networkService.onReconnect(syncNow);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') syncNow();
+    });
+    return () => {
+      stopNetwork();
+      appState.remove();
+    };
   }, []);
+
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        notify('Session expirée : reconnectez-vous');
+        if (router.canDismiss()) router.dismissAll();
+        router.replace('/login');
+      }),
+    [router]
+  );
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();

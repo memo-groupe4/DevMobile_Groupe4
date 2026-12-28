@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
 import type { DocType } from '@/models';
+import { formatSize } from '@/utils/format';
 import { C, SHADOW } from '@/theme';
 
 export type PillType = 'success' | 'warning' | 'error' | 'info' | 'neutral';
@@ -99,22 +100,21 @@ export function ProcessingStepper({ step, error }: { step: number; error?: boole
   );
 }
 
-export function StorageMeter() {
+export function StorageMeter({ used, free, count }: { used: number; free: number; count: number }) {
+  const total = used + free;
+  const percent = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
   return (
     <View style={[styles.card, { gap: 14 }]}>
       <View style={styles.row}>
         <IconTile icon="server-outline" size={44} radius={14} />
         <View style={{ flex: 1 }}>
           <AppText variant="title">Stockage hors ligne</AppText>
-          <AppText variant="caption" color={C.text2}>1,2 Go utilisés sur 4 Go</AppText>
+          <AppText variant="caption" color={C.text2}>
+            {count} document{count > 1 ? 's' : ''} · {formatSize(used)}{free ? ` · ${formatSize(free)} libres` : ''}
+          </AppText>
         </View>
-        <AppText variant="captionM" color={C.pInk}>30 %</AppText>
       </View>
-      <ProgressBar value={30} />
-      <View style={[styles.row, { gap: 16 }]}>
-        <View style={styles.row}><View style={[styles.legend, { backgroundColor: C.p500 }]} /><AppText variant="label" color={C.text2}>Documents · 0,9 Go</AppText></View>
-        <View style={styles.row}><View style={[styles.legend, { backgroundColor: C.p200 }]} /><AppText variant="label" color={C.text2}>Conversations · 0,3 Go</AppText></View>
-      </View>
+      <ProgressBar value={used > 0 ? Math.max(2, percent) : 0} />
     </View>
   );
 }
@@ -144,7 +144,6 @@ export function Avatar() {
   return (
     <View style={styles.avatar}>
       <Icon name="person" size={44} color={C.p500} />
-      <View style={styles.avatarBadge}><Icon name="camera" size={14} color={C.white} /></View>
     </View>
   );
 }
@@ -185,6 +184,5 @@ const styles = StyleSheet.create({
   emptyHalo: { width: 120, height: 120, borderRadius: 60, backgroundColor: C.p50, alignItems: 'center', justifyContent: 'center' },
   emptyTile: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
   avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: C.p100, alignItems: 'center', justifyContent: 'center' },
-  avatarBadge: { position: 'absolute', right: -2, bottom: 0, width: 30, height: 30, borderRadius: 15, backgroundColor: C.p500, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
   note: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.p50 }
 });

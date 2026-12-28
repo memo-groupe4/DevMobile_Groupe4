@@ -4,13 +4,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
 import { FileIcon, IconTile, ProgressBar, SpaceBadge, StatusPill } from './Status';
-import type { Conversation, DocumentItem, NotificationItem, NotifType } from '@/models';
+import type { Conversation } from '@/api/types';
+import type { DocumentItem, NotificationItem, NotifType } from '@/models';
+import { docType, formatDate, formatSize } from '@/utils/format';
 import { C, SHADOW } from '@/theme';
 
 // Carte blanche arrondie (composant CardView réutilisable)
-export function Card({ children, onPress, style, row }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; row?: boolean }) {
+export function Card({ children, onPress, onLongPress, style, row }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void; style?: StyleProp<ViewStyle>; row?: boolean }) {
   const s = [styles.card, row && styles.row, style];
-  if (onPress) return <Pressable onPress={onPress} style={({ pressed }) => [...s, pressed && { opacity: 0.85 }]}>{children}</Pressable>;
+  if (onPress) return <Pressable onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [...s, pressed && { opacity: 0.85 }]}>{children}</Pressable>;
   return <View style={s}>{children}</View>;
 }
 
@@ -28,26 +30,17 @@ type DocProps = { doc: DocumentItem; onPress?: () => void; onMenu?: () => void; 
 export function DocumentCard({ doc, onPress, onMenu, details }: DocProps) {
   return (
     <Card row onPress={onPress} style={{ paddingRight: 8 }}>
-      <FileIcon type={doc.type} />
+      <FileIcon type={docType(doc.type_mime)} />
       <View style={{ flex: 1, gap: 6 }}>
         <AppText variant="title" numberOfLines={1}>{doc.titre}</AppText>
         <View style={[styles.row, { gap: 6 }]}>
           <Icon name="calendar-outline" size={15} color={C.text3} />
-          <AppText variant="caption" color={C.text2} numberOfLines={1} style={{ flexShrink: 1 }}>{details ?? `${doc.dateAjout} • ${doc.taille}`}</AppText>
+          <AppText variant="caption" color={C.text2} numberOfLines={1} style={{ flexShrink: 1 }}>{details ?? `${formatDate(doc.mis_a_jour_a)} • ${formatSize(doc.taille_octets)}`}</AppText>
         </View>
-        {doc.statut === 'traitement' ? (
-          <View style={{ gap: 8 }}>
-            <StatusPill type="info" label={`Indexation · ${doc.progression ?? 0} %`} />
-            <ProgressBar value={doc.progression ?? 0} />
-          </View>
-        ) : doc.statut === 'erreur' ? (
-          <StatusPill type="error" label="Échec de l’OCR · Touchez pour réessayer" />
-        ) : (
-          <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
-            <SpaceBadge espace={doc.espace} />
-            {doc.horsLigne ? <StatusPill type="success" label="Hors ligne" /> : null}
-          </View>
-        )}
+        <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
+          <SpaceBadge espace={doc.espace} />
+          {doc.horsLigne ? <StatusPill type="success" label="Hors ligne" /> : null}
+        </View>
       </View>
       {onMenu ? (
         <Pressable onPress={onMenu} hitSlop={8} style={styles.menu}>
@@ -58,19 +51,20 @@ export function DocumentCard({ doc, onPress, onMenu, details }: DocProps) {
   );
 }
 
-const CONV_COLORS: Record<Conversation['couleur'], [string, string]> = {
-  bleu: [C.bleu, C.p500], violet: [C.violet, C.violetInk], rose: [C.rose, C.roseInk], cyan: [C.cyan, C.cyanInk]
-};
+const CONV_COLORS: [string, string][] = [
+  [C.bleu, C.p500], [C.violet, C.violetInk], [C.rose, C.roseInk], [C.cyan, C.cyanInk]
+];
 
-export function ConversationCard({ conv, onPress }: { conv: Conversation; onPress?: () => void }) {
-  const [bg, ink] = CONV_COLORS[conv.couleur];
+export function ConversationCard({ conv, onPress, onLongPress }: { conv: Conversation & { apercu: string }; onPress?: () => void; onLongPress?: () => void }) {
+  // Couleur stable d'une conversation à l'autre, tirée de son identifiant
+  const [bg, ink] = CONV_COLORS[conv.id.charCodeAt(0) % CONV_COLORS.length];
   return (
-    <Card row onPress={onPress}>
+    <Card row onPress={onPress} onLongPress={onLongPress}>
       <IconTile icon="chatbubble-ellipses-outline" bg={bg} color={ink} size={52} radius={16} iconSize={24} />
       <View style={{ flex: 1, gap: 4 }}>
         <AppText variant="title" numberOfLines={1}>{conv.titre}</AppText>
         <AppText variant="caption" color={C.text2} numberOfLines={1}>{conv.apercu}</AppText>
-        <TimeRow text={conv.date} />
+        <TimeRow text={formatDate(conv.mis_a_jour_a)} />
       </View>
       <Icon name="chevron-forward" size={20} color={C.text3} />
     </Card>
@@ -78,12 +72,11 @@ export function ConversationCard({ conv, onPress }: { conv: Conversation; onPres
 }
 
 const NOTIF: Record<NotifType, [string, string, IconName]> = {
-  role: [C.rose, C.roseInk, 'swap-horizontal'],
-  nouveauRole: [C.bleu, C.p500, 'person-add-outline'],
   espace: [C.violet, C.violetInk, 'enter-outline'],
   document: [C.menthe, C.successInk, 'document-attach-outline'],
   systeme: [C.orange, C.warningInk, 'notifications-outline'],
-  acces: ['#EEF0FA', C.pInk, 'checkmark-circle-outline']
+  reponse: [C.bleu, C.p500, 'chatbubble-ellipses-outline'],
+  acces: [C.rose, C.roseInk, 'lock-closed-outline']
 };
 
 export function NotificationCard({ notif, onPress }: { notif: NotificationItem; onPress?: () => void }) {
@@ -95,7 +88,7 @@ export function NotificationCard({ notif, onPress }: { notif: NotificationItem; 
       <View style={{ flex: 1, gap: 4 }}>
         <AppText variant="title">{notif.titre}</AppText>
         <AppText variant="caption" color={C.text2} numberOfLines={2}>{notif.message}</AppText>
-        <TimeRow text={notif.date} />
+        <TimeRow text={formatDate(notif.date)} />
       </View>
       <Icon name="chevron-forward" size={20} color={C.text3} />
     </Card>

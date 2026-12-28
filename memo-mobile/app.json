@@ -56,7 +56,9 @@
         {
           "photosPermission": "Mémo accède à vos photos pour importer des documents."
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-asset"
     ],
     "scheme": "memo",
     "extra": {

@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
-import { AppButton } from './Buttons';
-import type { Message, Reference } from '@/models';
+import type { Citation, Message } from '@/api/types';
+import { formatTime } from '@/utils/format';
 import { C, SHADOW } from '@/theme';
 
 export function UserBubble({ text }: { text: string }) {
@@ -40,83 +41,96 @@ function AnswerText({ text }: { text: string }) {
   );
 }
 
-export function ReferenceChip({ reference, onPress }: { reference: Reference; onPress?: () => void }) {
+export function ReferenceChip({ reference, onPress }: { reference: Citation; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={styles.chip}>
+    <Pressable onPress={onPress} style={[styles.chip, !reference.disponible && { opacity: 0.55 }]}>
       <View style={styles.marker}><AppText variant="label" color={C.pInk}>{reference.numero}</AppText></View>
-      <AppText variant="label" color={C.pInk}>{reference.document} · p. {reference.page}</AppText>
+      <AppText variant="label" color={C.pInk} numberOfLines={1} style={{ maxWidth: 220 }}>
+        {reference.titre_document}{reference.page ? ` · p. ${reference.page}` : ''}
+      </AppText>
     </Pressable>
   );
 }
 
 type Actions = { onCopy: () => void; onSave: () => void; onShare: () => void; onReport: () => void };
 
-function ActionIcon({ icon, onPress }: { icon: IconName; onPress: () => void }) {
+function ActionIcon({ icon, onPress, label }: { icon: IconName; onPress: () => void; label: string }) {
   return (
-    <Pressable onPress={onPress} hitSlop={6} style={styles.action}>
+    <Pressable onPress={onPress} hitSlop={6} style={styles.action} accessibilityLabel={label} accessibilityRole="button">
       <Icon name={icon} size={20} color={C.text2} />
     </Pressable>
   );
 }
 
-type AssistantProps = { message: Message; onReference: (r: Reference) => void } & Actions;
+type AssistantProps = { message: Message; saved: boolean; showExcerpts: boolean; onReference: (r: Citation) => void } & Actions;
 
-export function AssistantBubble({ message, onReference, onCopy, onSave, onShare, onReport }: AssistantProps) {
+export function AssistantBubble({ message, saved, showExcerpts, onReference, onCopy, onSave, onShare, onReport }: AssistantProps) {
   return (
     <View style={{ gap: 8, maxWidth: 330 }}>
-      <Author heure={message.heure} />
+      <Author heure={formatTime(message.termine_a ?? message.cree_a)} />
       <View style={styles.bubble}>
-        <AnswerText text={message.texte} />
-        {message.references?.length ? (
+        <AnswerText text={message.reponse ?? ''} />
+        {message.incomplet ? <AppText variant="label" color={C.warningInk}>Réponse interrompue · texte incomplet</AppText> : null}
+        {message.citations.length ? (
           <View style={{ gap: 8 }}>
             <AppText variant="micro" color={C.text3}>SOURCES</AppText>
             <View style={styles.wrap}>
-              {message.references.map((r) => <ReferenceChip key={r.numero} reference={r} onPress={() => onReference(r)} />)}
+              {message.citations.map((r) => <ReferenceChip key={r.numero} reference={r} onPress={() => onReference(r)} />)}
             </View>
+            {showExcerpts ? message.citations.map((r) => (
+              <AppText key={r.numero} variant="caption" color={C.text2} numberOfLines={3}>
+                [{r.numero}] {r.extrait ?? 'Source non disponible'}
+              </AppText>
+            )) : null}
           </View>
         ) : null}
+        {message.avertissement ? <AppText variant="label" color={C.warningInk}>{message.avertissement}</AppText> : null}
         <View style={styles.divider} />
         <View style={styles.actions}>
-          <ActionIcon icon="copy-outline" onPress={onCopy} />
-          <ActionIcon icon="bookmark-outline" onPress={onSave} />
-          <ActionIcon icon="share-social-outline" onPress={onShare} />
+          <ActionIcon icon="copy-outline" label="Copier" onPress={onCopy} />
+          <ActionIcon icon={saved ? 'bookmark' : 'bookmark-outline'} label="Enregistrer" onPress={onSave} />
+          <ActionIcon icon="share-social-outline" label="Partager" onPress={onShare} />
           <View style={{ flex: 1 }} />
-          <ActionIcon icon="flag-outline" onPress={onReport} />
+          <ActionIcon icon="flag-outline" label="Signaler" onPress={onReport} />
         </View>
       </View>
     </View>
   );
 }
 
-export function TypingBubble() {
+/** Réponse en cours : l'étape, puis le texte reçu au fil de l'eau. */
+export function TypingBubble({ stage, text }: { stage: 'recherche' | 'redaction'; text: string }) {
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 8, maxWidth: 330 }}>
       <Author heure="" />
-      <View style={[styles.bubble, styles.typing]}>
-        <View style={[styles.dot, { opacity: 1 }]} />
-        <View style={[styles.dot, { opacity: 0.6 }]} />
-        <View style={[styles.dot, { opacity: 0.3 }]} />
-        <AppText variant="caption" color={C.text2}>Mémo recherche dans vos documents…</AppText>
-      </View>
+      {text ? (
+        <View style={styles.bubble}><AnswerText text={text} /></View>
+      ) : (
+        <View style={[styles.bubble, styles.typing]}>
+          <View style={[styles.dot, { opacity: 1 }]} />
+          <View style={[styles.dot, { opacity: 0.6 }]} />
+          <View style={[styles.dot, { opacity: 0.3 }]} />
+          <AppText variant="caption" color={C.text2}>
+            {stage === 'redaction' ? 'Rédaction de la réponse…' : 'Recherche dans vos documents…'}
+          </AppText>
+        </View>
+      )}
     </View>
   );
 }
 
-// Réponse sans preuve suffisante dans les documents
-export function InsufficientBubble({ message, onRephrase, onSearch }: { message: Message; onRephrase: () => void; onSearch: () => void }) {
+// Réponse sans preuve suffisante, refus de quota ou échec
+export function NoticeBubble({ title, message, children }: { title: string; message: Message; children?: ReactNode }) {
   return (
     <View style={{ gap: 8, maxWidth: 330 }}>
-      <Author heure={message.heure} />
+      <Author heure={formatTime(message.cree_a)} />
       <View style={[styles.bubble, { backgroundColor: '#FFF9EE', borderColor: '#FBE3B8' }]}>
         <View style={styles.author}>
           <Icon name="warning-outline" size={18} color={C.warningInk} />
-          <AppText variant="captionM" color={C.warningInk}>Preuves insuffisantes</AppText>
+          <AppText variant="captionM" color={C.warningInk}>{title}</AppText>
         </View>
-        <AppText>{message.texte}</AppText>
-        <View style={styles.wrap}>
-          <AppButton title="Reformuler" type="secondary" small icon="pencil-outline" full={false} onPress={onRephrase} />
-          <AppButton title="Rechercher dans le corpus" type="secondary" small icon="search-outline" full={false} onPress={onSearch} />
-        </View>
+        <AppText>{message.reponse ?? message.erreur ?? ''}</AppText>
+        {children ? <View style={styles.wrap}>{children}</View> : null}
       </View>
     </View>
   );
