@@ -13,8 +13,8 @@ export default function UnauthorizedView() {
   return (
     <Screen waves="soft" gap={22} contentStyle={{ alignItems: 'center', paddingTop: 24 }}>
       <View style={{ width: 132, height: 132, borderRadius: 66, backgroundColor: 'rgba(245,165,36,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card }}>
-          <IconTile icon="hourglass-outline" bg={C.white} color={C.warningInk} size={60} iconSize={36} />
+        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card }}>
+          <IconTile icon="hourglass-outline" bg={C.surface} color={C.warningInk} size={60} iconSize={36} />
         </View>
       </View>
       <StatusPill type="warning" label="Compte non autorisé" style={{ alignSelf: 'center' }} />

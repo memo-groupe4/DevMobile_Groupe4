@@ -5,16 +5,16 @@ import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
 import type { DocType } from '@/models';
 import { formatSize } from '@/utils/format';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 
 export type PillType = 'success' | 'warning' | 'error' | 'info' | 'neutral';
-const PILL: Record<PillType, [string, string, IconName]> = {
+const PILL: Record<PillType, [string, string, IconName]> = themed(() => ({
   success: [C.menthe, C.successInk, 'checkmark-circle-outline'],
   warning: [C.orange, C.warningInk, 'warning-outline'],
   error: [C.rose, C.dangerInk, 'alert-circle-outline'],
   info: [C.p50, C.pInk, 'sync-outline'],
   neutral: [C.neutre, C.text2, 'time-outline']
-};
+}));
 
 export function StatusPill({ type, label, style }: { type: PillType; label: string; style?: StyleProp<ViewStyle> }) {
   const [bg, ink, icon] = PILL[type];
@@ -160,14 +160,14 @@ export function Dots({ index, count = 3 }: { index: number; count?: number }) {
 
 export function Note({ icon = 'information-circle-outline', children, warn }: { icon?: IconName; children: ReactNode; warn?: boolean }) {
   return (
-    <View style={[styles.note, warn && { backgroundColor: '#FFF6E8' }]}>
+    <View style={[styles.note, warn && { backgroundColor: C.warningSoft }]}>
       <Icon name={icon} size={18} color={warn ? C.warningInk : C.pInk} />
       <AppText variant="caption" style={{ flex: 1 }}>{children}</AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 100, alignSelf: 'flex-start' },
   file: { alignItems: 'center', justifyContent: 'center' },
@@ -175,14 +175,14 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, backgroundColor: C.track, overflow: 'hidden', alignSelf: 'stretch' },
   bar: { height: 6, borderRadius: 3 },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 36 },
-  stepCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
+  stepCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface },
   stepDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.line },
   stepLink: { width: 2, height: 12, borderRadius: 1, marginLeft: 11 },
-  card: { backgroundColor: C.white, borderRadius: 20, padding: 18, boxShadow: SHADOW.card },
+  card: { backgroundColor: C.surface, borderRadius: 20, padding: 18, boxShadow: SHADOW.card },
   legend: { width: 8, height: 8, borderRadius: 4 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#FFF4E5', borderWidth: 1, borderColor: '#FBD9A5' },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: C.warningSoft, borderWidth: 1, borderColor: C.warningLine },
   emptyHalo: { width: 120, height: 120, borderRadius: 60, backgroundColor: C.p50, alignItems: 'center', justifyContent: 'center' },
-  emptyTile: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
+  emptyTile: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
   avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: C.p100, alignItems: 'center', justifyContent: 'center' },
   note: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.p50 }
-});
+}));

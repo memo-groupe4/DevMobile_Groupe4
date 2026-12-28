@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 
 type Chip = { label: string; icon?: IconName };
 
@@ -93,7 +93,7 @@ type RadioCardProps = { title: string; subtitle: string; icon?: IconName; select
 export function RadioCard({ title, subtitle, icon = 'business-outline', selected, onPress }: RadioCardProps) {
   return (
     <Pressable onPress={onPress} style={[styles.radioCard, selected && { backgroundColor: C.p50, borderColor: C.p500, borderWidth: 1.5 }]}>
-      <View style={[styles.tile, { backgroundColor: selected ? C.white : C.p50 }]}>
+      <View style={[styles.tile, { backgroundColor: selected ? C.surface : C.p50 }]}>
         <Icon name={icon} size={22} color={C.p500} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
@@ -118,19 +118,19 @@ export function Accordion({ question, children, initiallyOpen }: { question: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   chip: { height: 40, borderRadius: 100, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipOn: { backgroundColor: C.p500 },
-  chipOff: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
+  chipOff: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   seg: { flexDirection: 'row', backgroundColor: C.segTrack, borderRadius: 100, padding: 4, gap: 4 },
   segItem: { flex: 1, height: 36, borderRadius: 100, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: C.white, boxShadow: SHADOW.soft },
-  check: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
+  segOn: { backgroundColor: C.segOn, boxShadow: SHADOW.soft },
+  check: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.p500 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
-  radioCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface },
+  radioCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface },
   tile: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  accordion: { backgroundColor: C.white, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 18, gap: 10, boxShadow: SHADOW.card }
-});
+  accordion: { backgroundColor: C.surface, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 18, gap: 10, boxShadow: SHADOW.card }
+}));

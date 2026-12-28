@@ -12,7 +12,7 @@ import { AppButton } from '@/components/Buttons';
 import Icon from '@/components/Icon';
 import { EmptyState } from '@/components/Status';
 import { Screen } from '@/components/Layout';
-import { C } from '@/theme';
+import { C, themed } from '@/theme';
 
 // Capture d'un document papier avec l'appareil photo
 export default function ScanView() {
@@ -100,7 +100,7 @@ export default function ScanView() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: C.dark },
   overlay: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 24 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8 },
@@ -114,4 +114,4 @@ const styles = StyleSheet.create({
   shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: C.white },
   done: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.14)' },
   count: { width: 22, height: 22, borderRadius: 11, backgroundColor: C.p500, alignItems: 'center', justifyContent: 'center' }
-});
+}));

@@ -5,7 +5,7 @@ import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
 import type { Citation, Message } from '@/api/types';
 import { formatTime } from '@/utils/format';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 
 export function UserBubble({ text }: { text: string }) {
   return (
@@ -124,7 +124,7 @@ export function NoticeBubble({ title, message, children }: { title: string; mess
   return (
     <View style={{ gap: 8, maxWidth: 330 }}>
       <Author heure={formatTime(message.cree_a)} />
-      <View style={[styles.bubble, { backgroundColor: '#FFF9EE', borderColor: '#FBE3B8' }]}>
+      <View style={[styles.bubble, { backgroundColor: C.warningSoft, borderColor: C.warningLine }]}>
         <View style={styles.author}>
           <Icon name="warning-outline" size={18} color={C.warningInk} />
           <AppText variant="captionM" color={C.warningInk}>{title}</AppText>
@@ -136,12 +136,12 @@ export function NoticeBubble({ title, message, children }: { title: string; mess
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   userRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   user: { backgroundColor: C.p500, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 20, borderBottomRightRadius: 6, maxWidth: '80%' },
   author: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
-  bubble: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 20, borderTopLeftRadius: 6, padding: 16, gap: 12, boxShadow: SHADOW.soft },
+  avatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  bubble: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 20, borderTopLeftRadius: 6, padding: 16, gap: 12, boxShadow: SHADOW.soft },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 5, paddingRight: 12, borderRadius: 100, backgroundColor: C.p50, borderWidth: 1, borderColor: C.p100 },
   marker: { width: 20, height: 20, borderRadius: 6, backgroundColor: C.p100, alignItems: 'center', justifyContent: 'center' },
@@ -150,4 +150,4 @@ const styles = StyleSheet.create({
   action: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 14, alignSelf: 'flex-start' },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.p500 }
-});
+}));

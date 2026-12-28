@@ -34,6 +34,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: C.bg },
         tabBarActiveTintColor: C.p500,
         tabBarInactiveTintColor: C.text2,
         tabBarStyle: {
@@ -47,7 +48,7 @@ export default function TabsLayout() {
           borderTopWidth: 0,
           borderWidth: 1,
           borderColor: C.border,
-          backgroundColor: C.white,
+          backgroundColor: C.surface,
           boxShadow: SHADOW.card
         },
         tabBarItemStyle: { paddingTop: 2 }

@@ -8,7 +8,7 @@ import Icon from '@/components/Icon';
 import { IMAGES, Screen } from '@/components/Layout';
 import { Dots, IconTile, SpaceBadge } from '@/components/Status';
 import { dbService } from '@/services/db.service';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 
 const SLIDES = [
   { id: '1', titre: 'Posez vos questions à Mémo', texte: 'Interrogez en langage naturel les cours, règlements et guides de votre école. Mémo vous répond en quelques secondes.' },
@@ -121,21 +121,21 @@ export default function OnboardingView() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { alignItems: 'flex-end', paddingHorizontal: 24 },
   bottom: { alignItems: 'center', gap: 28, paddingHorizontal: 24, paddingBottom: 16 },
   illus: { width: 342, height: 330, alignItems: 'center' },
   halo: { position: 'absolute', top: 20, left: 21, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(122,159,255,0.14)' },
   haloPink: { position: 'absolute', top: 0, right: 0, width: 200, height: 200, borderRadius: 100, backgroundColor: 'rgba(242,96,155,0.08)' },
-  logoCard: { position: 'absolute', width: 128, height: 128, borderRadius: 36, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
+  logoCard: { position: 'absolute', width: 128, height: 128, borderRadius: 36, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
   bubbleUser: { position: 'absolute', backgroundColor: C.p500, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 20, borderBottomRightRadius: 6, boxShadow: SHADOW.float },
-  bubbleBot: { position: 'absolute', width: 250, backgroundColor: C.white, padding: 14, gap: 8, borderRadius: 20, borderTopLeftRadius: 6, boxShadow: SHADOW.card },
+  bubbleBot: { position: 'absolute', width: 250, backgroundColor: C.surface, padding: 14, gap: 8, borderRadius: 20, borderTopLeftRadius: 6, boxShadow: SHADOW.card },
   ref: { alignSelf: 'flex-start', paddingVertical: 5, paddingHorizontal: 10, borderRadius: 100, backgroundColor: C.p50 },
-  doc: { position: 'absolute', top: 26, width: 220, padding: 18, gap: 10, borderRadius: 20, backgroundColor: C.white, boxShadow: SHADOW.card },
+  doc: { position: 'absolute', top: 26, width: 220, padding: 18, gap: 10, borderRadius: 20, backgroundColor: C.surface, boxShadow: SHADOW.card },
   line: { height: 8, borderRadius: 4, backgroundColor: C.track },
   cited: { flexDirection: 'row', gap: 8, padding: 10, borderRadius: 10, backgroundColor: C.p100 },
   citedBar: { width: 3, borderRadius: 2, backgroundColor: C.p500 },
   marker: { position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: C.p500, borderWidth: 3, borderColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.float },
-  bigCard: { position: 'absolute', top: 80, width: 150, height: 150, borderRadius: 40, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: SHADOW.card },
-  smallCard: { position: 'absolute', width: 76, height: 76, borderRadius: 24, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card }
-});
+  bigCard: { position: 'absolute', top: 80, width: 150, height: 150, borderRadius: 40, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: SHADOW.card },
+  smallCard: { position: 'absolute', width: 76, height: 76, borderRadius: 24, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card }
+}));

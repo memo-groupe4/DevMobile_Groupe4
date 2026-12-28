@@ -10,7 +10,7 @@ import { Note } from '@/components/Status';
 import { ApiError } from '@/api';
 import type { Profil } from '@/api/types';
 import { authService } from '@/services/auth.service';
-import { C, FONT } from '@/theme';
+import { C, FONT, themed } from '@/theme';
 
 // Connexion avec le compte Google institutionnel (ou e-mail et mot de passe pour les comptes
 // qui en ont un, par exemple les administrateurs)
@@ -82,7 +82,7 @@ export default function LoginView() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, paddingBottom: 40, gap: 24 },
   link: { fontFamily: FONT.medium, color: C.pInk, textDecorationLine: 'underline' }
-});
+}));

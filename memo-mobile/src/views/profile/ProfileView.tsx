@@ -63,7 +63,7 @@ export default function ProfileView() {
       </Card>
       <MenuCard title="Mes écoles et espaces" description="Votre rôle et vos espaces documentaires" icon="business-outline" onPress={() => router.navigate('/workspace')} />
       <MenuCard title="Mes Téléchargements" description="Documents et file d’attente hors ligne" icon="download-outline" onPress={() => router.navigate('/downloads')} />
-      <MenuCard title="Paramètres de l’application" description="Hors ligne, notifications, assistant" icon="settings-outline" onPress={() => router.navigate('/settings')} />
+      <MenuCard title="Paramètres de l’application" description="Apparence, hors ligne, notifications" icon="settings-outline" onPress={() => router.navigate('/settings')} />
       <MenuCard title="Confidentialité et sécurité" description="Gérer vos données et votre accès" icon="shield-checkmark-outline" onPress={() => router.navigate('/security')} />
       <MenuCard title="Aide et assistance" description="Questions fréquentes, nous contacter" icon="help-circle-outline" onPress={() => router.navigate('/help')} />
       <MenuCard title="À propos de Mémo" description="Version 1.0.0 • Plus d’informations" icon="information-circle-outline" onPress={() => router.navigate('/about')} />

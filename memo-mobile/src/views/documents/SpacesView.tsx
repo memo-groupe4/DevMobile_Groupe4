@@ -59,7 +59,7 @@ export default function SpacesView() {
             <AppText variant="caption" color={C.text2}>{e.nb_documents} document{e.nb_documents > 1 ? 's' : ''} · {formatSize(e.taille_octets)}</AppText>
             {e.ecole_nom ? <AppText variant="label" color={C.text3}>{e.ecole_nom}</AppText> : null}
           </View>
-          <Switch value={selected.includes(e.id)} onValueChange={(v) => toggle(e.id, v)} trackColor={{ false: '#DDE2EE', true: C.p500 }} thumbColor={C.white} />
+          <Switch value={selected.includes(e.id)} onValueChange={(v) => toggle(e.id, v)} trackColor={{ false: C.switchOff, true: C.p500 }} thumbColor={C.white} />
         </Card>
       ))}
     </Screen>

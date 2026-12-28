@@ -2,6 +2,7 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 import type { ViewerFrameProps, ViewerHandle } from './types';
+import { C } from '@/theme';
 
 const ViewerFrame = forwardRef<ViewerHandle, ViewerFrameProps>(function ViewerFrame({ html, onEvent }, ref) {
   // « WebView<object> » : contourne un défaut de typage de react-native-webview 14
@@ -21,7 +22,7 @@ const ViewerFrame = forwardRef<ViewerHandle, ViewerFrameProps>(function ViewerFr
       onMessage={(e) => onEvent(JSON.parse(e.nativeEvent.data))}
       setBuiltInZoomControls
       setDisplayZoomControls={false}
-      style={{ flex: 1, backgroundColor: '#E9ECF5' }}
+      style={{ flex: 1, backgroundColor: C.frame }}
     />
   );
 });

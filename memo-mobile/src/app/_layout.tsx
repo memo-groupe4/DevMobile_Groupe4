@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { Appearance, AppState, useColorScheme } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -8,8 +8,9 @@ import { onSessionExpired } from '@/api';
 import { dbService } from '@/services/db.service';
 import { networkService } from '@/services/network.service';
 import { notify } from '@/services/notify.service';
+import { useTheme } from '@/services/settings.service';
 import { syncNow } from '@/services/sync.service';
-import { C } from '@/theme';
+import { applyScheme, C } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,6 +22,18 @@ export default function RootLayout() {
   });
 
   const router = useRouter();
+
+  // Thème choisi dans les paramètres ; « Système » suit le réglage du téléphone
+  const { data: theme, loading: themeLoading } = useTheme();
+  const system = useColorScheme();
+  const scheme = theme === 'system' ? (system === 'dark' ? 'dark' : 'light') : theme;
+  applyScheme(scheme);
+  const ready = loaded && !themeLoading;
+
+  // Les éléments natifs (clavier, boîtes de dialogue) suivent le même thème
+  useEffect(() => {
+    if (!themeLoading) Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme);
+  }, [theme, themeLoading]);
 
   useEffect(() => {
     dbService.init();
@@ -46,14 +59,14 @@ export default function RootLayout() {
   );
 
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
-  }, [loaded]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!loaded) return null;
+  if (!ready) return null;
 
   return (
     <ActionSheetProvider useCustomActionSheet>
-      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: C.bg } }}>
+      <Stack key={scheme} screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="index" options={{ animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="login" options={{ animation: 'fade' }} />

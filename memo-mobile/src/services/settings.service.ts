@@ -43,6 +43,21 @@ export async function setOfflineChoice(choice: OfflineChoice) {
   emitChange();
 }
 
+export type ThemeChoice = 'light' | 'dark' | 'system';
+
+export async function getTheme(): Promise<ThemeChoice> {
+  return (await dbService.getValue<ThemeChoice>('theme')) ?? 'light';
+}
+
+export async function setTheme(theme: ThemeChoice) {
+  await dbService.setValue('theme', theme);
+  emitChange();
+}
+
+export function useTheme() {
+  return useStored<ThemeChoice>(getTheme, 'light');
+}
+
 export function useSettings() {
   return useStored(getSettings, DEFAULT_SETTINGS).data;
 }

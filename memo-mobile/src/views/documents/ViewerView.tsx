@@ -10,7 +10,7 @@ import { EmptyState, FileIcon, Note } from '@/components/Status';
 import type { Zone } from '@/api/types';
 import { libraryService } from '@/services/library.service';
 import { useStored } from '@/services/store';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 import { docType } from '@/utils/format';
 import { useDocumentFile } from '@/viewmodels/useDocumentFile';
 import { imageHtml, pdfHtml } from './viewer/html';
@@ -164,13 +164,13 @@ export default function ViewerView() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  pagePill: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 100, backgroundColor: '#E9ECF7' },
+  pagePill: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 100, backgroundColor: C.frame },
   cited: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.p50 },
-  frame: { flex: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: '#E9ECF5' },
-  bar: { flexDirection: 'row', alignItems: 'center', height: 72, paddingHorizontal: 10, borderRadius: 24, backgroundColor: C.white, boxShadow: SHADOW.card },
+  frame: { flex: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: C.frame },
+  bar: { flexDirection: 'row', alignItems: 'center', height: 72, paddingHorizontal: 10, borderRadius: 24, backgroundColor: C.surface, boxShadow: SHADOW.card },
   barItem: { flex: 1, alignItems: 'center', gap: 4 },
   sep: { width: 1, height: 32, backgroundColor: C.border }
-});
+}));

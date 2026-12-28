@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import AppText from './AppText';
 import Icon from './Icon';
 import { IconButton } from './Buttons';
-import { C, FONT, SHADOW } from '@/theme';
+import { C, FONT, SHADOW, themed } from '@/theme';
 
 type SearchProps = {
   placeholder: string;
@@ -117,20 +117,20 @@ export function TextArea({ value, onChangeText, placeholder }: { value: string; 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   flex: { flex: 1 },
   search: {
-    height: 58, borderRadius: 100, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
+    height: 58, borderRadius: 100, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 20, paddingRight: 20
   },
   input: { flex: 1, fontFamily: FONT.regular, fontSize: 15, color: C.text, paddingVertical: 8 },
   chat: {
-    borderRadius: 30, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
+    borderRadius: 30, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 5, paddingVertical: 5
   },
   field: {
-    height: 52, borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
+    height: 52, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border,
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, alignSelf: 'stretch'
   },
-  area: { borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, padding: 14, gap: 8 }
-});
+  area: { borderRadius: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, padding: 14, gap: 8 }
+}));

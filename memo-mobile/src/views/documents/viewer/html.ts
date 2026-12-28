@@ -1,11 +1,13 @@
 // Page HTML de la visionneuse : affiche une page de PDF (pdf.js) ou une image, et surligne la zone
 // citée (proportions 0 à 1 de la page). Elle tourne isolée : aucun accès réseau (CSP).
 
+import { C } from '@/theme';
+
 /** Empêche le code inséré de refermer la balise <script>. */
 const inline = (code: string) => code.replace(/<\/script/gi, '<\\/script');
 
-const STYLE = `
-  html,body{margin:0;padding:0;background:#E9ECF5}
+const style = () => `
+  html,body{margin:0;padding:0;background:${C.frame}}
   #wrap{padding:8px;min-width:min-content}
   #page{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 18px rgba(20,30,80,.12)}
   canvas,img{display:block;width:100%;height:auto}
@@ -47,7 +49,7 @@ function shell(body: string) {
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-<style>${STYLE}</style></head><body><div id="wrap"><div id="page"><div id="zone"></div></div></div>
+<style>${style()}</style></head><body><div id="wrap"><div id="page"><div id="zone"></div></div></div>
 <script>${COMMON}</script>${body}</body></html>`;
 }
 

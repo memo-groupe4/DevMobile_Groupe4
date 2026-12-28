@@ -19,8 +19,10 @@ export default function SplashView() {
       const [connected, seen] = await Promise.all([authService.hasSession(), dbService.getValue('onboarding.seen')]);
       // La présentation n'apparaît qu'une fois
       await new Promise((r) => setTimeout(r, 800));
+      // La session a pu être refusée par le serveur pendant l'écran de lancement : on revérifie
+      const stillConnected = connected && (await authService.hasSession());
       if (!active) return;
-      if (connected) {
+      if (stillConnected) {
         router.replace('/home');
         // Sans réseau, rien ne se passe : les données locales s'affichent
         authService.refreshProfile().then(syncNow).catch(() => syncNow());

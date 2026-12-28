@@ -2,16 +2,16 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { Image } from 'expo-image';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 
 type ButtonType = 'primary' | 'secondary' | 'ghost' | 'danger';
 
-const COLORS: Record<ButtonType, { bg: string; pressed: string; text: string; border?: string }> = {
+const COLORS: Record<ButtonType, { bg: string; pressed: string; text: string; border?: string }> = themed(() => ({
   primary: { bg: C.p500, pressed: C.p600, text: C.white },
-  secondary: { bg: C.white, pressed: C.p50, text: C.pInk, border: C.border },
+  secondary: { bg: C.surface, pressed: C.p50, text: C.pInk, border: C.border },
   ghost: { bg: 'transparent', pressed: C.p50, text: C.pInk },
   danger: { bg: C.danger, pressed: C.dangerInk, text: C.white }
-};
+}));
 
 type Props = {
   title: string;
@@ -48,7 +48,7 @@ export function AppButton({ title, onPress, type = 'primary', icon, small, disab
 // Bouton « Se connecter avec Google »
 export function GoogleButton({ onPress }: { onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.google, pressed && { backgroundColor: '#F4F6FB' }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.google, pressed && { backgroundColor: C.p50 }]}>
       <Image source={require('../../assets/images/google.png')} style={{ width: 26, height: 26 }} contentFit="contain" />
       <View style={styles.separator} />
       <AppText variant="button" numberOfLines={1} style={{ flexShrink: 1 }}>Se connecter avec Google</AppText>
@@ -66,7 +66,7 @@ type IconButtonProps = {
 
 export function IconButton({ icon, onPress, variant = 'white', size = 48 }: IconButtonProps) {
   const v = {
-    white: { bg: C.white, color: C.text, border: C.border, shadow: SHADOW.card },
+    white: { bg: C.surface, color: C.text, border: C.border, shadow: SHADOW.card },
     primary: { bg: C.p500, color: C.white, border: undefined, shadow: SHADOW.float },
     soft: { bg: C.p50, color: C.pInk, border: undefined, shadow: undefined },
     clear: { bg: 'transparent', color: C.text2, border: undefined, shadow: undefined }
@@ -96,10 +96,10 @@ export function Fab({ onPress }: { onPress?: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   button: { borderRadius: 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   google: {
-    height: 64, borderRadius: 100, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
+    height: 64, borderRadius: 100, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 16, alignSelf: 'stretch'
   },
   separator: { width: 1, height: 26, backgroundColor: C.line },
@@ -107,4 +107,4 @@ const styles = StyleSheet.create({
     position: 'absolute', right: 20, bottom: 106, width: 58, height: 58, borderRadius: 29, backgroundColor: C.p500,
     alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.float
   }
-});
+}));

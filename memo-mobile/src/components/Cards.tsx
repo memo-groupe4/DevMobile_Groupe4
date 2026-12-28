@@ -7,7 +7,7 @@ import { FileIcon, IconTile, ProgressBar, SpaceBadge, StatusPill } from './Statu
 import type { Conversation } from '@/api/types';
 import type { DocumentItem, NotificationItem, NotifType } from '@/models';
 import { docType, formatDate, formatSize } from '@/utils/format';
-import { C, SHADOW } from '@/theme';
+import { C, SHADOW, themed } from '@/theme';
 
 // Carte blanche arrondie (composant CardView réutilisable)
 export function Card({ children, onPress, onLongPress, style, row }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void; style?: StyleProp<ViewStyle>; row?: boolean }) {
@@ -51,9 +51,9 @@ export function DocumentCard({ doc, onPress, onMenu, details }: DocProps) {
   );
 }
 
-const CONV_COLORS: [string, string][] = [
+const CONV_COLORS: [string, string][] = themed(() => [
   [C.bleu, C.p500], [C.violet, C.violetInk], [C.rose, C.roseInk], [C.cyan, C.cyanInk]
-];
+]);
 
 export function ConversationCard({ conv, onPress, onLongPress }: { conv: Conversation & { apercu: string }; onPress?: () => void; onLongPress?: () => void }) {
   // Couleur stable d'une conversation à l'autre, tirée de son identifiant
@@ -71,13 +71,13 @@ export function ConversationCard({ conv, onPress, onLongPress }: { conv: Convers
   );
 }
 
-const NOTIF: Record<NotifType, [string, string, IconName]> = {
+const NOTIF: Record<NotifType, [string, string, IconName]> = themed(() => ({
   espace: [C.violet, C.violetInk, 'enter-outline'],
   document: [C.menthe, C.successInk, 'document-attach-outline'],
   systeme: [C.orange, C.warningInk, 'notifications-outline'],
   reponse: [C.bleu, C.p500, 'chatbubble-ellipses-outline'],
   acces: [C.rose, C.roseInk, 'lock-closed-outline']
-};
+}));
 
 export function NotificationCard({ notif, onPress }: { notif: NotificationItem; onPress?: () => void }) {
   const [bg, ink, icon] = NOTIF[notif.type];
@@ -133,7 +133,7 @@ export function LastConversationCard({ question, date, onPress, onHistory }: { q
 
 export function MenuCard({ title, description, icon, onPress, danger }: { title: string; description: string; icon: IconName; onPress?: () => void; danger?: boolean }) {
   return (
-    <Card row onPress={onPress} style={[{ padding: 18, gap: 16 }, danger && { backgroundColor: '#FFF0F2', boxShadow: undefined }]}>
+    <Card row onPress={onPress} style={[{ padding: 18, gap: 16 }, danger && { backgroundColor: C.rose, boxShadow: undefined }]}>
       <Icon name={icon} size={26} color={danger ? C.dangerInk : C.p500} />
       <View style={{ flex: 1, gap: 2 }}>
         <AppText variant="title" color={danger ? C.dangerInk : C.text}>{title}</AppText>
@@ -167,7 +167,7 @@ export function ListItem({ title, icon, description, value, toggle, onToggle, on
       {right}
       {value ? <AppText variant="caption" color={C.text2}>{value}</AppText> : null}
       {toggle !== undefined ? (
-        <Switch value={toggle} onValueChange={onToggle} trackColor={{ false: '#DDE2EE', true: C.p500 }} thumbColor={C.white} />
+        <Switch value={toggle} onValueChange={onToggle} trackColor={{ false: C.switchOff, true: C.p500 }} thumbColor={C.white} />
       ) : onPress ? (
         <Icon name="chevron-forward" size={20} color={C.text3} />
       ) : null}
@@ -194,14 +194,14 @@ export function Divider() {
   return <View style={styles.divider} />;
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: C.white, borderRadius: 20, padding: 16, gap: 12, boxShadow: SHADOW.card },
+const styles = themed(() => StyleSheet.create({
+  card: { backgroundColor: C.surface, borderRadius: 20, padding: 16, gap: 12, boxShadow: SHADOW.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   menu: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   unread: { position: 'absolute', top: 12, left: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: C.danger, zIndex: 1 },
-  suggest: { height: 52, borderRadius: 100, backgroundColor: C.p50, borderWidth: 1, borderColor: '#E2E8FA', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18 },
+  suggest: { height: 52, borderRadius: 100, backgroundColor: C.p50, borderWidth: 1, borderColor: C.p100, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18 },
   glow: { position: 'absolute', top: -18, right: -40, width: 240, height: 70, opacity: 0.9 },
   divider: { height: 1, backgroundColor: C.border },
-  listItem: { paddingVertical: 12, paddingHorizontal: 16, backgroundColor: C.white },
-  group: { backgroundColor: C.white, borderRadius: 20, overflow: 'hidden', boxShadow: SHADOW.card }
-});
+  listItem: { paddingVertical: 12, paddingHorizontal: 16, backgroundColor: C.surface },
+  group: { backgroundColor: C.surface, borderRadius: 20, overflow: 'hidden', boxShadow: SHADOW.card }
+}));

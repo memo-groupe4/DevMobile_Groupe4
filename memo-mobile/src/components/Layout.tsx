@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import AppText from './AppText';
 import { IconButton } from './Buttons';
 import type { IconName } from './Icon';
-import { BRAND, C, MARGIN, TAB_SPACE } from '@/theme';
+import { BRAND, C, MARGIN, TAB_SPACE, isDark, themed } from '@/theme';
 
 export const IMAGES = {
   logo: require('../../assets/images/logo.png'),
@@ -22,25 +22,26 @@ export type WaveKind = 'header' | 'login' | 'soft' | 'none';
 // Vagues décoratives d'arrière-plan
 export function Waves({ kind }: { kind: WaveKind }) {
   if (kind === 'none') return null;
+  const fade = isDark() ? 0.45 : 1; // vagues atténuées en thème sombre
   if (kind === 'login') {
     return (
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Image source={IMAGES.waveTop} style={[styles.wave, { top: -24, right: -20, width: 340, height: 235, opacity: 0.8 }]} contentFit="contain" />
-        <Image source={IMAGES.waveBottom} style={[styles.wave, { bottom: -60, left: -6, width: 400, height: 277, opacity: 0.75 }]} contentFit="contain" />
+        <Image source={IMAGES.waveTop} style={[styles.wave, { top: -24, right: -20, width: 340, height: 235, opacity: 0.8 * fade }]} contentFit="contain" />
+        <Image source={IMAGES.waveBottom} style={[styles.wave, { bottom: -60, left: -6, width: 400, height: 277, opacity: 0.75 * fade }]} contentFit="contain" />
       </View>
     );
   }
   if (kind === 'soft') {
     return (
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Image source={IMAGES.waveTop} style={[styles.wave, { top: -30, right: -10, width: 260, height: 180, opacity: 0.4 }]} contentFit="contain" />
-        <Image source={IMAGES.waveBottom} style={[styles.wave, { bottom: -58, left: -40, width: 300, height: 208, opacity: 0.3 }]} contentFit="contain" />
+        <Image source={IMAGES.waveTop} style={[styles.wave, { top: -30, right: -10, width: 260, height: 180, opacity: 0.4 * fade }]} contentFit="contain" />
+        <Image source={IMAGES.waveBottom} style={[styles.wave, { bottom: -58, left: -40, width: 300, height: 208, opacity: 0.3 * fade }]} contentFit="contain" />
       </View>
     );
   }
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Image source={IMAGES.waveTop} style={[styles.wave, { top: -36, right: -10, width: 290, height: 200, opacity: 0.3 }]} contentFit="contain" />
+      <Image source={IMAGES.waveTop} style={[styles.wave, { top: -36, right: -10, width: 290, height: 200, opacity: 0.3 * fade }]} contentFit="contain" />
     </View>
   );
 }
@@ -74,7 +75,7 @@ export function Screen({ children, waves = 'header', scroll = true, tabs, dark, 
         )}
         {footer ? <View style={styles.footer}>{footer}</View> : null}
       </SafeAreaView>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <StatusBar style={dark || isDark() ? 'light' : 'dark'} />
     </View>
   );
 }
@@ -151,7 +152,7 @@ export function Row({ children, gap = 12, style, onPress }: { children: ReactNod
   return <View style={[styles.row, { gap }, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   flex: { flex: 1 },
   content: { paddingHorizontal: MARGIN, paddingTop: 4 },
@@ -159,4 +160,4 @@ const styles = StyleSheet.create({
   wave: { position: 'absolute' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   header: { justifyContent: 'space-between', minHeight: 56 }
-});
+}));

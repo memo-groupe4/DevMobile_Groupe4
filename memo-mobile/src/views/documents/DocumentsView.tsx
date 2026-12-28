@@ -89,7 +89,7 @@ export default function DocumentsView() {
           <View style={{ gap: 18, marginBottom: 6 }}>
             <AppHeader
               right={
-                <Pressable onPress={() => router.navigate('/downloads')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingLeft: 6, paddingRight: 16, borderRadius: 100, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card }}>
+                <Pressable onPress={() => router.navigate('/downloads')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingLeft: 6, paddingRight: 16, borderRadius: 100, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card }}>
                   <IconTile icon="download-outline" size={36} iconSize={18} />
                   <AppText variant="label">{'Mes\nTéléchargements'}</AppText>
                 </Pressable>
@@ -122,7 +122,7 @@ export default function DocumentsView() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: C.border }}>
           <Icon name="download-outline" size={20} color={C.pInk} />
           <AppText variant="bodyM" style={{ flex: 1 }}>Uniquement hors ligne</AppText>
-          <Switch value={offlineOnly} onValueChange={setOfflineOnly} trackColor={{ false: '#DDE2EE', true: C.p500 }} thumbColor={C.white} />
+          <Switch value={offlineOnly} onValueChange={setOfflineOnly} trackColor={{ false: C.switchOff, true: C.p500 }} thumbColor={C.white} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <AppButton title="Réinitialiser" type="secondary" style={{ flex: 1 }} onPress={() => { setOfflineOnly(false); setDate(0); setSpace(0); setType(0); }} />

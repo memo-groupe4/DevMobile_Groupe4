@@ -38,7 +38,7 @@ export default function VerificationView() {
   return (
     <Screen waves="login" scroll={false} contentStyle={{ justifyContent: 'center', alignItems: 'center', gap: 28, paddingHorizontal: 24 }}>
       <View style={{ width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(122,159,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 104, height: 104, borderRadius: 32, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card }}>
+        <View style={{ width: 104, height: 104, borderRadius: 32, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card }}>
           <Image source={IMAGES.logo} style={{ width: 64, height: 49 }} contentFit="contain" />
         </View>
       </View>

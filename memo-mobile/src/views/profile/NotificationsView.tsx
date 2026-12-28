@@ -43,7 +43,7 @@ export default function NotificationsView() {
         <View style={{ width: 60, height: 56 }}>
           <View style={{ position: 'absolute', left: 8, top: 10 }}><Icon name="notifications" size={42} color={C.p500} /></View>
           {unread > 0 ? (
-            <View style={{ position: 'absolute', right: 4, top: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: C.danger, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', right: 4, top: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: C.danger, borderWidth: 2, borderColor: C.surface, alignItems: 'center', justifyContent: 'center' }}>
               <AppText variant="tab" color={C.white}>{unread}</AppText>
             </View>
           ) : null}

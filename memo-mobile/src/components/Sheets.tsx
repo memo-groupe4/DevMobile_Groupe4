@@ -16,7 +16,7 @@ import type { DocumentItem } from '@/models';
 import { libraryService } from '@/services/library.service';
 import { confirm, notify } from '@/services/notify.service';
 import { useStored } from '@/services/store';
-import { C, FONT } from '@/theme';
+import { C, FONT, themed } from '@/theme';
 
 // Fiche de référence : document, version, page et extrait cité
 export function ReferenceSheet({ reference, onClose }: { reference: Citation | null; onClose: () => void }) {
@@ -123,13 +123,13 @@ export function ReportSheet({ messageId, onClose }: { messageId: string | null; 
   );
 }
 
-const sheetStyle = {
+const sheetStyle = themed(() => ({
   textStyle: { fontFamily: FONT.medium, fontSize: 15, color: C.text },
   titleTextStyle: { fontFamily: FONT.semibold, fontSize: 17, color: C.text },
   messageTextStyle: { fontFamily: FONT.regular, fontSize: 13, color: C.text2 },
-  containerStyle: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 8 },
+  containerStyle: { backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 8 },
   showSeparators: false
-};
+}));
 
 /** Télécharge ou retire un document, avec les messages correspondants. */
 export async function toggleOffline(doc: DocumentItem) {
