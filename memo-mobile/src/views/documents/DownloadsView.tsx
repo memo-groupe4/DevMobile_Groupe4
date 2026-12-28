@@ -10,6 +10,7 @@ import { getOfflineChoice } from '@/services/settings.service';
 import { useStored } from '@/services/store';
 import { useSyncState } from '@/services/sync.service';
 import { formatDate, formatSize } from '@/utils/format';
+import { tr } from '@/i18n';
 
 // Documents disponibles sans connexion
 export default function DownloadsView() {
@@ -24,15 +25,15 @@ export default function DownloadsView() {
 
   return (
     <Screen gap={16}>
-      <BackHeader title="Mes Téléchargements" subtitle={sync.pending ? `Téléchargement en cours : ${sync.pending} restant(s)` : 'Disponibles sans connexion'} />
+      <BackHeader title={tr('Mes Téléchargements')} subtitle={sync.pending ? tr('Téléchargement en cours : {0} restant(s)', sync.pending) : tr('Disponibles sans connexion')} />
       <StorageMeter used={used} free={filesService.freeSpace()} count={offline.length} />
       <Group>
-        <ListItem title="Espaces hors ligne" icon="layers-outline" description={`${choice} espace(s) sélectionné(s)`} onPress={() => router.navigate('/spaces')} />
-        <ListItem title="File d’attente" icon="file-tray-outline" description={`${waiting} question(s) en attente`} onPress={() => router.navigate('/queue')} />
+        <ListItem title={tr('Espaces hors ligne')} icon="layers-outline" description={tr('{0} espace(s) sélectionné(s)', choice)} onPress={() => router.navigate('/spaces')} />
+        <ListItem title={tr('File d’attente')} icon="file-tray-outline" description={tr('{0} question(s) en attente', waiting)} onPress={() => router.navigate('/queue')} />
       </Group>
-      <SectionLabel>{`Documents téléchargés · ${offline.length}`}</SectionLabel>
+      <SectionLabel>{tr('Documents téléchargés · {0}', offline.length)}</SectionLabel>
       {offline.length === 0 ? (
-        <EmptyState icon="download-outline" title="Aucun document téléchargé" description="Choisissez des espaces, ou utilisez le menu d’un document." />
+        <EmptyState icon="download-outline" title={tr('Aucun document téléchargé')} description={tr('Choisissez des espaces, ou utilisez le menu d’un document.')} />
       ) : null}
       {offline.map((d) => (
         <DocumentCard key={d.document_id} doc={d} details={`${formatDate(d.mis_a_jour_a)} • ${formatSize(d.taille_octets)}`}

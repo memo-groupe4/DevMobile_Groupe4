@@ -1,13 +1,17 @@
 // Mise en forme des tailles, dates et types de fichiers.
 import type { DocType } from '@/models';
+import { getLang, tr } from '@/i18n';
 
 export function formatSize(bytes: number) {
-  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1).replace('.', ',')} Go`;
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1).replace('.', ',')} Mo`;
-  return `${Math.max(bytes ? 1 : 0, Math.round(bytes / 1024))} Ko`;
+  const en = getLang() === 'en';
+  const decimal = (value: number) => (en ? value.toFixed(1) : value.toFixed(1).replace('.', ','));
+  if (bytes >= 1024 ** 3) return `${decimal(bytes / 1024 ** 3)} ${en ? 'GB' : 'Go'}`;
+  if (bytes >= 1024 ** 2) return `${decimal(bytes / 1024 ** 2)} ${en ? 'MB' : 'Mo'}`;
+  return `${Math.max(bytes ? 1 : 0, Math.round(bytes / 1024))} ${en ? 'KB' : 'Ko'}`;
 }
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const two = (n: number) => String(n).padStart(2, '0');
 
 export function formatTime(iso: string) {
@@ -24,9 +28,9 @@ export function daysAgo(iso: string) {
 export function formatDay(iso: string) {
   const d = new Date(iso);
   const age = daysAgo(iso);
-  if (age === 0) return 'Aujourd’hui';
-  if (age === 1) return 'Hier';
-  return `${two(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  if (age === 0) return tr('Aujourd’hui');
+  if (age === 1) return tr('Hier');
+  return `${two(d.getDate())} ${(getLang() === 'en' ? MONTHS_EN : MONTHS)[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 export function formatDate(iso: string) {

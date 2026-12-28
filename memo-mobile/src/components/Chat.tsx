@@ -6,6 +6,7 @@ import Icon, { type IconName } from './Icon';
 import type { Citation, Message } from '@/api/types';
 import { formatTime } from '@/utils/format';
 import { C, SHADOW, themed } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 export function UserBubble({ text }: { text: string }) {
   return (
@@ -69,8 +70,8 @@ export function AssistantBubble({ message, saved, showExcerpts, onReference, onC
     <View style={{ gap: 8, maxWidth: 330 }}>
       <Author heure={formatTime(message.termine_a ?? message.cree_a)} />
       <View style={styles.bubble}>
-        <AnswerText text={message.reponse ?? ''} />
-        {message.incomplet ? <AppText variant="label" color={C.warningInk}>Réponse interrompue · texte incomplet</AppText> : null}
+        <AnswerText text={tx(message.reponse ?? '')} />
+        {message.incomplet ? <AppText variant="label" color={C.warningInk}>{tr('Réponse interrompue · texte incomplet')}</AppText> : null}
         {message.citations.length ? (
           <View style={{ gap: 8 }}>
             <AppText variant="micro" color={C.text3}>SOURCES</AppText>
@@ -79,7 +80,7 @@ export function AssistantBubble({ message, saved, showExcerpts, onReference, onC
             </View>
             {showExcerpts ? message.citations.map((r) => (
               <AppText key={r.numero} variant="caption" color={C.text2} numberOfLines={3}>
-                [{r.numero}] {r.extrait ?? 'Source non disponible'}
+                [{r.numero}] {r.extrait ?? tr('Source non disponible')}
               </AppText>
             )) : null}
           </View>
@@ -87,11 +88,11 @@ export function AssistantBubble({ message, saved, showExcerpts, onReference, onC
         {message.avertissement ? <AppText variant="label" color={C.warningInk}>{message.avertissement}</AppText> : null}
         <View style={styles.divider} />
         <View style={styles.actions}>
-          <ActionIcon icon="copy-outline" label="Copier" onPress={onCopy} />
-          <ActionIcon icon={saved ? 'bookmark' : 'bookmark-outline'} label="Enregistrer" onPress={onSave} />
-          <ActionIcon icon="share-social-outline" label="Partager" onPress={onShare} />
+          <ActionIcon icon="copy-outline" label={tr('Copier')} onPress={onCopy} />
+          <ActionIcon icon={saved ? 'bookmark' : 'bookmark-outline'} label={tr('Enregistrer')} onPress={onSave} />
+          <ActionIcon icon="share-social-outline" label={tr('Partager')} onPress={onShare} />
           <View style={{ flex: 1 }} />
-          <ActionIcon icon="flag-outline" label="Signaler" onPress={onReport} />
+          <ActionIcon icon="flag-outline" label={tr('Signaler')} onPress={onReport} />
         </View>
       </View>
     </View>
@@ -111,7 +112,7 @@ export function TypingBubble({ stage, text }: { stage: 'recherche' | 'redaction'
           <View style={[styles.dot, { opacity: 0.6 }]} />
           <View style={[styles.dot, { opacity: 0.3 }]} />
           <AppText variant="caption" color={C.text2}>
-            {stage === 'redaction' ? 'Rédaction de la réponse…' : 'Recherche dans vos documents…'}
+            {stage === 'redaction' ? tr('Rédaction de la réponse…') : tr('Recherche dans vos documents…')}
           </AppText>
         </View>
       )}
@@ -129,7 +130,7 @@ export function NoticeBubble({ title, message, children }: { title: string; mess
           <Icon name="warning-outline" size={18} color={C.warningInk} />
           <AppText variant="captionM" color={C.warningInk}>{title}</AppText>
         </View>
-        <AppText>{message.reponse ?? message.erreur ?? ''}</AppText>
+        <AppText>{tx(message.reponse ?? message.erreur ?? '')}</AppText>
         {children ? <View style={styles.wrap}>{children}</View> : null}
       </View>
     </View>

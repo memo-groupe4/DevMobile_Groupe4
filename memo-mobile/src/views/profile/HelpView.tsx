@@ -6,6 +6,7 @@ import { SearchBar } from '@/components/Inputs';
 import { BackHeader, Screen, SectionLabel } from '@/components/Layout';
 import { Accordion } from '@/components/Selection';
 import { C } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 const FAQ = [
   ['Comment Mémo choisit-il ses sources ?', 'Mémo cherche les passages les plus pertinents dans les documents autorisés pour votre rôle, puis rédige une réponse qui les cite.'],
@@ -17,16 +18,16 @@ const FAQ = [
 // Aide et assistance
 export default function HelpView() {
   const [search, setSearch] = useState('');
-  const faq = FAQ.filter(([q]) => q.toLowerCase().includes(search.toLowerCase()));
+  const faq = FAQ.filter(([q]) => tx(q).toLowerCase().includes(search.toLowerCase()));
 
   return (
     <Screen gap={14}>
-      <BackHeader title="Aide et assistance" />
-      <SearchBar placeholder="Rechercher dans l’aide…" value={search} onChangeText={setSearch} />
-      <SectionLabel>Questions fréquentes</SectionLabel>
-      {faq.map(([q, r], i) => <Accordion key={q} question={q} initiallyOpen={i === 0}>{r}</Accordion>)}
-      <AppButton title="Contacter le support" icon="mail-outline" onPress={() => Linking.openURL('mailto:support@memo-ecole.cm?subject=Assistance%20M%C3%A9mo')} />
-      <AppText variant="caption" color={C.text2} center>support@memo-ecole.cm · réponse sous 24 h</AppText>
+      <BackHeader title={tr('Aide et assistance')} />
+      <SearchBar placeholder={tr('Rechercher dans l’aide…')} value={search} onChangeText={setSearch} />
+      <SectionLabel>{tr('Questions fréquentes')}</SectionLabel>
+      {faq.map(([q, r], i) => <Accordion key={q} question={tx(q)} initiallyOpen={i === 0}>{tx(r)}</Accordion>)}
+      <AppButton title={tr('Contacter le support')} icon="mail-outline" onPress={() => Linking.openURL('mailto:support@memo-ecole.cm?subject=Assistance%20M%C3%A9mo')} />
+      <AppText variant="caption" color={C.text2} center>{tr('support@memo-ecole.cm · réponse sous 24 h')}</AppText>
     </Screen>
   );
 }

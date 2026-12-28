@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
 import { C, SHADOW, themed } from '@/theme';
+import { tr } from '@/i18n';
 
 type ButtonType = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -51,7 +52,7 @@ export function GoogleButton({ onPress }: { onPress?: () => void }) {
     <Pressable onPress={onPress} style={({ pressed }) => [styles.google, pressed && { backgroundColor: C.p50 }]}>
       <Image source={require('../../assets/images/google.png')} style={{ width: 26, height: 26 }} contentFit="contain" />
       <View style={styles.separator} />
-      <AppText variant="button" numberOfLines={1} style={{ flexShrink: 1 }}>Se connecter avec Google</AppText>
+      <AppText variant="button" numberOfLines={1} style={{ flexShrink: 1 }}>{tr('Se connecter avec Google')}</AppText>
       <Icon name="arrow-forward" size={20} color={C.text2} />
     </Pressable>
   );

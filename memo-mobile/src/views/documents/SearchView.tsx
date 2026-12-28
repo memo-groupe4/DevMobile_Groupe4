@@ -17,6 +17,7 @@ import { useOnline } from '@/services/network.service';
 import { useStored } from '@/services/store';
 import { C } from '@/theme';
 import { docType } from '@/utils/format';
+import { tr, tx } from '@/i18n';
 
 interface Hit {
   id: string;
@@ -112,16 +113,16 @@ export default function SearchView() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <IconButton icon="chevron-back" onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
-          <SearchBar placeholder="Rechercher dans vos documents…" value={query} onChangeText={setQuery} autoFocus />
+          <SearchBar placeholder={tr('Rechercher dans vos documents…')} value={query} onChangeText={setQuery} autoFocus />
         </View>
       </View>
-      <Segmented options={['Passages', 'Documents']} selected={mode} onChange={setMode} />
-      {!online ? <Note icon="cloud-offline-outline" warn>Hors ligne : recherche par mots clés dans les documents téléchargés.</Note> : null}
+      <Segmented options={[tr('Passages'), tr('Documents')]} selected={mode} onChange={setMode} />
+      {!online ? <Note icon="cloud-offline-outline" warn>{tr('Hors ligne : recherche par mots clés dans les documents téléchargés.')}</Note> : null}
       {mode === 0 ? (
         <>
           {state.loading ? <ActivityIndicator color={C.p500} /> : null}
-          {state.done ? <SectionLabel>{`${hits.length} passage${hits.length > 1 ? 's' : ''} trouvé${hits.length > 1 ? 's' : ''}`}</SectionLabel> : null}
-          {state.message ? <Note>{state.message}</Note> : null}
+          {state.done ? <SectionLabel>{tr(hits.length > 1 ? '{0} passages trouvés' : '{0} passage trouvé', hits.length)}</SectionLabel> : null}
+          {state.message ? <Note>{tx(state.message)}</Note> : null}
           {hits.map((h) => (
             <Card key={h.id} onPress={() => open(h)} style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -131,9 +132,9 @@ export default function SearchView() {
               </View>
               <Highlight text={h.texte} query={query} />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                {h.similarite !== null ? <StatusPill type="neutral" label={`Proximité ${Math.round(h.similarite * 100)} %`} /> : null}
+                {h.similarite !== null ? <StatusPill type="neutral" label={tr('Proximité {0} %', Math.round(h.similarite * 100))} /> : null}
                 <View style={{ flex: 1 }} />
-                <AppText variant="captionM" color={C.pInk}>Ouvrir</AppText>
+                <AppText variant="captionM" color={C.pInk}>{tr('Ouvrir')}</AppText>
                 <Icon name="chevron-forward" size={16} color={C.pInk} />
               </View>
             </Card>
@@ -148,7 +149,7 @@ export default function SearchView() {
           </Card>
         ))
       )}
-      {recent.length ? <SectionLabel>Recherches récentes</SectionLabel> : null}
+      {recent.length ? <SectionLabel>{tr('Recherches récentes')}</SectionLabel> : null}
       {recent.map((r) => (
         <Pressable key={r} onPress={() => setQuery(r)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
           <Icon name="time-outline" size={18} color={C.text3} />

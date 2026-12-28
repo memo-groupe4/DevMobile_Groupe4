@@ -96,13 +96,15 @@ export const authService = {
   },
 
   async wipeLocalData() {
-    // Les préférences de l'appareil (accueil déjà vu, thème) ne sont pas des données du compte
+    // Les préférences de l'appareil (accueil déjà vu, thème, langue) ne sont pas des données du compte
     const seen = await dbService.getValue<boolean>('onboarding.seen');
     const theme = await dbService.getValue<string>('theme');
+    const lang = await dbService.getValue<string>('lang');
     filesService.removeAll();
     await dbService.clear();
     if (seen) await dbService.setValue('onboarding.seen', true);
     if (theme) await dbService.setValue('theme', theme);
+    if (lang) await dbService.setValue('lang', lang);
     emitChange();
   },
 

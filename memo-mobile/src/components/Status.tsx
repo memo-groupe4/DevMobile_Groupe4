@@ -6,6 +6,7 @@ import Icon, { type IconName } from './Icon';
 import type { DocType } from '@/models';
 import { formatSize } from '@/utils/format';
 import { C, SHADOW, themed } from '@/theme';
+import { tr, tx } from '@/i18n';
 
 export type PillType = 'success' | 'warning' | 'error' | 'info' | 'neutral';
 const PILL: Record<PillType, [string, string, IconName]> = themed(() => ({
@@ -30,7 +31,7 @@ export function SpaceBadge({ espace }: { espace: string }) {
   return (
     <View style={[styles.pill, { backgroundColor: C.p50 }]}>
       <Icon name="lock-closed-outline" size={13} color={C.pInk} />
-      <AppText variant="label" color={C.pInk}>Espace : {espace}</AppText>
+      <AppText variant="label" color={C.pInk}>{tr('Espace : {0}', espace)}</AppText>
     </View>
   );
 }
@@ -81,7 +82,7 @@ export function ProcessingStepper({ step, error }: { step: number; error?: boole
         let st: 'done' | 'active' | 'todo' | 'error' = i < step ? 'done' : i === step ? 'active' : 'todo';
         if (error && i === 1) st = 'error';
         if (error && i > 1) st = 'todo';
-        const right = { done: ['Terminé', C.successInk], active: ['En cours…', C.pInk], todo: ['En attente', C.text3], error: ['Échec', C.dangerInk] }[st];
+        const right = { done: [tr('Terminé'), C.successInk], active: [tr('En cours…'), C.pInk], todo: [tr('En attente'), C.text3], error: [tr('Échec'), C.dangerInk] }[st];
         return (
           <View key={label}>
             <View style={styles.stepRow}>
@@ -89,7 +90,7 @@ export function ProcessingStepper({ step, error }: { step: number; error?: boole
               {st === 'error' ? <IconTile icon="close" bg={C.danger} color={C.white} size={24} iconSize={14} /> : null}
               {st === 'active' ? <View style={[styles.stepCircle, { backgroundColor: C.p100, borderColor: C.p500 }]}><Icon name="sync-outline" size={13} color={C.p500} /></View> : null}
               {st === 'todo' ? <View style={[styles.stepCircle, { borderColor: C.line }]}><View style={styles.stepDot} /></View> : null}
-              <AppText variant="bodyM" color={st === 'todo' ? C.text3 : C.text} style={{ flex: 1 }}>{label}</AppText>
+              <AppText variant="bodyM" color={st === 'todo' ? C.text3 : C.text} style={{ flex: 1 }}>{tx(label)}</AppText>
               <AppText variant="label" color={right[1]}>{right[0]}</AppText>
             </View>
             {i < STEPS.length - 1 ? <View style={[styles.stepLink, { backgroundColor: i < step && !(error && i >= 1) ? C.success : C.line }]} /> : null}
@@ -108,9 +109,9 @@ export function StorageMeter({ used, free, count }: { used: number; free: number
       <View style={styles.row}>
         <IconTile icon="server-outline" size={44} radius={14} />
         <View style={{ flex: 1 }}>
-          <AppText variant="title">Stockage hors ligne</AppText>
+          <AppText variant="title">{tr('Stockage hors ligne')}</AppText>
           <AppText variant="caption" color={C.text2}>
-            {count} document{count > 1 ? 's' : ''} · {formatSize(used)}{free ? ` · ${formatSize(free)} libres` : ''}
+            {tr(count > 1 ? '{0} documents' : '{0} document', count)} · {formatSize(used)}{free ? ` · ${tr('{0} libres', formatSize(free))}` : ''}
           </AppText>
         </View>
       </View>
@@ -119,7 +120,7 @@ export function StorageMeter({ used, free, count }: { used: number; free: number
   );
 }
 
-export function OfflineBanner({ message = 'Vous êtes hors ligne · Contenus disponibles sur l’appareil' }: { message?: string }) {
+export function OfflineBanner({ message = tr('Vous êtes hors ligne · Contenus disponibles sur l’appareil') }: { message?: string }) {
   return (
     <View style={styles.banner}>
       <Icon name="cloud-offline-outline" size={18} color={C.warningInk} />

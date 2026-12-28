@@ -58,6 +58,21 @@ export function useTheme() {
   return useStored<ThemeChoice>(getTheme, 'light');
 }
 
+export type LangChoice = 'fr' | 'en' | 'system';
+
+export async function getLanguage(): Promise<LangChoice> {
+  return (await dbService.getValue<LangChoice>('lang')) ?? 'system';
+}
+
+export async function setLanguage(language: LangChoice) {
+  await dbService.setValue('lang', language);
+  emitChange();
+}
+
+export function useLanguage() {
+  return useStored<LangChoice>(getLanguage, 'system');
+}
+
 export function useSettings() {
   return useStored(getSettings, DEFAULT_SETTINGS).data;
 }

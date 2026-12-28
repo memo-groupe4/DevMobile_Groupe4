@@ -17,6 +17,7 @@ import { libraryService } from '@/services/library.service';
 import { confirm, notify } from '@/services/notify.service';
 import { useStored } from '@/services/store';
 import { C, FONT, themed } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 // Fiche de référence : document, version, page et extrait cité
 export function ReferenceSheet({ reference, onClose }: { reference: Citation | null; onClose: () => void }) {
@@ -44,38 +45,38 @@ export function ReferenceSheet({ reference, onClose }: { reference: Citation | n
   };
 
   return (
-    <BottomSheetModal visible title={`Référence [${reference.numero}]`} onClose={onClose}>
+    <BottomSheetModal visible title={tr('Référence [{0}]', reference.numero)} onClose={onClose}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <FileIcon type="PDF" />
         <View style={{ flex: 1 }}>
           <AppText variant="title">{reference.titre_document}</AppText>
           <AppText variant="caption" color={C.text2}>
-            {[reference.numero_version ? `Version ${reference.numero_version}` : null, reference.page ? `Page ${reference.page}` : null]
+            {[reference.numero_version ? tr('Version {0}', reference.numero_version) : null, reference.page ? tr('Page {0}', reference.page) : null]
               .filter(Boolean)
               .join(' · ')}
           </AppText>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {!reference.disponible ? <StatusPill type="warning" label="Source non disponible" /> : null}
-        {reference.disponible && offline ? <StatusPill type="success" label="Disponible hors ligne" /> : null}
+        {!reference.disponible ? <StatusPill type="warning" label={tr('Source non disponible')} /> : null}
+        {reference.disponible && offline ? <StatusPill type="success" label={tr('Disponible hors ligne')} /> : null}
       </View>
       {reference.disponible && reference.extrait ? (
         <>
-          <AppText variant="micro" color={C.text3}>EXTRAIT CITÉ</AppText>
+          <AppText variant="micro" color={C.text3}>{tr('EXTRAIT CITÉ')}</AppText>
           <View style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, backgroundColor: C.p50 }}>
             <View style={{ width: 3, borderRadius: 2, backgroundColor: C.p500 }} />
             <AppText style={{ flex: 1 }}>« {reference.extrait} »</AppText>
           </View>
-          <AppButton title={reference.page ? `Ouvrir à la page ${reference.page}` : 'Ouvrir le document'} icon="document-text-outline" onPress={open} />
-          <AppButton title="Copier l’extrait" type="secondary" icon="copy-outline" onPress={async () => {
+          <AppButton title={reference.page ? tr('Ouvrir à la page {0}', reference.page) : tr('Ouvrir le document')} icon="document-text-outline" onPress={open} />
+          <AppButton title={tr('Copier l’extrait')} type="secondary" icon="copy-outline" onPress={async () => {
             await Clipboard.setStringAsync(reference.extrait ?? '');
             onClose();
-            notify('Extrait copié');
+            notify(tr('Extrait copié'));
           }} />
         </>
       ) : (
-        <AppText color={C.text2}>Ce document n’est plus accessible (droit retiré, document supprimé ou dépublié).</AppText>
+        <AppText color={C.text2}>{tr('Ce document n’est plus accessible (droit retiré, document supprimé ou dépublié).')}</AppText>
       )}
     </BottomSheetModal>
   );
@@ -101,12 +102,12 @@ export function ReportSheet({ messageId, onClose }: { messageId: string | null; 
     setSending(true);
     try {
       await api.report({ message_id: messageId, motif: MOTIFS[motif][0], commentaire: comment.trim() || undefined });
-      notify('Signalement envoyé · merci pour votre retour');
+      notify(tr('Signalement envoyé · merci pour votre retour'));
       setComment('');
       onClose();
     } catch (e) {
       const already = e instanceof ApiError && e.status === 409;
-      notify(already ? 'Cette réponse est déjà signalée' : (e as Error).message);
+      notify(already ? tr('Cette réponse est déjà signalée') : (e as Error).message);
       if (already) onClose();
     } finally {
       setSending(false);
@@ -114,11 +115,11 @@ export function ReportSheet({ messageId, onClose }: { messageId: string | null; 
   };
 
   return (
-    <BottomSheetModal visible={!!messageId} title="Signaler la réponse" onClose={onClose}>
-      <AppText color={C.text2}>Votre retour aide à améliorer la fiabilité de Mémo. Que se passe-t-il ?</AppText>
-      <RadioList options={MOTIFS.map(([, label]) => label)} selected={motif} onChange={setMotif} />
-      <TextArea value={comment} onChangeText={setComment} placeholder="Précisez le problème (facultatif)…" />
-      <AppButton title={sending ? 'Envoi…' : 'Envoyer le signalement'} icon="flag-outline" disabled={sending} onPress={send} />
+    <BottomSheetModal visible={!!messageId} title={tr('Signaler la réponse')} onClose={onClose}>
+      <AppText color={C.text2}>{tr('Votre retour aide à améliorer la fiabilité de Mémo. Que se passe-t-il ?')}</AppText>
+      <RadioList options={MOTIFS.map(([, label]) => tx(label))} selected={motif} onChange={setMotif} />
+      <TextArea value={comment} onChangeText={setComment} placeholder={tr('Précisez le problème (facultatif)…')} />
+      <AppButton title={sending ? tr('Envoi…') : tr('Envoyer le signalement')} icon="flag-outline" disabled={sending} onPress={send} />
     </BottomSheetModal>
   );
 }
@@ -136,11 +137,11 @@ export async function toggleOffline(doc: DocumentItem) {
   try {
     if (doc.horsLigne) {
       await libraryService.removeOffline(doc.document_id);
-      notify('Document retiré du hors ligne');
+      notify(tr('Document retiré du hors ligne'));
     } else {
-      notify('Téléchargement en cours…');
+      notify(tr('Téléchargement en cours…'));
       await libraryService.keepOffline(doc.document_id);
-      notify('Document disponible hors ligne');
+      notify(tr('Document disponible hors ligne'));
     }
   } catch (e) {
     notify((e as Error).message);
@@ -152,7 +153,7 @@ export function useDocumentActions() {
   const { showActionSheetWithOptions } = useActionSheet();
   const router = useRouter();
   return (doc: DocumentItem) => {
-    const options = ['Ouvrir', 'Détails', doc.horsLigne ? 'Retirer du hors ligne' : 'Rendre disponible hors ligne', 'Annuler'];
+    const options = [tr('Ouvrir'), tr('Détails'), doc.horsLigne ? tr('Retirer du hors ligne') : tr('Rendre disponible hors ligne'), tr('Annuler')];
     const icons = ['document-text-outline', 'information-circle-outline', 'download-outline', 'close'] as const;
     showActionSheetWithOptions(
       {
@@ -175,12 +176,12 @@ export function useDocumentActions() {
 export function useImportActions(onPick: (source: 'fichiers' | 'galerie' | 'camera') => void) {
   const { showActionSheetWithOptions } = useActionSheet();
   return () => {
-    const options = ['Fichiers (PDF)', 'Galerie (JPEG, PNG, HEIC)', 'Appareil photo', 'Annuler'];
+    const options = [tr('Fichiers (PDF)'), tr('Galerie (JPEG, PNG, HEIC)'), tr('Appareil photo'), tr('Annuler')];
     const icons = ['folder-outline', 'image-outline', 'camera-outline', 'close'] as const;
     showActionSheetWithOptions(
       {
-        title: 'Importer un document',
-        message: 'Le document sera analysé (OCR, indexation) puis ajouté à l’espace choisi.',
+        title: tr('Importer un document'),
+        message: tr('Le document sera analysé (OCR, indexation) puis ajouté à l’espace choisi.'),
         options,
         cancelButtonIndex: 3,
         icons: icons.map((n) => <Icon key={n} name={n} size={22} color={C.text} />),
@@ -196,5 +197,5 @@ export function useImportActions(onPick: (source: 'fichiers' | 'galerie' | 'came
 }
 
 export function confirmDelete(titre: string, message: string, onConfirm: () => void) {
-  confirm(titre, message, 'Supprimer', onConfirm);
+  confirm(titre, message, tr('Supprimer'), onConfirm);
 }

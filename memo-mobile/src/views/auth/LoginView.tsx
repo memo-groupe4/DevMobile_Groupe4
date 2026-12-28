@@ -11,6 +11,7 @@ import { ApiError } from '@/api';
 import type { Profil } from '@/api/types';
 import { authService } from '@/services/auth.service';
 import { C, FONT, themed } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 // Connexion avec le compte Google institutionnel (ou e-mail et mot de passe pour les comptes
 // qui en ont un, par exemple les administrateurs)
@@ -44,7 +45,7 @@ export default function LoginView() {
   };
 
   const loginPassword = () => {
-    if (!email.trim() || !password) return setError('Saisissez votre e-mail et votre mot de passe.');
+    if (!email.trim() || !password) return setError(tr('Saisissez votre e-mail et votre mot de passe.'));
     connect(() => authService.signInWithPassword(email, password), false);
   };
 
@@ -55,26 +56,26 @@ export default function LoginView() {
           <View style={{ height: 24 }} />
           <Logo size="large" />
           <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 14 }}>
-            {error ? <Note icon="alert-circle-outline" warn>{error}</Note> : null}
+            {error ? <Note icon="alert-circle-outline" warn>{tx(error)}</Note> : null}
             {loading ? <ActivityIndicator color={C.p500} size="large" /> : <GoogleButton onPress={() => connect(authService.signInWithGoogle, true)} />}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="shield-checkmark-outline" size={16} color={C.text2} />
-              <AppText variant="caption" color={C.text2}>Utilisez votre compte Google institutionnel</AppText>
+              <AppText variant="caption" color={C.text2}>{tr('Utilisez votre compte Google institutionnel')}</AppText>
             </View>
             {withPassword ? (
               <>
-                <TextField value={email} onChangeText={setEmail} placeholder="Adresse e-mail" email />
-                <TextField value={password} onChangeText={setPassword} placeholder="Mot de passe" secure onSubmit={loginPassword} />
-                <AppButton title="Se connecter" disabled={loading} onPress={loginPassword} />
+                <TextField value={email} onChangeText={setEmail} placeholder={tr('Adresse e-mail')} email />
+                <TextField value={password} onChangeText={setPassword} placeholder={tr('Mot de passe')} secure onSubmit={loginPassword} />
+                <AppButton title={tr('Se connecter')} disabled={loading} onPress={loginPassword} />
               </>
             ) : (
-              <AppButton title="Se connecter avec un mot de passe" type="ghost" small full={false} onPress={() => setWithPassword(true)} />
+              <AppButton title={tr('Se connecter avec un mot de passe')} type="ghost" small full={false} onPress={() => setWithPassword(true)} />
             )}
           </View>
           <AppText variant="caption" color={C.text2} center>
-            En vous connectant, vous acceptez nos{'\n'}
-            <Link href="/terms" style={styles.link}>Conditions d’utilisation</Link> et notre{' '}
-            <Link href="/privacy" style={styles.link}>Politique de confidentialité</Link>.
+            {tr('En vous connectant, vous acceptez nos')}{'\n'}
+            <Link href="/terms" style={styles.link}>{tr('Conditions d’utilisation')}</Link> {tr('et notre')}{' '}
+            <Link href="/privacy" style={styles.link}>{tr('Politique de confidentialité')}</Link>.
           </AppText>
         </ScrollView>
       </KeyboardAvoidingView>

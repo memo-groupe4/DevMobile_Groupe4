@@ -3,6 +3,7 @@ import AppText from './AppText';
 import Icon from './Icon';
 import { IconButton } from './Buttons';
 import { C, FONT, SHADOW, themed } from '@/theme';
+import { tr } from '@/i18n';
 
 type SearchProps = {
   placeholder: string;
@@ -84,7 +85,7 @@ export function ChatInput({ value, onChangeText, onSend, offline, onStop }: Chat
       {offline ? <Icon name="cloud-offline-outline" size={20} color={C.warningInk} /> : null}
       <TextInput
         style={[styles.input, { maxHeight: 96 }]}
-        placeholder={offline ? 'Votre question sera envoyée à la reconnexion' : 'Posez votre question…'}
+        placeholder={offline ? tr('Votre question sera envoyée à la reconnexion') : tr('Posez votre question…')}
         placeholderTextColor={offline ? C.text2 : C.text3}
         value={value}
         onChangeText={onChangeText}

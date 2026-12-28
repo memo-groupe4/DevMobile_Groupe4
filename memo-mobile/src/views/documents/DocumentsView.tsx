@@ -23,6 +23,7 @@ import { syncNow, useSyncState } from '@/services/sync.service';
 import { mimeFromName } from '@/services/upload.service';
 import { C, MARGIN, SHADOW, TAB_SPACE } from '@/theme';
 import { daysAgo, docType } from '@/utils/format';
+import { tx, tr } from '@/i18n';
 
 const TYPES = [
   { label: 'Tous' }, { label: 'PDF', icon: 'document-text-outline' as const }, { label: 'Images', icon: 'image-outline' as const }
@@ -43,13 +44,13 @@ export default function DocumentsView() {
   const [date, setDate] = useState(0);
   const [offlineOnly, setOfflineOnly] = useState(false);
   const openActions = useDocumentActions();
-  const spaces = ['Tous les espaces', ...new Set(items.map((d) => d.espace))];
+  const spaces = [tr('Tous les espaces'), ...new Set(items.map((d) => d.espace))];
 
   const toImport = (uri: string, name: string, mime?: string) =>
     router.navigate({ pathname: '/import', params: { uri, name, mime: mime ?? mimeFromName(name) } });
 
   const openImport = useImportActions(async (source) => {
-    if (!online) return notify('L’import nécessite une connexion');
+    if (!online) return notify(tr('L’import nécessite une connexion'));
     if (source === 'camera') return router.navigate('/scan');
     if (source === 'fichiers') {
       const res = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
@@ -91,42 +92,42 @@ export default function DocumentsView() {
               right={
                 <Pressable onPress={() => router.navigate('/downloads')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingLeft: 6, paddingRight: 16, borderRadius: 100, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, boxShadow: SHADOW.card }}>
                   <IconTile icon="download-outline" size={36} iconSize={18} />
-                  <AppText variant="label">{'Mes\nTéléchargements'}</AppText>
+                  <AppText variant="label">{tr('Mes\nTéléchargements')}</AppText>
                 </Pressable>
               }
             />
-            <PageTitle title="Mes Documents" subtitle="Retrouvez et interrogez vos documents à tout moment." />
+            <PageTitle title={tr('Mes Documents')} subtitle={tr('Retrouvez et interrogez vos documents à tout moment.')} />
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
-                <SearchBar placeholder="Rechercher un document…" onPress={() => router.navigate('/search')} />
+                <SearchBar placeholder={tr('Rechercher un document…')} onPress={() => router.navigate('/search')} />
               </View>
               <IconButton icon="options-outline" onPress={() => setFilters(true)} />
             </View>
-            <FilterChips chips={TYPES} selected={type} onChange={setType} />
+            <FilterChips chips={TYPES.map((c) => ({ ...c, label: tx(c.label) }))} selected={type} onChange={setType} />
           </View>
         }
         ListEmptyComponent={
           <AppText color={C.text2} center>
-            {loading || sync.running ? 'Chargement…' : items.length ? 'Aucun document pour ce filtre.' : 'Aucun document accessible pour le moment.'}
+            {loading || sync.running ? tr('Chargement…') : items.length ? tr('Aucun document pour ce filtre.') : tr('Aucun document accessible pour le moment.')}
           </AppText>
         }
         renderItem={({ item }) => <DocumentCard doc={item} onPress={() => open(item)} onMenu={() => openActions(item)} />}
       />
       {can(PERMISSIONS.upload) ? <Fab onPress={openImport} /> : null}
 
-      <BottomSheetModal visible={filters} title="Filtrer les documents" onClose={() => setFilters(false)}>
-        <SectionLabel>Espace</SectionLabel>
+      <BottomSheetModal visible={filters} title={tr('Filtrer les documents')} onClose={() => setFilters(false)}>
+        <SectionLabel>{tr('Espace')}</SectionLabel>
         <RadioList options={spaces} selected={space} onChange={setSpace} />
-        <SectionLabel>Dernière mise à jour</SectionLabel>
-        <RadioList options={PERIODS} selected={date} onChange={setDate} />
+        <SectionLabel>{tr('Dernière mise à jour')}</SectionLabel>
+        <RadioList options={PERIODS.map(tx)} selected={date} onChange={setDate} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: C.border }}>
           <Icon name="download-outline" size={20} color={C.pInk} />
-          <AppText variant="bodyM" style={{ flex: 1 }}>Uniquement hors ligne</AppText>
+          <AppText variant="bodyM" style={{ flex: 1 }}>{tr('Uniquement hors ligne')}</AppText>
           <Switch value={offlineOnly} onValueChange={setOfflineOnly} trackColor={{ false: C.switchOff, true: C.p500 }} thumbColor={C.white} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <AppButton title="Réinitialiser" type="secondary" style={{ flex: 1 }} onPress={() => { setOfflineOnly(false); setDate(0); setSpace(0); setType(0); }} />
-          <AppButton title="Appliquer" style={{ flex: 1 }} onPress={() => setFilters(false)} />
+          <AppButton title={tr('Réinitialiser')} type="secondary" style={{ flex: 1 }} onPress={() => { setOfflineOnly(false); setDate(0); setSpace(0); setType(0); }} />
+          <AppButton title={tr('Appliquer')} style={{ flex: 1 }} onPress={() => setFilters(false)} />
         </View>
       </BottomSheetModal>
     </Screen>

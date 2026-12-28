@@ -17,6 +17,7 @@ import { imageHtml, pdfHtml } from './viewer/html';
 import { loadPdfjs, readBase64 } from './viewer/source';
 import type { ViewerEvent, ViewerHandle } from './viewer/types';
 import ViewerFrame from './viewer/ViewerFrame';
+import { tx, tr } from '@/i18n';
 
 const CHUNK = 512 * 1024;
 
@@ -92,17 +93,17 @@ export default function ViewerView() {
     frame.current?.call('zoom', next);
   };
 
-  const title = file.status === 'ready' ? file.title : (doc?.titre ?? 'Document');
+  const title = file.status === 'ready' ? file.title : (doc?.titre ?? tr('Document'));
   const cited = !!params.passage;
 
   return (
     <Screen scroll={false} gap={12} footer={file.status === 'ready' && doc ? (
       <View style={styles.bar}>
-        <BarAction icon={doc.horsLigne ? 'checkmark-circle-outline' : 'download-outline'} label={doc.horsLigne ? 'Hors ligne' : 'Télécharger'} onPress={() => toggleOffline(doc)} />
+        <BarAction icon={doc.horsLigne ? 'checkmark-circle-outline' : 'download-outline'} label={doc.horsLigne ? tr('Hors ligne') : tr('Télécharger')} onPress={() => toggleOffline(doc)} />
         <View style={styles.sep} />
-        <BarAction icon="information-circle-outline" label="Détails" onPress={() => router.navigate({ pathname: '/details/[id]', params: { id: doc.document_id } })} />
+        <BarAction icon="information-circle-outline" label={tr('Détails')} onPress={() => router.navigate({ pathname: '/details/[id]', params: { id: doc.document_id } })} />
         <View style={styles.sep} />
-        <BarAction icon="chatbubble-ellipses-outline" label="Questionner" onPress={() => router.navigate({ pathname: '/chat', params: { q: `Que contient le document « ${doc.titre} » ?` } })} />
+        <BarAction icon="chatbubble-ellipses-outline" label={tr('Questionner')} onPress={() => router.navigate({ pathname: '/chat', params: { q: tr('Que contient le document « {0} » ?', doc.titre) } })} />
       </View>
     ) : undefined}>
       <View style={styles.header}>
@@ -112,7 +113,7 @@ export default function ViewerView() {
           <AppText variant="title" numberOfLines={1}>{title}</AppText>
           {file.status === 'ready' ? (
             <AppText variant="caption" color={C.text2}>
-              {[file.version ? `Version ${file.version}` : null, file.offline ? 'Sur ce téléphone' : 'En ligne'].filter(Boolean).join(' · ')}
+              {[file.version ? tr('Version {0}', file.version) : null, file.offline ? tr('Sur ce téléphone') : tr('En ligne')].filter(Boolean).join(' · ')}
             </AppText>
           ) : null}
         </View>
@@ -120,24 +121,24 @@ export default function ViewerView() {
       </View>
 
       {file.status === 'unavailable' ? (
-        <EmptyState icon="alert-circle-outline" title="Source non disponible" description={file.reason} />
+        <EmptyState icon="alert-circle-outline" title={tr('Source non disponible')} description={tx(file.reason)} />
       ) : (
         <>
           {file.status === 'ready' && file.outdated ? (
-            <Note icon="time-outline" warn>Vous consultez la version citée. Une version plus récente existe.</Note>
+            <Note icon="time-outline" warn>{tr('Vous consultez la version citée. Une version plus récente existe.')}</Note>
           ) : null}
           {file.status === 'ready' && cited ? (
             <View style={styles.cited}>
               <Icon name="chatbox-ellipses-outline" size={16} color={C.pInk} />
               <AppText variant="label" color={C.pInk} style={{ flex: 1 }} numberOfLines={3}>
-                Passage cité{params.page ? ` · page ${params.page}` : ''}{file.excerpt ? ` : « ${file.excerpt} »` : ''}
+                {tr('Passage cité')}{params.page ? ` · page ${params.page}` : ''}{file.excerpt ? ` : « ${file.excerpt} »` : ''}
               </AppText>
             </View>
           ) : null}
           {unsupported ? (
-            <EmptyState icon="image-outline" title="Image HEIC" description="Ce format ne peut pas être affiché ici." />
+            <EmptyState icon="image-outline" title={tr('Image HEIC')} description={tr('Ce format ne peut pas être affiché ici.')} />
           ) : null}
-          {error ? <Note icon="alert-circle-outline" warn>{error}</Note> : null}
+          {error ? <Note icon="alert-circle-outline" warn>{tx(error)}</Note> : null}
           {!unsupported ? (
             <>
               <View style={styles.toolbar}>

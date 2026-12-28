@@ -19,6 +19,7 @@ import { useStored } from '@/services/store';
 import { C } from '@/theme';
 import { formatDay } from '@/utils/format';
 import { useChat } from '@/viewmodels/useChat';
+import { tr } from '@/i18n';
 
 // Conversation avec l'assistant : réponses sourcées, citations, actions
 export default function ChatView() {
@@ -34,7 +35,7 @@ export default function ChatView() {
   const { data: saved } = useStored(async () => new Set((await historyService.saved()).map((s) => s.message.id)), new Set<string>());
   const listRef = useRef<FlatList<Message>>(null);
   const asked = useRef(false);
-  const title = messages[0]?.question ?? pending?.question ?? queued[0]?.question ?? q ?? 'Nouvelle conversation';
+  const title = messages[0]?.question ?? pending?.question ?? queued[0]?.question ?? q ?? tr('Nouvelle conversation');
 
   const submit = async (text: string) => {
     setInput('');
@@ -52,32 +53,32 @@ export default function ChatView() {
 
   const copy = async (m: Message) => {
     await Clipboard.setStringAsync(m.reponse ?? '');
-    notify('Réponse copiée');
+    notify(tr('Réponse copiée'));
   };
   const save = async (m: Message) => {
-    notify((await historyService.toggleSaved(m)) ? 'Réponse enregistrée' : 'Réponse retirée des enregistrements');
+    notify((await historyService.toggleSaved(m)) ? tr('Réponse enregistrée') : tr('Réponse retirée des enregistrements'));
   };
   const share = (m: Message) => {
     const sources = m.citations.map((c) => `[${c.numero}] ${c.titre_document}${c.page ? `, p. ${c.page}` : ''}`).join('\n');
-    Share.share({ message: `${m.question}\n\n${m.reponse}\n\n${sources}\n— Réponse de Mémo` });
+    Share.share({ message: `${m.question}\n\n${m.reponse}\n\n${sources}\n— ${tr('Réponse de Mémo')}` });
   };
 
   const answer = (m: Message) => {
-    if (m.statut === 'en_cours') return <AppText variant="caption" color={C.text2}>Réponse en préparation…</AppText>;
+    if (m.statut === 'en_cours') return <AppText variant="caption" color={C.text2}>{tr('Réponse en préparation…')}</AppText>;
     if (m.statut === 'sans_preuve') {
       return (
-        <NoticeBubble title="Preuves insuffisantes" message={m}>
-          <AppButton title="Reformuler" type="secondary" small icon="pencil-outline" full={false} onPress={() => setInput(m.question)} />
-          <AppButton title="Rechercher dans le corpus" type="secondary" small icon="search-outline" full={false}
+        <NoticeBubble title={tr('Preuves insuffisantes')} message={m}>
+          <AppButton title={tr('Reformuler')} type="secondary" small icon="pencil-outline" full={false} onPress={() => setInput(m.question)} />
+          <AppButton title={tr('Rechercher dans le corpus')} type="secondary" small icon="search-outline" full={false}
             onPress={() => router.navigate({ pathname: '/search', params: { q: m.question } })} />
         </NoticeBubble>
       );
     }
-    if (m.statut === 'refuse_quota') return <NoticeBubble title="Quota de questions atteint" message={m} />;
+    if (m.statut === 'refuse_quota') return <NoticeBubble title={tr('Quota de questions atteint')} message={m} />;
     if (m.statut === 'erreur' || (m.statut === 'interrompu' && !m.reponse)) {
       return (
-        <NoticeBubble title="Réponse non obtenue" message={m}>
-          <AppButton title="Réessayer" type="secondary" small icon="refresh-outline" full={false} disabled={!!pending} onPress={() => submit(m.question)} />
+        <NoticeBubble title={tr('Réponse non obtenue')} message={m}>
+          <AppButton title={tr('Réessayer')} type="secondary" small icon="refresh-outline" full={false} disabled={!!pending} onPress={() => submit(m.question)} />
         </NoticeBubble>
       );
     }
@@ -90,15 +91,15 @@ export default function ChatView() {
         onCopy={() => copy(m)}
         onSave={() => save(m)}
         onShare={() => share(m)}
-        onReport={() => (online ? setReport(m.id) : notify('Le signalement nécessite une connexion'))}
+        onReport={() => (online ? setReport(m.id) : notify(tr('Le signalement nécessite une connexion')))}
       />
     );
   };
 
   return (
     <Screen scroll={false} gap={12} contentStyle={{ paddingBottom: 0 }}>
-      <BackHeader title={title} subtitle="Réponses tirées de vos documents autorisés" />
-      {!online ? <OfflineBanner message="Vous êtes hors ligne · vos questions seront envoyées plus tard" /> : null}
+      <BackHeader title={title} subtitle={tr('Réponses tirées de vos documents autorisés')} />
+      {!online ? <OfflineBanner message={tr('Vous êtes hors ligne · vos questions seront envoyées plus tard')} /> : null}
       {/* Android plein écran : la fenêtre n'est plus redimensionnée par le clavier, on compense comme sur iOS */}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={insets.top + 8}>
         <FlatList
@@ -125,7 +126,7 @@ export default function ChatView() {
               {queued.map((item) => (
                 <View key={item.id_client} style={{ gap: 6, alignItems: 'flex-end' }}>
                   <UserBubble text={item.question} />
-                  <StatusPill type="warning" label="En attente de connexion" style={{ alignSelf: 'flex-end' }} />
+                  <StatusPill type="warning" label={tr('En attente de connexion')} style={{ alignSelf: 'flex-end' }} />
                 </View>
               ))}
               {pending ? (

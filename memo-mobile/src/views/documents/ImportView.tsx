@@ -16,6 +16,7 @@ import { useStored } from '@/services/store';
 import { syncNow } from '@/services/sync.service';
 import { uploadDocument } from '@/services/upload.service';
 import { C } from '@/theme';
+import { tr, tx } from '@/i18n';
 
 /** Étape affichée selon l'état renvoyé par le serveur. */
 const STEP: Record<EtatTraitement, number> = { en_attente: 1, ocr: 1, segmentation: 2, indexation: 3, disponible: 5, erreur: 1 };
@@ -58,9 +59,9 @@ export default function ImportView() {
         const doc = await api.document(documentId);
         const next = doc.version_courante?.etat ?? 'en_attente';
         setState(next);
-        if (next === 'erreur') setError(doc.version_courante?.derniere_erreur ?? 'Le traitement a échoué.');
+        if (next === 'erreur') setError(doc.version_courante?.derniere_erreur ?? tr('Le traitement a échoué.'));
         if (next === 'disponible') {
-          notify('Document disponible pour Mémo');
+          notify(tr('Document disponible pour Mémo'));
           syncNow();
         }
       } catch {
@@ -71,36 +72,36 @@ export default function ImportView() {
   }, [documentId, finished]);
 
   return (
-    <Screen gap={16} footer={documentId ? <AppButton title="Retour à mes documents" type="secondary" onPress={() => router.navigate('/documents')} />
-      : <AppButton title={sending ? 'Envoi en cours…' : 'Envoyer le document'} icon="cloud-upload-outline" disabled={sending || !uri || !spaces.length} onPress={send} />}>
-      <BackHeader title={!documentId ? 'Importer un document' : finished ? 'Import terminé' : 'Traitement en cours'} />
+    <Screen gap={16} footer={documentId ? <AppButton title={tr('Retour à mes documents')} type="secondary" onPress={() => router.navigate('/documents')} />
+      : <AppButton title={sending ? tr('Envoi en cours…') : tr('Envoyer le document')} icon="cloud-upload-outline" disabled={sending || !uri || !spaces.length} onPress={send} />}>
+      <BackHeader title={!documentId ? tr('Importer un document') : finished ? tr('Import terminé') : tr('Traitement en cours')} />
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <FileIcon type={isImage ? 'Image' : 'PDF'} />
           <View style={{ flex: 1 }}>
             <AppText variant="title" numberOfLines={1}>{name}</AppText>
-            <AppText variant="caption" color={C.text2}>Espace : {spaces[space]?.nom ?? '—'}</AppText>
+            <AppText variant="caption" color={C.text2}>{tr('Espace : {0}', spaces[space]?.nom ?? '—')}</AppText>
           </View>
         </View>
         {documentId ? (
           <>
-            {state === 'disponible' ? <StatusPill type="success" label="Disponible pour vos questions" /> : null}
+            {state === 'disponible' ? <StatusPill type="success" label={tr('Disponible pour vos questions')} /> : null}
             <Divider />
             <ProcessingStepper step={STEP[state]} error={state === 'erreur'} />
           </>
         ) : null}
       </Card>
-      {error ? <Note icon="alert-circle-outline" warn>{error}</Note> : null}
+      {error ? <Note icon="alert-circle-outline" warn>{tx(error)}</Note> : null}
       {!documentId ? (
         <>
-          <SectionLabel>Titre</SectionLabel>
-          <TextField value={title} onChangeText={setTitle} placeholder="Titre du document" />
-          <SectionLabel>Espace de destination</SectionLabel>
+          <SectionLabel>{tr('Titre')}</SectionLabel>
+          <TextField value={title} onChangeText={setTitle} placeholder={tr('Titre du document')} />
+          <SectionLabel>{tr('Espace de destination')}</SectionLabel>
           {spaces.length ? <RadioList options={spaces.map((s) => s.nom)} selected={space} onChange={setSpace} />
-            : <Note>Aucun espace accessible. Synchronisez vos données puis réessayez.</Note>}
+            : <Note>{tr('Aucun espace accessible. Synchronisez vos données puis réessayez.')}</Note>}
         </>
       ) : (
-        <Note>Vous pouvez quitter cet écran : le traitement continue sur le serveur.</Note>
+        <Note>{tr('Vous pouvez quitter cet écran : le traitement continue sur le serveur.')}</Note>
       )}
     </Screen>
   );

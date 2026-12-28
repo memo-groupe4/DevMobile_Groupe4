@@ -48,6 +48,11 @@ export function applyScheme(next: Scheme) {
   Object.assign(C, next === 'dark' ? DARK : LIGHT);
 }
 
+/** Force le recalcul des styles et constantes `themed` (changement de langue). */
+export function refreshThemed() {
+  version += 1;
+}
+
 /**
  * Styles (ou constantes) qui dépendent des couleurs : recalculés à la première lecture après un
  * changement de thème. À utiliser pour tout ce qui lit `C` en dehors d'un composant.

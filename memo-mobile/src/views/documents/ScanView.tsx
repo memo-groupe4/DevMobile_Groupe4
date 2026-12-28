@@ -13,6 +13,7 @@ import Icon from '@/components/Icon';
 import { EmptyState } from '@/components/Status';
 import { Screen } from '@/components/Layout';
 import { C, themed } from '@/theme';
+import { tr } from '@/i18n';
 
 // Capture d'un document papier avec l'appareil photo
 export default function ScanView() {
@@ -29,9 +30,9 @@ export default function ScanView() {
   if (!permission.granted) {
     return (
       <Screen waves="soft" scroll={false} contentStyle={{ justifyContent: 'center', gap: 16, paddingHorizontal: 24 }}>
-        <EmptyState icon="camera-outline" title="Accès à l’appareil photo" description="Mémo a besoin de l’appareil photo pour scanner vos documents papier." />
-        <AppButton title="Autoriser l’appareil photo" icon="camera-outline" onPress={requestPermission} />
-        <AppButton title="Annuler" type="ghost" onPress={() => router.back()} />
+        <EmptyState icon="camera-outline" title={tr('Accès à l’appareil photo')} description={tr('Mémo a besoin de l’appareil photo pour scanner vos documents papier.')} />
+        <AppButton title={tr('Autoriser l’appareil photo')} icon="camera-outline" onPress={requestPermission} />
+        <AppButton title={tr('Annuler')} type="ghost" onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -43,8 +44,8 @@ export default function ScanView() {
 
   // Une page : l'image est envoyée telle quelle. Plusieurs : elles sont réunies en un PDF.
   const finish = async () => {
-    if (!pages) return notify('Prenez au moins une photo');
-    const name = `Scan ${new Date().toLocaleDateString('fr-FR').replace(/\//g, '-')}`;
+    if (!pages) return notify(tr('Prenez au moins une photo'));
+    const name = tr('Scan {0}', new Date().toLocaleDateString('fr-FR').replace(/\//g, '-'));
     if (pages === 1) {
       return router.replace({ pathname: '/import', params: { uri: photos[0], name: `${name}.jpg`, mime: 'image/jpeg' } });
     }
@@ -69,8 +70,8 @@ export default function ScanView() {
         <View style={styles.top}>
           <Pressable style={styles.round} onPress={() => router.back()}><Icon name="close" size={22} color={C.white} /></Pressable>
           <View style={{ alignItems: 'center' }}>
-            <AppText variant="title" color={C.white}>Scanner un document</AppText>
-            <AppText variant="label" color="rgba(255,255,255,0.7)">Page {pages + 1}</AppText>
+            <AppText variant="title" color={C.white}>{tr('Scanner un document')}</AppText>
+            <AppText variant="label" color="rgba(255,255,255,0.7)">{tr('Page {0}', pages + 1)}</AppText>
           </View>
           <Pressable style={styles.round} onPress={() => setTorch(!torch)}><Icon name={torch ? 'flash' : 'flash-outline'} size={22} color={C.white} /></Pressable>
         </View>
@@ -83,14 +84,14 @@ export default function ScanView() {
         </View>
         <View style={styles.hint}>
           <Icon name="scan-outline" size={16} color={C.white} />
-          <AppText variant="label" color={C.white}>Placez le document dans le cadre</AppText>
+          <AppText variant="label" color={C.white}>{tr('Placez le document dans le cadre')}</AppText>
         </View>
 
         <View style={styles.controls}>
           <View style={styles.thumb}><Icon name="document-text-outline" size={24} color="#9AA0B8" /></View>
           <Pressable onPress={capture} style={styles.shutter}><View style={styles.shutterInner} /></Pressable>
           <Pressable onPress={finish} disabled={building} style={styles.done}>
-            <AppText variant="buttonS" color={C.white}>{building ? 'Création…' : 'Terminer'}</AppText>
+            <AppText variant="buttonS" color={C.white}>{building ? tr('Création…') : tr('Terminer')}</AppText>
             <View style={styles.count}><AppText variant="tab" color={C.white}>{pages}</AppText></View>
           </Pressable>
         </View>

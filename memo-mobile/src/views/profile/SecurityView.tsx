@@ -10,6 +10,7 @@ import { confirm, notify } from '@/services/notify.service';
 import { syncNow } from '@/services/sync.service';
 import { C } from '@/theme';
 import { formatDate } from '@/utils/format';
+import { tr } from '@/i18n';
 
 // Confidentialité et sécurité : compte et données
 export default function SecurityView() {
@@ -17,7 +18,7 @@ export default function SecurityView() {
 
   const exportData = async () => {
     const conversations = await historyService.conversations();
-    if (!conversations.length) return notify('Aucune conversation à exporter');
+    if (!conversations.length) return notify(tr('Aucune conversation à exporter'));
     const blocks = [];
     for (const c of conversations) {
       const messages = await historyService.messages(c.id);
@@ -27,30 +28,30 @@ export default function SecurityView() {
   };
 
   const clearLocal = () =>
-    confirm('Effacer les données locales ?', 'Les documents hors ligne, les réponses enregistrées et les questions en attente de cet appareil seront supprimés. Votre compte et votre historique restent sur le serveur.', 'Effacer', async () => {
+    confirm(tr('Effacer les données locales ?'), tr('Les documents hors ligne, les réponses enregistrées et les questions en attente de cet appareil seront supprimés. Votre compte et votre historique restent sur le serveur.'), tr('Effacer'), async () => {
       await authService.clearLocalData();
-      notify('Données locales effacées');
+      notify(tr('Données locales effacées'));
       syncNow();
     });
 
   return (
     <Screen gap={12}>
-      <BackHeader title="Confidentialité et sécurité" />
-      <SectionLabel>Compte</SectionLabel>
+      <BackHeader title={tr('Confidentialité et sécurité')} />
+      <SectionLabel>{tr('Compte')}</SectionLabel>
       <Card row>
         <Image source={IMAGES.google} style={{ width: 28, height: 28 }} contentFit="contain" />
         <View style={{ flex: 1 }}>
-          <AppText variant="title">Compte connecté</AppText>
+          <AppText variant="title">{tr('Compte connecté')}</AppText>
           <AppText variant="caption" color={C.text2}>{profile?.email}</AppText>
         </View>
         <IconTile icon="checkmark" bg={C.success} color={C.white} size={24} iconSize={14} />
       </Card>
-      <SectionLabel>Données</SectionLabel>
+      <SectionLabel>{tr('Données')}</SectionLabel>
       <Group>
-        <ListItem title="Exporter mon historique" icon="download-outline" description="Partager vos conversations en texte" onPress={exportData} />
-        <ListItem title="Effacer les données locales" icon="backspace-outline" description="Supprime les documents hors ligne de cet appareil" onPress={clearLocal} />
+        <ListItem title={tr('Exporter mon historique')} icon="download-outline" description={tr('Partager vos conversations en texte')} onPress={exportData} />
+        <ListItem title={tr('Effacer les données locales')} icon="backspace-outline" description={tr('Supprime les documents hors ligne de cet appareil')} onPress={clearLocal} />
       </Group>
-      <Note icon="shield-checkmark-outline">Mémo ne stocke jamais votre mot de passe. La session est gardée dans le coffre chiffré du téléphone, et l’accès aux documents dépend de votre école et de votre rôle.</Note>
+      <Note icon="shield-checkmark-outline">{tr('Mémo ne stocke jamais votre mot de passe. La session est gardée dans le coffre chiffré du téléphone, et l’accès aux documents dépend de votre école et de votre rôle.')}</Note>
     </Screen>
   );
 }

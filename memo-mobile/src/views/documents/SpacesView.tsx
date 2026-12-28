@@ -13,6 +13,7 @@ import { useStored } from '@/services/store';
 import { syncNow } from '@/services/sync.service';
 import { C } from '@/theme';
 import { formatSize } from '@/utils/format';
+import { tr } from '@/i18n';
 
 // Choix des espaces documentaires disponibles hors ligne (consultation uniquement)
 export default function SpacesView() {
@@ -41,22 +42,22 @@ export default function SpacesView() {
     }
     await setOfflineChoice({ ...choice, spaces: selected, excluded: choice.excluded.filter((id) => !reset.has(id)) });
     setSaving(false);
-    notify('Vos choix hors ligne sont enregistrés');
+    notify(tr('Vos choix hors ligne sont enregistrés'));
     syncNow();
     router.back();
   };
 
   return (
-    <Screen gap={12} footer={<AppButton title={`Enregistrer mes choix · ${formatSize(total)}`} icon="checkmark" disabled={saving} onPress={save} />}>
-      <BackHeader title="Espaces documentaires" subtitle="Choisissez ce qui reste disponible hors ligne" />
-      <Note icon="lock-closed-outline">Les espaces sont gérés par votre établissement. Vous choisissez seulement lesquels télécharger.</Note>
-      {spaces.length === 0 ? <EmptyState icon="folder-outline" title="Aucun espace" description="Aucun espace accessible pour le moment." /> : null}
+    <Screen gap={12} footer={<AppButton title={tr('Enregistrer mes choix · {0}', formatSize(total))} icon="checkmark" disabled={saving} onPress={save} />}>
+      <BackHeader title={tr('Espaces documentaires')} subtitle={tr('Choisissez ce qui reste disponible hors ligne')} />
+      <Note icon="lock-closed-outline">{tr('Les espaces sont gérés par votre établissement. Vous choisissez seulement lesquels télécharger.')}</Note>
+      {spaces.length === 0 ? <EmptyState icon="folder-outline" title={tr('Aucun espace')} description={tr('Aucun espace accessible pour le moment.')} /> : null}
       {spaces.map((e) => (
         <Card key={e.id} row>
           <IconTile icon="folder-outline" bg={C.bleu} color={C.p500} size={46} radius={14} iconSize={22} />
           <View style={{ flex: 1, gap: 2 }}>
             <AppText variant="title">{e.nom}</AppText>
-            <AppText variant="caption" color={C.text2}>{e.nb_documents} document{e.nb_documents > 1 ? 's' : ''} · {formatSize(e.taille_octets)}</AppText>
+            <AppText variant="caption" color={C.text2}>{tr(e.nb_documents > 1 ? '{0} documents' : '{0} document', e.nb_documents)} · {formatSize(e.taille_octets)}</AppText>
             {e.ecole_nom ? <AppText variant="label" color={C.text3}>{e.ecole_nom}</AppText> : null}
           </View>
           <Switch value={selected.includes(e.id)} onValueChange={(v) => toggle(e.id, v)} trackColor={{ false: C.switchOff, true: C.p500 }} thumbColor={C.white} />

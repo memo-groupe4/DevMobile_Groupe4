@@ -17,6 +17,7 @@ import { syncNow } from '@/services/sync.service';
 import { PERMISSIONS, useProfile } from '@/services/auth.service';
 import { C } from '@/theme';
 import { daysAgo, formatDate } from '@/utils/format';
+import { tr, tx } from '@/i18n';
 
 const PERIODES = [{ label: 'Tous' }, { label: 'Aujourd’hui' }, { label: 'Cette semaine' }, { label: 'Ce mois' }];
 const MAX_DAYS = [Infinity, 0, 6, 30];
@@ -35,10 +36,10 @@ export default function HistoryView() {
   const convs = conversations.filter((c) => filtre(`${c.titre} ${c.apercu}`) && daysAgo(c.mis_a_jour_a) <= MAX_DAYS[periode]);
 
   const remove = async (ids: string[]) => {
-    if (!(await networkService.isOnline())) return notify('La suppression nécessite une connexion');
+    if (!(await networkService.isOnline())) return notify(tr('La suppression nécessite une connexion'));
     try {
       for (const id of ids) await historyService.delete(id);
-      notify(ids.length > 1 ? 'Historique effacé' : 'Conversation supprimée');
+      notify(ids.length > 1 ? tr('Historique effacé') : tr('Conversation supprimée'));
     } catch (e) {
       notify((e as Error).message);
     }
@@ -46,32 +47,32 @@ export default function HistoryView() {
   };
 
   const clearHistory = () =>
-    confirmDelete('Effacer l’historique ?', 'Toutes vos conversations seront supprimées de cet appareil et de votre compte.',
+    confirmDelete(tr('Effacer l’historique ?'), tr('Toutes vos conversations seront supprimées de cet appareil et de votre compte.'),
       () => remove(conversations.map((c) => c.id)));
 
   return (
     <Screen gap={18}>
       <AppHeader action={conversations.length ? 'trash-outline' : undefined} onAction={clearHistory} />
-      <PageTitle title="Historique" subtitle="Retrouvez vos anciennes conversations avec Mémo." />
-      <SearchBar placeholder={tab === 0 ? 'Rechercher dans l’historique…' : 'Rechercher une réponse…'} value={search} onChangeText={setSearch} />
-      <Segmented options={['Conversations', 'Sauvegardées']} selected={tab} onChange={setTab} />
+      <PageTitle title={tr('Historique')} subtitle={tr('Retrouvez vos anciennes conversations avec Mémo.')} />
+      <SearchBar placeholder={tab === 0 ? tr('Rechercher dans l’historique…') : tr('Rechercher une réponse…')} value={search} onChangeText={setSearch} />
+      <Segmented options={[tr('Conversations'), tr('Sauvegardées')]} selected={tab} onChange={setTab} />
       {tab === 0 ? (
         <>
-          <FilterChips chips={PERIODES} selected={periode} onChange={setPeriode} />
+          <FilterChips chips={PERIODES.map((p) => ({ label: tx(p.label) }))} selected={periode} onChange={setPeriode} />
           {!can(PERMISSIONS.history) ? (
-            <EmptyState icon="lock-closed-outline" title="Historique non autorisé" description="Votre rôle ne permet pas de consulter l’historique." />
+            <EmptyState icon="lock-closed-outline" title={tr('Historique non autorisé')} description={tr('Votre rôle ne permet pas de consulter l’historique.')} />
           ) : convs.length === 0 ? (
-            <EmptyState icon="chatbubbles-outline" title="Aucune conversation" description="Posez une question à Mémo depuis l’accueil." />
+            <EmptyState icon="chatbubbles-outline" title={tr('Aucune conversation')} description={tr('Posez une question à Mémo depuis l’accueil.')} />
           ) : (
             convs.map((c) => (
               <ConversationCard key={c.id} conv={c}
                 onPress={() => router.navigate({ pathname: '/chat', params: { id: c.id } })}
-                onLongPress={() => confirmDelete('Supprimer cette conversation ?', c.titre, () => remove([c.id]))} />
+                onLongPress={() => confirmDelete(tr('Supprimer cette conversation ?'), c.titre, () => remove([c.id]))} />
             ))
           )}
         </>
       ) : saved.length === 0 ? (
-        <EmptyState icon="bookmark-outline" title="Aucune réponse enregistrée" description="Enregistrez une réponse pour la retrouver ici." />
+        <EmptyState icon="bookmark-outline" title={tr('Aucune réponse enregistrée')} description={tr('Enregistrez une réponse pour la retrouver ici.')} />
       ) : (
         saved.filter((s) => filtre(s.message.question)).map((s) => (
           <Card key={s.message.id} onPress={() => router.navigate({ pathname: '/chat', params: { id: s.message.conversation_id } })}>
@@ -79,13 +80,13 @@ export default function HistoryView() {
               <IconTile icon="bookmark-outline" bg={s.offline ? C.bleu : C.orange} color={s.offline ? C.p500 : C.warningInk} size={40} radius={12} iconSize={20} />
               <View style={{ flex: 1 }}>
                 <AppText variant="title">{s.message.question}</AppText>
-                <AppText variant="caption" color={C.text2}>Enregistrée · {formatDate(s.savedAt)}</AppText>
+                <AppText variant="caption" color={C.text2}>{tr('Enregistrée · {0}', formatDate(s.savedAt))}</AppText>
               </View>
             </View>
-            <AppText variant="caption" color={C.text2} numberOfLines={2}>{s.message.reponse}</AppText>
+            <AppText variant="caption" color={C.text2} numberOfLines={2}>{tx(s.message.reponse ?? '')}</AppText>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <StatusPill type={s.offline ? 'success' : 'warning'} label={s.offline ? 'Disponible hors ligne' : 'Sources à télécharger'} />
-              <AppText variant="label" color={C.text3}>{s.message.citations.length} référence{s.message.citations.length > 1 ? 's' : ''}</AppText>
+              <StatusPill type={s.offline ? 'success' : 'warning'} label={s.offline ? tr('Disponible hors ligne') : tr('Sources à télécharger')} />
+              <AppText variant="label" color={C.text3}>{tr(s.message.citations.length > 1 ? '{0} références' : '{0} référence', s.message.citations.length)}</AppText>
             </View>
           </Card>
         ))

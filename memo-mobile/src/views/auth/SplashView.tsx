@@ -8,6 +8,7 @@ import { authService } from '@/services/auth.service';
 import { dbService } from '@/services/db.service';
 import { syncNow } from '@/services/sync.service';
 import { C } from '@/theme';
+import { tr } from '@/i18n';
 
 // Écran de lancement : reprend la session existante, sinon présentation puis connexion
 export default function SplashView() {
@@ -43,7 +44,7 @@ export default function SplashView() {
       </View>
       <View style={{ alignItems: 'center', gap: 10, paddingBottom: 24 }}>
         <ActivityIndicator color={C.p500} />
-        <AppText variant="label" color={C.text3}>Version {Constants.expoConfig?.version ?? '1.0.0'}</AppText>
+        <AppText variant="label" color={C.text3}>{tr('Version {0}', Constants.expoConfig?.version ?? '1.0.0')}</AppText>
       </View>
     </Screen>
   );

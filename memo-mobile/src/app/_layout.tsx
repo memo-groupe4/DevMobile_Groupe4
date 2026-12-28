@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Appearance, AppState, useColorScheme } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
@@ -8,9 +8,10 @@ import { onSessionExpired } from '@/api';
 import { dbService } from '@/services/db.service';
 import { networkService } from '@/services/network.service';
 import { notify } from '@/services/notify.service';
-import { useTheme } from '@/services/settings.service';
+import { useLanguage, useTheme } from '@/services/settings.service';
 import { syncNow } from '@/services/sync.service';
-import { applyScheme, C } from '@/theme';
+import { deviceLang, getLang, setLang, tr } from '@/i18n';
+import { applyScheme, C, refreshThemed } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,7 +29,15 @@ export default function RootLayout() {
   const system = useColorScheme();
   const scheme = theme === 'system' ? (system === 'dark' ? 'dark' : 'light') : theme;
   applyScheme(scheme);
-  const ready = loaded && !themeLoading;
+  // Langue : celle du téléphone par défaut, ou celle choisie dans les paramètres
+  const { data: language, loading: languageLoading } = useLanguage();
+  const [phone, setPhone] = useState(deviceLang);
+  const lang = language === 'system' ? phone : language;
+  if (lang !== getLang()) {
+    setLang(lang);
+    refreshThemed();
+  }
+  const ready = loaded && !themeLoading && !languageLoading;
 
   // Les éléments natifs (clavier, boîtes de dialogue) suivent le même thème
   useEffect(() => {
@@ -40,7 +49,10 @@ export default function RootLayout() {
     // Synchronisation au retour du réseau et à la réouverture de l'application
     const stopNetwork = networkService.onReconnect(syncNow);
     const appState = AppState.addEventListener('change', (state) => {
-      if (state === 'active') syncNow();
+      if (state !== 'active') return;
+      // La langue du téléphone a pu changer pendant que l'application était en arrière-plan
+      setPhone(deviceLang());
+      syncNow();
     });
     return () => {
       stopNetwork();
@@ -51,7 +63,7 @@ export default function RootLayout() {
   useEffect(
     () =>
       onSessionExpired(() => {
-        notify('Session expirée : reconnectez-vous');
+        notify(tr('Session expirée : reconnectez-vous'));
         if (router.canDismiss()) router.dismissAll();
         router.replace('/login');
       }),
@@ -66,7 +78,7 @@ export default function RootLayout() {
 
   return (
     <ActionSheetProvider useCustomActionSheet>
-      <Stack key={scheme} screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: C.bg } }}>
+      <Stack key={`${scheme}-${lang}`} screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="index" options={{ animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="login" options={{ animation: 'fade' }} />

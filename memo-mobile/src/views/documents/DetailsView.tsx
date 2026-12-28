@@ -11,6 +11,7 @@ import { libraryService } from '@/services/library.service';
 import { useStored } from '@/services/store';
 import { C } from '@/theme';
 import { docType, formatDate, formatSize } from '@/utils/format';
+import { tr } from '@/i18n';
 
 function Meta({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -30,15 +31,15 @@ export default function DetailsView() {
   if (!doc) {
     return (
       <Screen gap={16}>
-        <BackHeader title="Détails du document" />
-        {!loading ? <EmptyState icon="document-outline" title="Document introuvable" description="Il n’est plus accessible." /> : null}
+        <BackHeader title={tr('Détails du document')} />
+        {!loading ? <EmptyState icon="document-outline" title={tr('Document introuvable')} description={tr('Il n’est plus accessible.')} /> : null}
       </Screen>
     );
   }
 
   return (
     <Screen gap={16}>
-      <BackHeader title="Détails du document" />
+      <BackHeader title={tr('Détails du document')} />
       <Card row>
         <FileIcon type={docType(doc.type_mime)} />
         <View style={{ flex: 1 }}>
@@ -48,22 +49,22 @@ export default function DetailsView() {
       </Card>
       {doc.description ? <Card><AppText color={C.text2}>{doc.description}</AppText></Card> : null}
       <Card style={{ gap: 0, paddingVertical: 4 }}>
-        <Meta label="Auteur">{doc.auteur ?? '—'}</Meta>
+        <Meta label={tr('Auteur')}>{doc.auteur ?? '—'}</Meta>
         <Divider />
-        <Meta label="Mis à jour">{formatDate(doc.mis_a_jour_a)}</Meta>
+        <Meta label={tr('Mis à jour')}>{formatDate(doc.mis_a_jour_a)}</Meta>
         <Divider />
-        <Meta label="Version">{`v${doc.numero_version}`}</Meta>
+        <Meta label={tr('Version')}>{`v${doc.numero_version}`}</Meta>
         <Divider />
-        <Meta label="Étiquettes">{doc.tags.join(', ') || '—'}</Meta>
+        <Meta label={tr('Étiquettes')}>{doc.tags.join(', ') || '—'}</Meta>
         <Divider />
-        <Meta label="Espace"><SpaceBadge espace={doc.espace} /></Meta>
+        <Meta label={tr('Espace')}><SpaceBadge espace={doc.espace} /></Meta>
       </Card>
       <Group>
-        <ListItem title="Disponible hors ligne" icon="download-outline" description={formatSize(doc.taille_octets)}
+        <ListItem title={tr('Disponible hors ligne')} icon="download-outline" description={formatSize(doc.taille_octets)}
           toggle={doc.horsLigne} onToggle={() => toggleOffline(doc)} />
       </Group>
-      <AppButton title="Questionner ce document" icon="chatbubble-ellipses-outline" onPress={() => router.navigate({ pathname: '/chat', params: { q: `Que contient le document « ${doc.titre} » ?` } })} />
-      <AppButton title="Ouvrir le document" type="secondary" icon="document-text-outline" onPress={() => router.navigate({ pathname: '/viewer/[id]', params: { id: doc.document_id } })} />
+      <AppButton title={tr('Questionner ce document')} icon="chatbubble-ellipses-outline" onPress={() => router.navigate({ pathname: '/chat', params: { q: tr('Que contient le document « {0} » ?', doc.titre) } })} />
+      <AppButton title={tr('Ouvrir le document')} type="secondary" icon="document-text-outline" onPress={() => router.navigate({ pathname: '/viewer/[id]', params: { id: doc.document_id } })} />
     </Screen>
   );
 }

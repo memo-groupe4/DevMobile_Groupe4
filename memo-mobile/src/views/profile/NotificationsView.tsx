@@ -12,6 +12,7 @@ import { feedService, useNotifications } from '@/services/feed.service';
 import { notify } from '@/services/notify.service';
 import { syncNow, useSyncState } from '@/services/sync.service';
 import { C } from '@/theme';
+import { tr } from '@/i18n';
 
 const GROUPES: NotifType[][] = [[], ['reponse', 'systeme'], ['document'], ['espace', 'acces']];
 
@@ -38,7 +39,7 @@ export default function NotificationsView() {
       <AppHeader action="time-outline" onAction={() => router.navigate('/history')} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <PageTitle title="Notifications" subtitle="Restez informé des dernières activités liées à votre compte." />
+          <PageTitle title={tr('Notifications')} subtitle={tr('Restez informé des dernières activités liées à votre compte.')} />
         </View>
         <View style={{ width: 60, height: 56 }}>
           <View style={{ position: 'absolute', left: 8, top: 10 }}><Icon name="notifications" size={42} color={C.p500} /></View>
@@ -50,18 +51,18 @@ export default function NotificationsView() {
         </View>
       </View>
       <FilterChips
-        chips={[{ label: `Toutes (${count(0)})` }, { label: `Réponses (${count(1)})`, icon: 'chatbubble-ellipses-outline' }, { label: `Documents (${count(2)})`, icon: 'document-text-outline' }, { label: `Espaces (${count(3)})`, icon: 'people-outline' }]}
+        chips={[{ label: tr('Toutes ({0})', count(0)) }, { label: tr('Réponses ({0})', count(1)), icon: 'chatbubble-ellipses-outline' }, { label: tr('Documents ({0})', count(2)), icon: 'document-text-outline' }, { label: tr('Espaces ({0})', count(3)), icon: 'people-outline' }]}
         selected={filtre}
         onChange={setFiltre}
       />
-      {shown.length === 0 ? <EmptyState icon="notifications-outline" title="Aucune notification" description="Les nouveaux documents et les réponses en attente apparaîtront ici." /> : null}
+      {shown.length === 0 ? <EmptyState icon="notifications-outline" title={tr('Aucune notification')} description={tr('Les nouveaux documents et les réponses en attente apparaîtront ici.')} /> : null}
       {shown.map((n) => <NotificationCard key={n.id} notif={n} onPress={() => open(n)} />)}
       {unread > 0 ? (
         <Pressable
-          onPress={async () => { await feedService.markRead(items); notify('Toutes les notifications sont lues'); }}
+          onPress={async () => { await feedService.markRead(items); notify(tr('Toutes les notifications sont lues')); }}
           style={{ height: 48, borderRadius: 100, backgroundColor: C.p50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         >
-          <AppText variant="buttonS" color={C.pInk}>Tout marquer comme lu</AppText>
+          <AppText variant="buttonS" color={C.pInk}>{tr('Tout marquer comme lu')}</AppText>
           <Icon name="checkmark" size={18} color={C.pInk} />
         </Pressable>
       ) : null}

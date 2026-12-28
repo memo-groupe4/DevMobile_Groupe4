@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from '@/components/AppText';
 import { useNotifications } from '@/services/feed.service';
 import { C, SHADOW } from '@/theme';
+import { tr } from '@/i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -54,13 +55,13 @@ export default function TabsLayout() {
         tabBarItemStyle: { paddingTop: 2 }
       }}
     >
-      <Tabs.Screen name="home" options={tab('Accueil', 'home-outline', 'home')} />
-      <Tabs.Screen name="documents" options={tab('Documents', 'document-text-outline', 'document-text')} />
+      <Tabs.Screen name="home" options={tab(tr('Accueil'), 'home-outline', 'home')} />
+      <Tabs.Screen name="documents" options={tab(tr('Documents'), 'document-text-outline', 'document-text')} />
       <Tabs.Screen
         name="notifications"
-        options={{ ...tab('Notifications', 'notifications-outline', 'notifications'), tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: C.danger, fontSize: 10 } }}
+        options={{ ...tab(tr('Notifications'), 'notifications-outline', 'notifications'), tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: C.danger, fontSize: 10 } }}
       />
-      <Tabs.Screen name="profile" options={tab('Profil', 'person-outline', 'person')} />
+      <Tabs.Screen name="profile" options={tab(tr('Profil'), 'person-outline', 'person')} />
     </Tabs>
   );
 }

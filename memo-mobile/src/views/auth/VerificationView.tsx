@@ -10,6 +10,7 @@ import { IconTile } from '@/components/Status';
 import { authService } from '@/services/auth.service';
 import { syncNow } from '@/services/sync.service';
 import { C, SHADOW } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 const STEPS = ['Identité vérifiée', 'Rattachement à votre école', 'Synchronisation de vos documents'];
 
@@ -43,19 +44,19 @@ export default function VerificationView() {
         </View>
       </View>
       <View style={{ gap: 8 }}>
-        <AppText variant="h2" center>Vérification de votre compte…</AppText>
-        <AppText color={C.text2} center>Nous confirmons votre identité et vos droits d’accès aux documents de votre école.</AppText>
+        <AppText variant="h2" center>{tr('Vérification de votre compte…')}</AppText>
+        <AppText color={C.text2} center>{tr('Nous confirmons votre identité et vos droits d’accès aux documents de votre école.')}</AppText>
       </View>
       <Card style={{ alignSelf: 'stretch', gap: 14, padding: 18 }}>
         {STEPS.map((s, i) => (
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             {i < done ? <IconTile icon="checkmark" bg={C.success} color={C.white} size={24} iconSize={14} /> : <ActivityIndicator size="small" color={C.p500} />}
-            <AppText variant="bodyM" style={{ flex: 1 }}>{s}</AppText>
-            <AppText variant="label" color={i < done ? C.successInk : C.pInk}>{i < done ? 'OK' : 'En cours…'}</AppText>
+            <AppText variant="bodyM" style={{ flex: 1 }}>{tx(s)}</AppText>
+            <AppText variant="label" color={i < done ? C.successInk : C.pInk}>{i < done ? 'OK' : tr('En cours…')}</AppText>
           </View>
         ))}
       </Card>
-      <AppButton title="Continuer sans attendre" type="ghost" small full={false} onPress={() => router.replace('/home')} />
+      <AppButton title={tr('Continuer sans attendre')} type="ghost" small full={false} onPress={() => router.replace('/home')} />
     </Screen>
   );
 }

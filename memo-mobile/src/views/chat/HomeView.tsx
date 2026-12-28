@@ -18,6 +18,7 @@ import { useStored } from '@/services/store';
 import { syncNow, useSyncState } from '@/services/sync.service';
 import { C } from '@/theme';
 import { formatDate, formatDay } from '@/utils/format';
+import { tr, tx } from '@/i18n';
 
 const SUGGESTIONS = [
   { question: 'Quelles sont les dates des examens ?', icone: 'calendar-outline' },
@@ -49,10 +50,10 @@ export default function HomeView() {
 
   const queueQuestion = async () => {
     const texte = question.trim();
-    if (texte.length < 3) return notify('La question doit contenir au moins 3 caractères.');
+    if (texte.length < 3) return notify(tr('La question doit contenir au moins 3 caractères.'));
     await queueService.add(texte);
     setQuestion('');
-    notify('Question ajoutée à la file d’attente');
+    notify(tr('Question ajoutée à la file d’attente'));
   };
 
   const canAsk = can(PERMISSIONS.ask);
@@ -61,26 +62,26 @@ export default function HomeView() {
     <Screen tabs gap={22} refreshControl={<RefreshControl refreshing={sync.running} onRefresh={syncNow} />}>
       <AppHeader action="time-outline" onAction={() => router.navigate('/history')} />
       {!online ? <OfflineBanner /> : null}
-      {sync.error ? <Note icon="cloud-offline-outline" warn>Synchronisation incomplète : {sync.error}</Note> : null}
+      {sync.error ? <Note icon="cloud-offline-outline" warn>{tr('Synchronisation incomplète : {0}', tx(sync.error))}</Note> : null}
       <View style={{ gap: 8 }}>
-        <AppText variant="display">Bonjour {profile?.prenom || profile?.nom || ''},</AppText>
+        <AppText variant="display">{tr('Bonjour {0},', profile?.prenom || profile?.nom || '')}</AppText>
         <AppText variant="lead" color={C.text2}>
-          {online ? 'Posez une question à Mémo et trouvez rapidement ce que vous cherchez.' : 'Vos contenus téléchargés restent consultables. Vos questions partiront au retour du réseau.'}
+          {online ? tr('Posez une question à Mémo et trouvez rapidement ce que vous cherchez.') : tr('Vos contenus téléchargés restent consultables. Vos questions partiront au retour du réseau.')}
         </AppText>
       </View>
       {!canAsk ? (
-        <Note icon="lock-closed-outline">Votre rôle ne permet pas encore de poser des questions. Contactez votre établissement.</Note>
+        <Note icon="lock-closed-outline">{tr('Votre rôle ne permet pas encore de poser des questions. Contactez votre établissement.')}</Note>
       ) : online ? (
-        <SearchBar placeholder="Tapez votre question…" value={question} onChangeText={setQuestion} onSubmit={() => ask(question)} withSend />
+        <SearchBar placeholder={tr('Tapez votre question…')} value={question} onChangeText={setQuestion} onSubmit={() => ask(question)} withSend />
       ) : (
         <ChatInput value={question} onChangeText={setQuestion} onSend={queueQuestion} offline />
       )}
       {quota && !quota.exempte && !quota.illimite && quota.restantes !== null ? (
         <AppText variant="caption" color={C.text2}>
-          {quota.restantes} question{quota.restantes > 1 ? 's' : ''} restante{quota.restantes > 1 ? 's' : ''} ce mois-ci · renouvellement le {formatDay(quota.reinitialisation)}
+          {tr(quota.restantes > 1 ? '{0} questions restantes ce mois-ci · renouvellement le {1}' : '{0} question restante ce mois-ci · renouvellement le {1}', quota.restantes, formatDay(quota.reinitialisation))}
         </AppText>
       ) : null}
-      {!online ? <SectionLabel>Disponible hors ligne</SectionLabel> : null}
+      {!online ? <SectionLabel>{tr('Disponible hors ligne')}</SectionLabel> : null}
       {last ? (
         <LastConversationCard
           question={last.titre}
@@ -93,10 +94,10 @@ export default function HomeView() {
         <View style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Icon name="sparkles" size={22} color={C.p500} />
-            <AppText variant="h3">Questions suggérées</AppText>
+            <AppText variant="h3">{tr('Questions suggérées')}</AppText>
           </View>
           {SUGGESTIONS.map((s) => (
-            <SuggestedQuestion key={s.question} question={s.question} icon={s.icone} onPress={() => ask(s.question)} />
+            <SuggestedQuestion key={s.question} question={tx(s.question)} icon={s.icone} onPress={() => ask(tx(s.question))} />
           ))}
         </View>
       ) : !online ? (
@@ -104,16 +105,16 @@ export default function HomeView() {
           <Card row onPress={() => router.navigate('/downloads')}>
             <IconTile icon="download-outline" size={40} radius={12} iconSize={20} />
             <View style={{ flex: 1 }}>
-              <AppText variant="title">Documents hors ligne</AppText>
-              <AppText variant="caption" color={C.text2}>Consultables sans connexion</AppText>
+              <AppText variant="title">{tr('Documents hors ligne')}</AppText>
+              <AppText variant="caption" color={C.text2}>{tr('Consultables sans connexion')}</AppText>
             </View>
             <Icon name="chevron-forward" size={18} color={C.text3} />
           </Card>
           <Card row onPress={() => router.navigate('/queue')}>
             <IconTile icon="file-tray-outline" bg={C.orange} color={C.warningInk} size={40} radius={12} iconSize={20} />
             <View style={{ flex: 1 }}>
-              <AppText variant="title">File d’attente</AppText>
-              <AppText variant="caption" color={C.text2}>Questions à envoyer au retour du réseau</AppText>
+              <AppText variant="title">{tr('File d’attente')}</AppText>
+              <AppText variant="caption" color={C.text2}>{tr('Questions à envoyer au retour du réseau')}</AppText>
             </View>
             <Icon name="chevron-forward" size={18} color={C.text3} />
           </Card>

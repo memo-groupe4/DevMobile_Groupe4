@@ -9,6 +9,7 @@ import { IMAGES, Screen } from '@/components/Layout';
 import { Dots, IconTile, SpaceBadge } from '@/components/Status';
 import { dbService } from '@/services/db.service';
 import { C, SHADOW, themed } from '@/theme';
+import { tr, tx } from '@/i18n';
 
 const SLIDES = [
   { id: '1', titre: 'Posez vos questions à Mémo', texte: 'Interrogez en langage naturel les cours, règlements et guides de votre école. Mémo vous répond en quelques secondes.' },
@@ -24,14 +25,14 @@ function Illustration({ index }: { index: number }) {
       {index === 0 ? (
         <>
           <View style={[styles.bubbleUser, { top: 14, right: 6 }]}>
-            <AppText variant="caption" color={C.white}>{'Quels sont les horaires\nde la bibliothèque ?'}</AppText>
+            <AppText variant="caption" color={C.white}>{tr('Quels sont les horaires\nde la bibliothèque ?')}</AppText>
           </View>
           <View style={[styles.logoCard, { top: 100 }]}>
             <Image source={IMAGES.logo} style={{ width: 78, height: 60 }} contentFit="contain" />
           </View>
           <View style={[styles.bubbleBot, { top: 238, left: 6 }]}>
-            <AppText variant="caption">Elle ouvre de 8 h à 19 h, du lundi au samedi <AppText variant="captionM" color={C.p500}>[1]</AppText>.</AppText>
-            <View style={styles.ref}><AppText variant="label" color={C.pInk}>1  Règlement intérieur.pdf · p. 9</AppText></View>
+            <AppText variant="caption">{tr('Elle ouvre de 8 h à 19 h, du lundi au samedi')} <AppText variant="captionM" color={C.p500}>[1]</AppText>.</AppText>
+            <View style={styles.ref}><AppText variant="label" color={C.pInk}>{tr('1 Règlement intérieur.pdf · p. 9')}</AppText></View>
           </View>
         </>
       ) : null}
@@ -40,7 +41,7 @@ function Illustration({ index }: { index: number }) {
           <View style={styles.doc}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name="document-text" size={20} color={C.danger} />
-              <AppText variant="label">Guide des études.pdf</AppText>
+              <AppText variant="label">{tr('Guide des études.pdf')}</AppText>
             </View>
             {[184, 150, 170].map((w) => <View key={w} style={[styles.line, { width: w }]} />)}
             <View style={styles.cited}>
@@ -60,12 +61,12 @@ function Illustration({ index }: { index: number }) {
         <>
           <View style={[styles.bigCard]}>
             <IconTile icon="download-outline" size={64} color={C.p500} iconSize={30} />
-            <AppText variant="label" color={C.text2}>4 documents</AppText>
+            <AppText variant="label" color={C.text2}>{tr('4 documents')}</AppText>
           </View>
           <View style={[styles.smallCard, { top: 44, left: 10 }]}><IconTile icon="cloud-offline-outline" bg={C.orange} color={C.warningInk} size={50} radius={16} /></View>
           <View style={[styles.smallCard, { top: 150, right: 8 }]}><IconTile icon="shield-checkmark-outline" bg={C.menthe} color={C.successInk} size={50} radius={16} /></View>
           <View style={[styles.smallCard, { top: 20, right: 26, width: 64, height: 64 }]}><IconTile icon="business-outline" bg={C.violet} color={C.violetInk} size={42} radius={14} /></View>
-          <View style={{ position: 'absolute', top: 272 }}><SpaceBadge espace="Étudiants" /></View>
+          <View style={{ position: 'absolute', top: 272 }}><SpaceBadge espace={tr('Étudiants')} /></View>
         </>
       ) : null}
     </View>
@@ -93,7 +94,7 @@ export default function OnboardingView() {
   return (
     <Screen waves="soft" scroll={false} contentStyle={{ paddingHorizontal: 0 }}>
       <View style={styles.top}>
-        {index < 2 ? <AppButton title="Passer" type="ghost" small full={false} onPress={finish} /> : <View style={{ height: 42 }} />}
+        {index < 2 ? <AppButton title={tr('Passer')} type="ghost" small full={false} onPress={finish} /> : <View style={{ height: 42 }} />}
       </View>
       <FlatList
         ref={listRef}
@@ -107,15 +108,15 @@ export default function OnboardingView() {
           <View style={{ width, paddingHorizontal: 24, alignItems: 'center', gap: 28, paddingTop: 12 }}>
             <Illustration index={i} />
             <View style={{ gap: 12 }}>
-              <AppText variant="h1" center>{item.titre}</AppText>
-              <AppText color={C.text2} center>{item.texte}</AppText>
+              <AppText variant="h1" center>{tx(item.titre)}</AppText>
+              <AppText color={C.text2} center>{tx(item.texte)}</AppText>
             </View>
           </View>
         )}
       />
       <View style={styles.bottom}>
         <Dots index={index} />
-        <AppButton title={index === 2 ? 'Commencer' : 'Suivant'} onPress={next} />
+        <AppButton title={index === 2 ? tr('Commencer') : tr('Suivant')} onPress={next} />
       </View>
     </Screen>
   );

@@ -9,6 +9,7 @@ import AppText from './AppText';
 import { IconButton } from './Buttons';
 import type { IconName } from './Icon';
 import { BRAND, C, MARGIN, TAB_SPACE, isDark, themed } from '@/theme';
+import { tr } from '@/i18n';
 
 export const IMAGES = {
   logo: require('../../assets/images/logo.png'),
@@ -89,7 +90,7 @@ export function Logo({ size = 'header' }: { size?: 'header' | 'large' }) {
           <AppText variant="hero">Mémo</AppText>
           <GradientBar width={72} />
         </View>
-        <AppText variant="lead" color={C.text2}>Votre assistant académique intelligent</AppText>
+        <AppText variant="lead" color={C.text2}>{tr('Votre assistant académique intelligent')}</AppText>
       </View>
     );
   }

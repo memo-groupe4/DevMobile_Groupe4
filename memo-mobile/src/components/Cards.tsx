@@ -8,6 +8,7 @@ import type { Conversation } from '@/api/types';
 import type { DocumentItem, NotificationItem, NotifType } from '@/models';
 import { docType, formatDate, formatSize } from '@/utils/format';
 import { C, SHADOW, themed } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 // Carte blanche arrondie (composant CardView réutilisable)
 export function Card({ children, onPress, onLongPress, style, row }: { children: ReactNode; onPress?: () => void; onLongPress?: () => void; style?: StyleProp<ViewStyle>; row?: boolean }) {
@@ -39,7 +40,7 @@ export function DocumentCard({ doc, onPress, onMenu, details }: DocProps) {
         </View>
         <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
           <SpaceBadge espace={doc.espace} />
-          {doc.horsLigne ? <StatusPill type="success" label="Hors ligne" /> : null}
+          {doc.horsLigne ? <StatusPill type="success" label={tr('Hors ligne')} /> : null}
         </View>
       </View>
       {onMenu ? (
@@ -86,8 +87,8 @@ export function NotificationCard({ notif, onPress }: { notif: NotificationItem; 
       {notif.nonLu ? <View style={styles.unread} /> : null}
       <IconTile icon={icon} bg={bg} color={ink} size={52} iconSize={24} />
       <View style={{ flex: 1, gap: 4 }}>
-        <AppText variant="title">{notif.titre}</AppText>
-        <AppText variant="caption" color={C.text2} numberOfLines={2}>{notif.message}</AppText>
+        <AppText variant="title">{tx(notif.titre)}</AppText>
+        <AppText variant="caption" color={C.text2} numberOfLines={2}>{tx(notif.message)}</AppText>
         <TimeRow text={formatDate(notif.date)} />
       </View>
       <Icon name="chevron-forward" size={20} color={C.text3} />
@@ -116,7 +117,7 @@ export function LastConversationCard({ question, date, onPress, onHistory }: { q
       <Pressable onPress={onPress} style={[styles.row, { gap: 16 }]}>
         <IconTile icon="time-outline" size={56} radius={18} iconSize={26} color={C.p500} />
         <View style={{ flex: 1, gap: 4 }}>
-          <AppText variant="h3">Ma dernière conversation</AppText>
+          <AppText variant="h3">{tr('Ma dernière conversation')}</AppText>
           <AppText color={C.text2} numberOfLines={1}>{question}</AppText>
           <TimeRow text={date} />
         </View>
@@ -124,7 +125,7 @@ export function LastConversationCard({ question, date, onPress, onHistory }: { q
       </Pressable>
       <View style={styles.divider} />
       <Pressable onPress={onHistory} style={[styles.row, { alignSelf: 'flex-end', gap: 4 }]}>
-        <AppText variant="captionM" color={C.pInk}>Voir l’historique</AppText>
+        <AppText variant="captionM" color={C.pInk}>{tr('Voir l’historique')}</AppText>
         <Icon name="chevron-forward" size={16} color={C.pInk} />
       </Pressable>
     </Card>
