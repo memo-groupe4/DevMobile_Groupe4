@@ -49,12 +49,22 @@ import { LoadingOverlayComponent } from '@shared/ui/loading/loading-overlay.comp
       display: flex;
       flex-direction: column;
       min-width: 0;
+      min-height: 100vh;
     }
 
     .shell-content {
       flex: 1;
-      padding: 1.5rem 2rem;
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 1.75rem clamp(1rem, 2.6vw, 2.5rem) 2.5rem;
       outline: none;
+    }
+
+    @media (max-width: 640px) {
+      .shell-content {
+        padding: 1.1rem 0.85rem 2rem;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
