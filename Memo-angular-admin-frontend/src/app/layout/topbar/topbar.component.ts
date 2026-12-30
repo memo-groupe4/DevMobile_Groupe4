@@ -6,14 +6,17 @@ import { AuthService } from '@core/services/auth.service';
   selector: 'app-topbar',
   template: `
     <header class="topbar" role="banner">
-      <div class="topbar-context">
-        <span class="portal-badge">Administration</span>
+      <div class="topbar-context" aria-label="Espace d’administration">
+        <span class="context-mark" aria-hidden="true"></span>
+        <span class="context-name">Administration</span>
       </div>
 
       <div class="topbar-user">
-        @if (sessionService.utilisateur()?.nom; as nom) {
-          <span class="user-name">{{ nom }}</span>
-        }
+        <div class="user-avatar" aria-hidden="true">{{ initiales() }}</div>
+        <div class="user-identity">
+          <span class="user-name">{{ nomUtilisateur() }}</span>
+          <span class="user-role">{{ roleUtilisateur() }}</span>
+        </div>
 
         <button
           type="button"
@@ -29,55 +32,111 @@ import { AuthService } from '@core/services/auth.service';
   styles: `
     :host {
       display: block;
-      height: var(--topbar-height);
+      height: 72px;
       width: 100%;
+      flex: 0 0 72px;
     }
 
     .topbar {
       height: 100%;
-      background-color: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
+      background-color: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid #e8edf6;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.5rem;
+      padding: 0 clamp(1rem, 2.4vw, 2.25rem);
+      backdrop-filter: blur(12px);
     }
 
-    .portal-badge {
-      font-size: 0.8125rem;
+    .topbar-context {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #8993ab;
+      font-size: 0.78rem;
       font-weight: 600;
-      color: var(--color-primary);
-      background-color: var(--color-primary-light);
-      padding: 0.25rem 0.5rem;
-      border-radius: var(--radius-sm);
+    }
+
+    .context-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #168bff, #a342ee 58%, #ef4f96);
     }
 
     .topbar-user {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.7rem;
+    }
+
+    .user-avatar {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #177dff, #653be9 72%);
+      box-shadow: 0 3px 8px rgba(65, 74, 205, 0.24);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .user-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 145px;
     }
 
     .user-name {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--color-text);
+      color: #18234c;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .user-role {
+      color: #8993ab;
+      font-size: 0.62rem;
     }
 
     .btn-logout {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.8125rem;
+      margin-left: 0.4rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.75rem;
       background: none;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      color: var(--color-text-muted);
+      border: 1px solid #e2e7f0;
+      border-radius: 0.6rem;
+      color: #62708f;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 
       &:hover {
         color: var(--color-danger);
         border-color: var(--color-danger-border);
         background-color: var(--color-danger-bg);
+      }
+    }
+
+    @media (max-width: 560px) {
+      :host {
+        height: 62px;
+        flex-basis: 62px;
+      }
+
+      .user-identity {
+        display: none;
+      }
+
+      .user-avatar {
+        width: 34px;
+        height: 34px;
+      }
+
+      .btn-logout {
+        padding-inline: 0.55rem;
       }
     }
   `,
@@ -86,6 +145,20 @@ import { AuthService } from '@core/services/auth.service';
 export class TopbarComponent {
   protected readonly sessionService = inject(SessionService);
   private readonly authService = inject(AuthService);
+
+  protected readonly nomUtilisateur = () => {
+    const utilisateur = this.sessionService.utilisateur();
+    return utilisateur ? `${utilisateur.prenom ? `${utilisateur.prenom} ` : ''}${utilisateur.nom}` : 'Administrateur';
+  };
+
+  protected readonly roleUtilisateur = () =>
+    this.sessionService.estAdminPlateforme() ? 'Administrateur de plateforme' : 'Compte connecté';
+
+  protected readonly initiales = () => {
+    const utilisateur = this.sessionService.utilisateur();
+    if (!utilisateur) return 'ME';
+    return `${utilisateur.prenom?.[0] ?? ''}${utilisateur.nom[0] ?? ''}`.toUpperCase();
+  };
 
   protected async deconnecter(): Promise<void> {
     await this.authService.deconnecter();
