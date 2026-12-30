@@ -5,6 +5,7 @@ import { AppButton } from '@/components/Buttons';
 import { Card } from '@/components/Cards';
 import { BackHeader, Screen } from '@/components/Layout';
 import { C } from '@/theme';
+import { tx, tr } from '@/i18n';
 
 const CGU = [
   ['Objet du service', 'Mémo est un assistant académique qui répond à vos questions à partir des documents publiés par votre établissement.'],
@@ -27,13 +28,13 @@ export default function LegalView({ type }: { type: 'cgu' | 'confidentialite' })
   const router = useRouter();
   const sections = type === 'cgu' ? CGU : CONFIDENTIALITE;
   return (
-    <Screen gap={16} footer={<AppButton title="J’ai compris" onPress={() => router.back()} />}>
-      <BackHeader title={type === 'cgu' ? 'Conditions d’utilisation' : 'Politique de confidentialité'} subtitle="Mise à jour le 1er septembre 2026" />
+    <Screen gap={16} footer={<AppButton title={tr('J’ai compris')} onPress={() => router.back()} />}>
+      <BackHeader title={type === 'cgu' ? tr('Conditions d’utilisation') : tr('Politique de confidentialité')} subtitle={tr('Mise à jour le 1er septembre 2026')} />
       <Card style={{ padding: 20, gap: 20 }}>
         {sections.map(([titre, texte], i) => (
           <View key={titre} style={{ gap: 6 }}>
-            <AppText variant="title">{i + 1}. {titre}</AppText>
-            <AppText color={C.text2}>{texte}</AppText>
+            <AppText variant="title">{i + 1}. {tx(titre)}</AppText>
+            <AppText color={C.text2}>{tx(texte)}</AppText>
           </View>
         ))}
       </Card>

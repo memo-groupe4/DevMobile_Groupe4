@@ -1,88 +1,33 @@
-// Modèles de données de l'application Mémo
+// Modèles utilisés par les écrans (les formats du serveur sont dans src/api/types.ts).
+import type { DocumentDistant, Message, Passage } from '@/api/types';
 
 export type DocType = 'PDF' | 'Image' | 'Doc';
-export type DocStatus = 'disponible' | 'traitement' | 'erreur';
 
-export interface DocumentItem {
-  id: number;
-  titre: string;
-  type: DocType;
-  taille: string;
-  dateAjout: string;
+/** Document du catalogue, avec son état sur ce téléphone. */
+export interface DocumentItem extends DocumentDistant {
   espace: string;
-  statut: DocStatus;
+  /** Fichier local à la version courante, sinon null. */
+  uri: string | null;
   horsLigne: boolean;
-  pages?: number;
-  auteur?: string;
-  version?: string;
-  progression?: number;
 }
 
-export interface Conversation {
-  id: number;
-  titre: string;
-  apercu: string;
-  date: string;
-  couleur: 'bleu' | 'violet' | 'rose' | 'cyan';
-}
+export type LocalPassage = Passage & { document_id: string; version_id: string; titre: string };
 
-export interface Reference {
-  numero: number;
-  document: string;
-  page: number;
-  version: string;
-  extrait: string;
-}
-
-export interface Message {
-  id: number;
-  role: 'user' | 'assistant';
-  texte: string;
-  heure: string;
-  references?: Reference[];
-  insuffisant?: boolean;
-}
-
-export type NotifType = 'role' | 'nouveauRole' | 'espace' | 'document' | 'systeme' | 'acces';
+export type NotifType = 'espace' | 'acces' | 'document' | 'reponse' | 'systeme';
 
 export interface NotificationItem {
-  id: number;
+  id: string;
   type: NotifType;
   titre: string;
   message: string;
   date: string;
   nonLu: boolean;
+  documentId?: string;
+  conversationId?: string;
 }
 
 export interface SavedAnswer {
-  id: number;
-  titre: string;
-  date: string;
-  extrait: string;
-  references: number;
-  sourceDisponible: boolean;
-}
-
-export interface QueuedQuestion {
-  id: number;
-  question: string;
-  date: string;
-  espace: string;
-}
-
-export interface Espace {
-  id: number;
-  nom: string;
-  documents: number;
-  taille: string;
-  horsLigne: boolean;
-}
-
-export interface User {
-  nom: string;
-  email: string;
-  telephone: string;
-  role: string;
-  espace: string;
-  ecole: string;
+  message: Message;
+  savedAt: string;
+  offline: boolean;
 }

@@ -4,16 +4,18 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AppText from './AppText';
 import Icon, { type IconName } from './Icon';
 import type { DocType } from '@/models';
-import { C, SHADOW } from '@/theme';
+import { formatSize } from '@/utils/format';
+import { C, SHADOW, themed } from '@/theme';
+import { tr, tx } from '@/i18n';
 
 export type PillType = 'success' | 'warning' | 'error' | 'info' | 'neutral';
-const PILL: Record<PillType, [string, string, IconName]> = {
+const PILL: Record<PillType, [string, string, IconName]> = themed(() => ({
   success: [C.menthe, C.successInk, 'checkmark-circle-outline'],
   warning: [C.orange, C.warningInk, 'warning-outline'],
   error: [C.rose, C.dangerInk, 'alert-circle-outline'],
   info: [C.p50, C.pInk, 'sync-outline'],
   neutral: [C.neutre, C.text2, 'time-outline']
-};
+}));
 
 export function StatusPill({ type, label, style }: { type: PillType; label: string; style?: StyleProp<ViewStyle> }) {
   const [bg, ink, icon] = PILL[type];
@@ -29,7 +31,7 @@ export function SpaceBadge({ espace }: { espace: string }) {
   return (
     <View style={[styles.pill, { backgroundColor: C.p50 }]}>
       <Icon name="lock-closed-outline" size={13} color={C.pInk} />
-      <AppText variant="label" color={C.pInk}>Espace : {espace}</AppText>
+      <AppText variant="label" color={C.pInk}>{tr('Espace : {0}', espace)}</AppText>
     </View>
   );
 }
@@ -80,7 +82,7 @@ export function ProcessingStepper({ step, error }: { step: number; error?: boole
         let st: 'done' | 'active' | 'todo' | 'error' = i < step ? 'done' : i === step ? 'active' : 'todo';
         if (error && i === 1) st = 'error';
         if (error && i > 1) st = 'todo';
-        const right = { done: ['Terminé', C.successInk], active: ['En cours…', C.pInk], todo: ['En attente', C.text3], error: ['Échec', C.dangerInk] }[st];
+        const right = { done: [tr('Terminé'), C.successInk], active: [tr('En cours…'), C.pInk], todo: [tr('En attente'), C.text3], error: [tr('Échec'), C.dangerInk] }[st];
         return (
           <View key={label}>
             <View style={styles.stepRow}>
@@ -88,7 +90,7 @@ export function ProcessingStepper({ step, error }: { step: number; error?: boole
               {st === 'error' ? <IconTile icon="close" bg={C.danger} color={C.white} size={24} iconSize={14} /> : null}
               {st === 'active' ? <View style={[styles.stepCircle, { backgroundColor: C.p100, borderColor: C.p500 }]}><Icon name="sync-outline" size={13} color={C.p500} /></View> : null}
               {st === 'todo' ? <View style={[styles.stepCircle, { borderColor: C.line }]}><View style={styles.stepDot} /></View> : null}
-              <AppText variant="bodyM" color={st === 'todo' ? C.text3 : C.text} style={{ flex: 1 }}>{label}</AppText>
+              <AppText variant="bodyM" color={st === 'todo' ? C.text3 : C.text} style={{ flex: 1 }}>{tx(label)}</AppText>
               <AppText variant="label" color={right[1]}>{right[0]}</AppText>
             </View>
             {i < STEPS.length - 1 ? <View style={[styles.stepLink, { backgroundColor: i < step && !(error && i >= 1) ? C.success : C.line }]} /> : null}
@@ -99,27 +101,26 @@ export function ProcessingStepper({ step, error }: { step: number; error?: boole
   );
 }
 
-export function StorageMeter() {
+export function StorageMeter({ used, free, count }: { used: number; free: number; count: number }) {
+  const total = used + free;
+  const percent = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
   return (
     <View style={[styles.card, { gap: 14 }]}>
       <View style={styles.row}>
         <IconTile icon="server-outline" size={44} radius={14} />
         <View style={{ flex: 1 }}>
-          <AppText variant="title">Stockage hors ligne</AppText>
-          <AppText variant="caption" color={C.text2}>1,2 Go utilisés sur 4 Go</AppText>
+          <AppText variant="title">{tr('Stockage hors ligne')}</AppText>
+          <AppText variant="caption" color={C.text2}>
+            {tr(count > 1 ? '{0} documents' : '{0} document', count)} · {formatSize(used)}{free ? ` · ${tr('{0} libres', formatSize(free))}` : ''}
+          </AppText>
         </View>
-        <AppText variant="captionM" color={C.pInk}>30 %</AppText>
       </View>
-      <ProgressBar value={30} />
-      <View style={[styles.row, { gap: 16 }]}>
-        <View style={styles.row}><View style={[styles.legend, { backgroundColor: C.p500 }]} /><AppText variant="label" color={C.text2}>Documents · 0,9 Go</AppText></View>
-        <View style={styles.row}><View style={[styles.legend, { backgroundColor: C.p200 }]} /><AppText variant="label" color={C.text2}>Conversations · 0,3 Go</AppText></View>
-      </View>
+      <ProgressBar value={used > 0 ? Math.max(2, percent) : 0} />
     </View>
   );
 }
 
-export function OfflineBanner({ message = 'Vous êtes hors ligne · Contenus disponibles sur l’appareil' }: { message?: string }) {
+export function OfflineBanner({ message = tr('Vous êtes hors ligne · Contenus disponibles sur l’appareil') }: { message?: string }) {
   return (
     <View style={styles.banner}>
       <Icon name="cloud-offline-outline" size={18} color={C.warningInk} />
@@ -144,7 +145,6 @@ export function Avatar() {
   return (
     <View style={styles.avatar}>
       <Icon name="person" size={44} color={C.p500} />
-      <View style={styles.avatarBadge}><Icon name="camera" size={14} color={C.white} /></View>
     </View>
   );
 }
@@ -161,14 +161,14 @@ export function Dots({ index, count = 3 }: { index: number; count?: number }) {
 
 export function Note({ icon = 'information-circle-outline', children, warn }: { icon?: IconName; children: ReactNode; warn?: boolean }) {
   return (
-    <View style={[styles.note, warn && { backgroundColor: '#FFF6E8' }]}>
+    <View style={[styles.note, warn && { backgroundColor: C.warningSoft }]}>
       <Icon name={icon} size={18} color={warn ? C.warningInk : C.pInk} />
       <AppText variant="caption" style={{ flex: 1 }}>{children}</AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 100, alignSelf: 'flex-start' },
   file: { alignItems: 'center', justifyContent: 'center' },
@@ -176,15 +176,14 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, backgroundColor: C.track, overflow: 'hidden', alignSelf: 'stretch' },
   bar: { height: 6, borderRadius: 3 },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 36 },
-  stepCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
+  stepCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface },
   stepDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.line },
   stepLink: { width: 2, height: 12, borderRadius: 1, marginLeft: 11 },
-  card: { backgroundColor: C.white, borderRadius: 20, padding: 18, boxShadow: SHADOW.card },
+  card: { backgroundColor: C.surface, borderRadius: 20, padding: 18, boxShadow: SHADOW.card },
   legend: { width: 8, height: 8, borderRadius: 4 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#FFF4E5', borderWidth: 1, borderColor: '#FBD9A5' },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: C.warningSoft, borderWidth: 1, borderColor: C.warningLine },
   emptyHalo: { width: 120, height: 120, borderRadius: 60, backgroundColor: C.p50, alignItems: 'center', justifyContent: 'center' },
-  emptyTile: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
+  emptyTile: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.card },
   avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: C.p100, alignItems: 'center', justifyContent: 'center' },
-  avatarBadge: { position: 'absolute', right: -2, bottom: 0, width: 30, height: 30, borderRadius: 15, backgroundColor: C.p500, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
   note: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.p50 }
-});
+}));

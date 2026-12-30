@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from './AppText';
 import { IconButton } from './Buttons';
-import { C, MARGIN, SHADOW } from '@/theme';
+import { C, MARGIN, SHADOW, themed } from '@/theme';
 
 type Props = { visible: boolean; title: string; onClose: () => void; children: ReactNode };
 
@@ -29,10 +29,10 @@ export default function BottomSheetModal({ visible, title, onClose, children }: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end', backgroundColor: C.overlay },
-  sheet: { backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', boxShadow: SHADOW.sheet },
+  sheet: { backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', boxShadow: SHADOW.sheet },
   handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.line, alignSelf: 'center', marginTop: 10 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: MARGIN, paddingTop: 10, paddingBottom: 6 },
   body: { paddingHorizontal: MARGIN, paddingTop: 8, gap: 12 }
-});
+}));

@@ -25,49 +25,65 @@ eas build -p android --profile development
 memo-mobile/
 ├── app.json              Configuration Expo (nom, icône, splash, permissions)
 ├── eas.json              Profils de build EAS
-├── assets/
-│   ├── fonts/            Police Plus Jakarta Sans
-│   └── images/           Logo, logo Google, vagues de fond
+├── metro.config.js       Embarque pdf.js comme fichier
+├── scripts/              copy-pdfjs.js (lancé après npm install)
+├── assets/               Polices, images, pdf.js (généré)
 └── src/
     ├── app/              Routes (Expo Router) – uniquement les routes
-    │   ├── _layout.tsx   Stack principal
-    │   └── (tabs)/       Barre d'onglets : Accueil, Documents, Notifications, Profil
-    ├── views/            Écrans (auth, chat, documents, profile)
+    ├── views/            Vues : les écrans (auth, chat, documents, profile)
+    ├── viewmodels/       Logique des écrans les plus riches (conversation, ouverture d'un document)
     ├── components/       Composants réutilisables (boutons, cartes, champs, bulles…)
-    ├── services/         API (axios), base locale (SQLite), réseau, synchronisation
-    ├── models/           Types TypeScript
+    ├── services/         Métier : connexion, documents, historique, synchronisation, base locale
+    ├── api/              Client HTTP du backend (sans dépendance à React Native)
+    ├── models/           Types TypeScript de l'application
     └── theme/            Couleurs, polices, tailles
 ```
 
-Organisation suivie :
-
-- `src/app` contient seulement les routes, chaque fichier affiche une vue de `src/views`.
-- Navigation : `Stack` pour les pages, `Tabs` pour la barre du bas, `Link` et `useRouter` pour se déplacer, `useLocalSearchParams` pour les paramètres (`/viewer/[id]`, `/details/[id]`, `/chat?id=…`).
-- Les confirmations utilisent `Alert`, les menus d'actions utilisent `@expo/react-native-action-sheet`.
+Organisation MVVM : les **vues** affichent, les **viewmodels** et **services** décident, les **modèles**
+décrivent les données. `src/app` ne contient que les routes.
 
 ## 3. Mode hors ligne et synchronisation
 
-- Les données sont enregistrées dans une base **SQLite** locale (`src/services/db.service.ts`).
-- L'état du réseau est récupéré avec **expo-network** (`src/services/network.service.ts`).
-- La synchronisation se fait automatiquement juste après la connexion (écran de vérification) :
-
-```ts
-if (!online) loadFromStorage();
-else loadFromServer(); // puis sauvegarde dans SQLite
-```
-
-- Hors ligne, l'accueil affiche une bannière et les questions sont mises dans une file d'attente.
+- Base **SQLite** locale (`src/services/db.service.ts`) ; jetons de session dans le coffre chiffré
+  du téléphone (`expo-secure-store`).
+- Au retour du réseau, à l'ouverture de l'application et après la connexion, `syncNow()`
+  (`src/services/sync.service.ts`) : envoie les questions en attente, met à jour l'historique, les
+  espaces et le catalogue, puis télécharge les fichiers choisis et efface ceux dont l'accès a été retiré.
+- Hors ligne : historique, réponses enregistrées, documents téléchargés et recherche par mots clés
+  dans ces documents. Une réponse n'est marquée « disponible hors ligne » que si toutes ses sources
+  sont sur le téléphone.
 
 ## 4. Connexion au backend
 
-L'URL du backend se configure dans `src/services/api.service.ts` :
+Le contrat d'API est décrit dans `../Memo-nestjs-admin-backend/docs/API_Mobile.md`.
 
-```ts
-export const API_URL = ''; // ex : 'https://api.memo-ecole.cm'
-```
+1. Démarrer le backend (voir son README), **y compris le worker** qui indexe les documents :
+   `npm run start:dev` et `npm run start:worker:dev`.
+2. Copier `.env.example` en `.env.local` et renseigner l'adresse du backend :
 
-Tant que `API_URL` est vide, l'application utilise les données de test de `src/services/mock.data.ts`.
-La connexion Google se trouve dans `src/services/auth.service.ts`.
+| Où tourne l'application | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Émulateur Android | `http://10.0.2.2:3000` |
+| Téléphone sur le même Wi-Fi | `http://<adresse IP du PC>:3000` |
+| Navigateur (`npm run web`) | `http://localhost:3000` (et `CORS_ORIGIN=http://localhost:8081` côté backend) |
+| Version publiée | `https://…` obligatoire : Android bloque le HTTP dans une version installée |
+
+3. Relancer `npx expo start --clear` après un changement de variable.
+
+Les comptes se créent dans le portail web : une personne inconnue ne peut pas se connecter.
+
+### Connexion Google
+
+La connexion Google ne fonctionne **pas dans Expo Go** (code natif) : utiliser un build
+`development` ou `preview`. Dans la Google Cloud Console :
+
+1. créer un identifiant OAuth **Web** : le mettre dans `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` **et** dans
+   `GOOGLE_CLIENT_IDS` du backend ;
+2. créer un identifiant OAuth **Android** avec le package `com.sji.Memo` et l'empreinte SHA-1 de la
+   clé de signature (`eas credentials`).
+
+Pour les builds EAS, les fichiers `.env.local` ne sont pas envoyés : déclarer les deux variables avec
+`eas env:create` (ou un bloc `env` par profil dans `eas.json`).
 
 ## 5. Déploiement sur le Play Store avec EAS
 

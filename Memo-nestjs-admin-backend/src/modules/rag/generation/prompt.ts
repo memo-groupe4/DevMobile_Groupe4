@@ -24,7 +24,7 @@ export interface TourPrecedent {
 
 const CONSIGNE = `Tu es l'assistant documentaire d'un établissement scolaire.
 Règles impératives :
-1. Réponds en français, de façon claire et concise, UNIQUEMENT à partir des passages fournis entre les balises <passage>.
+1. Réponds dans la langue de la question (français ou anglais), de façon claire et concise, UNIQUEMENT à partir des passages fournis entre les balises <passage>.
 2. Après chaque affirmation, cite sa source par le numéro du passage entre crochets, par exemple [1] ou [2][3]. N'utilise que les numéros des passages fournis.
 3. Si les passages ne permettent pas de répondre, réponds exactement : ${SENTINELLE_PREUVE_INSUFFISANTE}
 4. N'invente rien et n'utilise pas tes connaissances générales.

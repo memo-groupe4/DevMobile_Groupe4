@@ -3,7 +3,9 @@ import { Tabs } from 'expo-router/js-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from '@/components/AppText';
+import { useNotifications } from '@/services/feed.service';
 import { C, SHADOW } from '@/theme';
+import { tr } from '@/i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -28,10 +30,12 @@ function tab(label: string, icon: IconName, iconActive: IconName) {
 // Navigation par onglets (barre flottante en bas de l'écran)
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const unread = useNotifications().filter((n) => n.nonLu).length;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: C.bg },
         tabBarActiveTintColor: C.p500,
         tabBarInactiveTintColor: C.text2,
         tabBarStyle: {
@@ -45,19 +49,19 @@ export default function TabsLayout() {
           borderTopWidth: 0,
           borderWidth: 1,
           borderColor: C.border,
-          backgroundColor: C.white,
+          backgroundColor: C.surface,
           boxShadow: SHADOW.card
         },
         tabBarItemStyle: { paddingTop: 2 }
       }}
     >
-      <Tabs.Screen name="home" options={tab('Accueil', 'home-outline', 'home')} />
-      <Tabs.Screen name="documents" options={tab('Documents', 'document-text-outline', 'document-text')} />
+      <Tabs.Screen name="home" options={tab(tr('Accueil'), 'home-outline', 'home')} />
+      <Tabs.Screen name="documents" options={tab(tr('Documents'), 'document-text-outline', 'document-text')} />
       <Tabs.Screen
         name="notifications"
-        options={{ ...tab('Notifications', 'notifications-outline', 'notifications'), tabBarBadge: 2, tabBarBadgeStyle: { backgroundColor: C.danger, fontSize: 10 } }}
+        options={{ ...tab(tr('Notifications'), 'notifications-outline', 'notifications'), tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: C.danger, fontSize: 10 } }}
       />
-      <Tabs.Screen name="profile" options={tab('Profil', 'person-outline', 'person')} />
+      <Tabs.Screen name="profile" options={tab(tr('Profil'), 'person-outline', 'person')} />
     </Tabs>
   );
 }

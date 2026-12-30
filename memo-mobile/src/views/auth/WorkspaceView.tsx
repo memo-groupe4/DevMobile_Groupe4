@@ -1,36 +1,43 @@
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
-import { AppButton } from '@/components/Buttons';
-import { BackHeader, PageTitle, Screen } from '@/components/Layout';
-import { RadioCard } from '@/components/Selection';
-import { Note } from '@/components/Status';
-import { notify } from '@/services/notify.service';
+import { View } from 'react-native';
+import AppText from '@/components/AppText';
+import { Card } from '@/components/Cards';
+import { BackHeader, PageTitle, Screen, SectionLabel } from '@/components/Layout';
+import { EmptyState, IconTile, Note } from '@/components/Status';
+import { roleLabel, useProfile } from '@/services/auth.service';
+import { libraryService } from '@/services/library.service';
+import { useStored } from '@/services/store';
+import { C } from '@/theme';
+import { tr, tx } from '@/i18n';
 
-const ESPACES = [
-  { titre: 'Institut Universitaire Saint-Jean', sousTitre: 'Étudiant · Général, Cours, Étudiants' },
-  { titre: 'Institut Universitaire Saint-Jean', sousTitre: 'Enseignant · Sciences Informatiques' },
-  { titre: 'Lycée Bilingue de Douala', sousTitre: 'Parent · Documents partagés' }
-];
-
-// Choix de l'école et du rôle actif
+// Écoles et espaces auxquels la personne est rattachée. Le serveur cherche dans TOUS les espaces
+// autorisés : il n'y a pas d'« espace actif » à choisir.
 export default function WorkspaceView() {
-  const router = useRouter();
-  const [selected, setSelected] = useState(0);
-
-  const confirmChoice = () => {
-    notify(`Espace actif : ${ESPACES[selected].sousTitre.split(' · ')[0]}`);
-    if (router.canGoBack()) router.back();
-    else router.replace('/home');
-  };
+  const { profile } = useProfile();
+  const { data: spaces } = useStored(() => libraryService.spaces(), []);
+  const schools = [...new Set(spaces.map((s) => s.ecole_nom ?? tr('École')))];
 
   return (
-    <Screen gap={18} footer={<AppButton title="Continuer" icon="arrow-forward" onPress={confirmChoice} />}>
-      <BackHeader title="Espace de travail" />
-      <PageTitle small title="Choisissez votre espace de travail" subtitle="Votre compte est rattaché à plusieurs écoles. Mémo répondra uniquement avec les documents de l’espace choisi." />
-      {ESPACES.map((e, i) => (
-        <RadioCard key={e.sousTitre} title={e.titre} subtitle={e.sousTitre} selected={i === selected} onPress={() => setSelected(i)} />
+    <Screen gap={14}>
+      <BackHeader title={tr('Mes écoles et espaces')} />
+      <PageTitle small title={tr('Votre périmètre')} subtitle={tr('Rôle : {0}. Mémo répond uniquement avec les documents de ces espaces.', tx(roleLabel(profile)))} />
+      {spaces.length === 0 ? (
+        <EmptyState icon="business-outline" title={tr('Aucun espace')} description={tr('Aucun espace documentaire ne vous est encore attribué.')} />
+      ) : null}
+      {schools.map((school) => (
+        <View key={school} style={{ gap: 10 }}>
+          <SectionLabel>{school}</SectionLabel>
+          {spaces.filter((s) => (s.ecole_nom ?? tr('École')) === school).map((s) => (
+            <Card key={s.id} row>
+              <IconTile icon="folder-outline" size={42} radius={12} iconSize={20} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="title">{s.nom}</AppText>
+                <AppText variant="caption" color={C.text2}>{tr(s.nb_documents > 1 ? '{0} documents' : '{0} document', s.nb_documents)}</AppText>
+              </View>
+            </Card>
+          ))}
+        </View>
       ))}
-      <Note>Vous pourrez changer d’espace à tout moment depuis votre profil.</Note>
+      <Note>{tr('Vos rôles et vos espaces sont attribués par votre établissement.')}</Note>
     </Screen>
   );
 }

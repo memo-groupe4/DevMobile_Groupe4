@@ -9,6 +9,26 @@ export const networkService = {
     } catch {
       return true;
     }
+  },
+
+  async isWifi(): Promise<boolean> {
+    try {
+      const { type } = await Network.getNetworkStateAsync();
+      return type === Network.NetworkStateType.WIFI || type === Network.NetworkStateType.ETHERNET;
+    } catch {
+      return true;
+    }
+  },
+
+  /** Appelle « listener » à chaque retour du réseau. */
+  onReconnect(listener: () => void) {
+    let online = true;
+    const subscription = Network.addNetworkStateListener((state) => {
+      const next = !!state.isConnected && state.isInternetReachable !== false;
+      if (next && !online) listener();
+      online = next;
+    });
+    return () => subscription.remove();
   }
 };
 

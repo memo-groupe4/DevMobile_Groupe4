@@ -4,12 +4,16 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
+import * as Print from 'expo-print';
+import { File } from 'expo-file-system';
+import { notify } from '@/services/notify.service';
 import AppText from '@/components/AppText';
 import { AppButton } from '@/components/Buttons';
 import Icon from '@/components/Icon';
 import { EmptyState } from '@/components/Status';
 import { Screen } from '@/components/Layout';
-import { C } from '@/theme';
+import { C, themed } from '@/theme';
+import { tr } from '@/i18n';
 
 // Capture d'un document papier avec l'appareil photo
 export default function ScanView() {
@@ -17,26 +21,47 @@ export default function ScanView() {
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
-  const [pages, setPages] = useState(0);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [building, setBuilding] = useState(false);
+  const pages = photos.length;
 
   if (!permission) return <View style={{ flex: 1, backgroundColor: C.dark }} />;
 
   if (!permission.granted) {
     return (
       <Screen waves="soft" scroll={false} contentStyle={{ justifyContent: 'center', gap: 16, paddingHorizontal: 24 }}>
-        <EmptyState icon="camera-outline" title="Accès à l’appareil photo" description="Mémo a besoin de l’appareil photo pour scanner vos documents papier." />
-        <AppButton title="Autoriser l’appareil photo" icon="camera-outline" onPress={requestPermission} />
-        <AppButton title="Annuler" type="ghost" onPress={() => router.back()} />
+        <EmptyState icon="camera-outline" title={tr('Accès à l’appareil photo')} description={tr('Mémo a besoin de l’appareil photo pour scanner vos documents papier.')} />
+        <AppButton title={tr('Autoriser l’appareil photo')} icon="camera-outline" onPress={requestPermission} />
+        <AppButton title={tr('Annuler')} type="ghost" onPress={() => router.back()} />
       </Screen>
     );
   }
 
   const capture = async () => {
-    const photo = await camera.current?.takePictureAsync({ quality: 0.8 });
-    if (photo) setPages((p) => p + 1);
+    const photo = await camera.current?.takePictureAsync({ quality: 0.6 });
+    if (photo) setPhotos((list) => [...list, photo.uri]);
   };
 
-  const finish = () => router.replace({ pathname: '/import', params: { name: `Scan_${pages || 1}_pages.jpg` } });
+  // Une page : l'image est envoyée telle quelle. Plusieurs : elles sont réunies en un PDF.
+  const finish = async () => {
+    if (!pages) return notify(tr('Prenez au moins une photo'));
+    const name = tr('Scan {0}', new Date().toLocaleDateString('fr-FR').replace(/\//g, '-'));
+    if (pages === 1) {
+      return router.replace({ pathname: '/import', params: { uri: photos[0], name: `${name}.jpg`, mime: 'image/jpeg' } });
+    }
+    setBuilding(true);
+    try {
+      const images = await Promise.all(photos.map((uri) => new File(uri).base64()));
+      const html = images
+        .map((data) => `<div style="page-break-after:always;text-align:center"><img src="data:image/jpeg;base64,${data}" style="max-width:100%;max-height:100vh"/></div>`)
+        .join('');
+      const pdf = await Print.printToFileAsync({ html: `<html><head><style>@page{margin:0}body{margin:0}</style></head><body>${html}</body></html>` });
+      router.replace({ pathname: '/import', params: { uri: pdf.uri, name: `${name}.pdf`, mime: 'application/pdf' } });
+    } catch (e) {
+      notify((e as Error).message);
+      setBuilding(false);
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -45,8 +70,8 @@ export default function ScanView() {
         <View style={styles.top}>
           <Pressable style={styles.round} onPress={() => router.back()}><Icon name="close" size={22} color={C.white} /></Pressable>
           <View style={{ alignItems: 'center' }}>
-            <AppText variant="title" color={C.white}>Scanner un document</AppText>
-            <AppText variant="label" color="rgba(255,255,255,0.7)">Page {pages + 1}</AppText>
+            <AppText variant="title" color={C.white}>{tr('Scanner un document')}</AppText>
+            <AppText variant="label" color="rgba(255,255,255,0.7)">{tr('Page {0}', pages + 1)}</AppText>
           </View>
           <Pressable style={styles.round} onPress={() => setTorch(!torch)}><Icon name={torch ? 'flash' : 'flash-outline'} size={22} color={C.white} /></Pressable>
         </View>
@@ -59,14 +84,14 @@ export default function ScanView() {
         </View>
         <View style={styles.hint}>
           <Icon name="scan-outline" size={16} color={C.white} />
-          <AppText variant="label" color={C.white}>Placez le document dans le cadre</AppText>
+          <AppText variant="label" color={C.white}>{tr('Placez le document dans le cadre')}</AppText>
         </View>
 
         <View style={styles.controls}>
           <View style={styles.thumb}><Icon name="document-text-outline" size={24} color="#9AA0B8" /></View>
           <Pressable onPress={capture} style={styles.shutter}><View style={styles.shutterInner} /></Pressable>
-          <Pressable onPress={finish} style={styles.done}>
-            <AppText variant="buttonS" color={C.white}>Terminer</AppText>
+          <Pressable onPress={finish} disabled={building} style={styles.done}>
+            <AppText variant="buttonS" color={C.white}>{building ? tr('Création…') : tr('Terminer')}</AppText>
             <View style={styles.count}><AppText variant="tab" color={C.white}>{pages}</AppText></View>
           </Pressable>
         </View>
@@ -76,7 +101,7 @@ export default function ScanView() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: C.dark },
   overlay: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 24 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8 },
@@ -90,4 +115,4 @@ const styles = StyleSheet.create({
   shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: C.white },
   done: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.14)' },
   count: { width: 22, height: 22, borderRadius: 11, backgroundColor: C.p500, alignItems: 'center', justifyContent: 'center' }
-});
+}));
