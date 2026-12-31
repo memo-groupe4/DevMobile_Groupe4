@@ -1,0 +1,69 @@
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr>
+        @for (col of columns(); track col.key) {
+          <th
+            scope="col"
+            [attr.aria-sort]="getAriaSort(col)"
+            [class.sortable]="col.sortable"
+          >
+            @if (col.sortable) {
+              <button
+                type="button"
+                class="sort-button"
+                (click)="toggleSort(col.key)"
+              >
+                <span>{{ col.label }}</span>
+                <span class="sort-icon" aria-hidden="true">
+                  @if (sortKey() === col.key) {
+                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                  } @else {
+                    ↕
+                  }
+                </span>
+              </button>
+            } @else {
+              <span>{{ col.label }}</span>
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr>
+          <td [attr.colspan]="columns().length" class="cell-status">
+            <span role="status">Chargement des données...</span>
+          </td>
+        </tr>
+      } @else if (rows().length === 0) {
+        <tr>
+          <td [attr.colspan]="columns().length" class="cell-status">
+            {{ emptyMessage() }}
+          </td>
+        </tr>
+      } @else {
+        @for (row of rows(); track $index) {
+          <tr
+            class="data-row"
+            [class.clickable]="hasRowClick"
+            (click)="onRowClick(row)"
+          >
+            @for (col of columns(); track col.key) {
+              <td>
+                @if (col.cellTemplate) {
+                  <ng-container
+                    *ngTemplateOutlet="col.cellTemplate; context: { $implicit: getCellValue(row, col.key), row: row }"
+                  />
+                } @else {
+                  {{ getCellValue(row, col.key) }}
+                }
+              </td>
+            }
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

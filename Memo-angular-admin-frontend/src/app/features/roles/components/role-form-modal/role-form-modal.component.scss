@@ -1,0 +1,36 @@
+.entree {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.entree-ligne {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.grandir {
+  flex: 1;
+  min-width: 200px;
+}
+
+.variable {
+  margin: 0 0 0.6rem;
+}
+
+.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.4rem 1rem;
+}
+
+.pied {
+  padding: 1rem 0 0;
+  margin-top: 0.25rem;
+}

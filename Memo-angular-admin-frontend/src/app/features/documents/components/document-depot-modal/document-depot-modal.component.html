@@ -1,0 +1,99 @@
+<div class="ui-modal-header">
+  <div>
+    <h2 id="titre-depot">Déposer un document</h2>
+    <p>PDF, JPEG, PNG ou HEIC, {{ tailleMax }} au maximum. Il sera indexé automatiquement après le dépôt.</p>
+  </div>
+  <button type="button" class="ui-modal-close" (click)="fermer()" aria-label="Fermer" [disabled]="envoi()">&times;</button>
+</div>
+
+<form class="ui-modal-body" (ngSubmit)="deposer()" aria-labelledby="titre-depot">
+  <div class="ui-grid-2">
+    <div class="ui-field">
+      <label class="ui-label" for="d-ecole">École <span class="ui-required">*</span></label>
+      <select id="d-ecole" name="ecole" class="ui-select" [ngModel]="ecoleId()" (ngModelChange)="changerEcole($event)">
+        <option value="" disabled>Choisir une école</option>
+        @for (ecole of ecolesActives; track ecole.id) {
+          <option [value]="ecole.id">{{ ecole.nom }}</option>
+        }
+      </select>
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="d-espace">Espace <span class="ui-required">*</span></label>
+      <select
+        id="d-espace"
+        name="espace"
+        class="ui-select"
+        [ngModel]="espaceId()"
+        (ngModelChange)="espaceId.set($event)"
+        [disabled]="!ecoleId() || chargementEspaces()"
+      >
+        <option value="" disabled>{{ chargementEspaces() ? 'Chargement…' : 'Choisir un espace' }}</option>
+        @for (espace of espacesActifs(); track espace.id) {
+          <option [value]="espace.id">{{ espace.nom }}</option>
+        }
+      </select>
+      <p class="ui-help">Le document sera visible par les personnes qui ont accès à cet espace et à ses sous-espaces.</p>
+    </div>
+
+    <div class="ui-field ui-span-2">
+      <label class="ui-label" for="d-fichier">Fichier <span class="ui-required">*</span></label>
+      <input id="d-fichier" type="file" class="ui-input" [accept]="formats" (change)="choisirFichier($event)" />
+      @if (fichier(); as f) {
+        <p class="ui-help">{{ f.name }} — {{ taille(f.size) }}</p>
+      }
+    </div>
+
+    <div class="ui-field ui-span-2">
+      <label class="ui-label" for="d-titre">Titre</label>
+      <input id="d-titre" name="titre" class="ui-input" maxlength="255" [ngModel]="titre()" (ngModelChange)="titre.set($event)" />
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="d-auteur">Auteur</label>
+      <input id="d-auteur" name="auteur" class="ui-input" [ngModel]="auteur()" (ngModelChange)="auteur.set($event)" />
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="d-date">Date du document</label>
+      <input id="d-date" name="date" type="date" class="ui-input" [ngModel]="dateDocument()" (ngModelChange)="dateDocument.set($event)" />
+    </div>
+    <div class="ui-field ui-span-2">
+      <label class="ui-label" for="d-tags">Étiquettes</label>
+      <input
+        id="d-tags"
+        name="tags"
+        class="ui-input"
+        placeholder="examens, mathématiques, trimestre 2"
+        [ngModel]="tags()"
+        (ngModelChange)="tags.set($event)"
+      />
+      <p class="ui-help">Séparées par des virgules. Elles aident à filtrer, sans changer les droits d’accès.</p>
+    </div>
+    <div class="ui-field ui-span-2">
+      <label class="ui-label" for="d-description">Description</label>
+      <textarea id="d-description" name="description" class="ui-textarea" rows="2" [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea>
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="d-publication">Publication</label>
+      <select id="d-publication" name="publication" class="ui-select" [ngModel]="publication()" (ngModelChange)="publication.set($event)">
+        <option value="publie">Publié (interrogeable dès l’indexation)</option>
+        <option value="brouillon">Brouillon (non interrogeable)</option>
+      </select>
+    </div>
+  </div>
+
+  @if (envoi()) {
+    <div class="progression" role="progressbar" [attr.aria-valuenow]="progression()" aria-valuemin="0" aria-valuemax="100">
+      <div class="barre" [style.width.%]="progression()"></div>
+    </div>
+    <p class="ui-help">Envoi en cours… {{ progression() }} %</p>
+  }
+  @if (erreur(); as message) {
+    <p class="ui-alert ui-alert-warning" role="alert">{{ message }}</p>
+  }
+
+  <div class="ui-modal-footer pied">
+    <button type="button" class="ui-btn ui-btn-secondary" (click)="fermer()" [disabled]="envoi()">Annuler</button>
+    <button type="submit" class="ui-btn ui-btn-primary" [disabled]="!!erreurValidation() || envoi()">
+      {{ envoi() ? 'Envoi…' : 'Déposer' }}
+    </button>
+  </div>
+</form>

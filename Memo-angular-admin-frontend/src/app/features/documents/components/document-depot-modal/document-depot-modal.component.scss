@@ -1,0 +1,16 @@
+.progression {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-surface-hover);
+  overflow: hidden;
+}
+
+.barre {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  transition: width 0.2s ease;
+}
+
+.pied {
+  padding: 1rem 0 0;
+}

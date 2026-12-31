@@ -1,0 +1,70 @@
+<div class="ui-modal-header">
+  <div>
+    <h2 id="titre-attribution">Attribuer un rôle</h2>
+    <p>À {{ data.personne.prenom ? data.personne.prenom + ' ' : '' }}{{ data.personne.nom }} ({{ data.personne.email }})</p>
+  </div>
+  <button type="button" class="ui-modal-close" (click)="fermer()" aria-label="Fermer">&times;</button>
+</div>
+
+<form class="ui-modal-body" (ngSubmit)="enregistrer()" aria-labelledby="titre-attribution">
+  <div class="ui-field">
+    <label class="ui-label" for="a-ecole">École où le rôle s’applique <span class="ui-required">*</span></label>
+    <select id="a-ecole" name="ecole" class="ui-select" [ngModel]="ecoleId()" (ngModelChange)="changerEcole($event)">
+      <option value="" disabled>Choisir une école</option>
+      @for (ecole of data.ecoles; track ecole.id) {
+        <option [value]="ecole.id">{{ ecole.nom }}</option>
+      }
+    </select>
+    <p class="ui-help">Une personne peut recevoir des rôles dans plusieurs écoles (un rôle par école).</p>
+  </div>
+
+  @if (chargement()) {
+    <div class="ui-spinner" aria-label="Chargement"></div>
+  } @else if (ecoleId()) {
+    <div class="ui-field">
+      <label class="ui-label" for="a-role">Rôle <span class="ui-required">*</span></label>
+      <select id="a-role" name="role" class="ui-select" [ngModel]="roleId()" (ngModelChange)="changerRole($event)">
+        <option value="" disabled>Choisir un rôle</option>
+        @for (role of rolesProposes(); track role.id) {
+          <option [value]="role.id">{{ role.nom }}{{ role.systeme ? ' (système)' : '' }}</option>
+        }
+      </select>
+    </div>
+
+    @if (roleChoisi(); as role) {
+      @if (role.a_espace_variable) {
+        <div class="ui-field">
+          <label class="ui-label" for="a-espace">Espace <span class="ui-required">*</span></label>
+          <select id="a-espace" name="espace" class="ui-select" [ngModel]="espaceId()" (ngModelChange)="espaceId.set($event)">
+            <option value="" disabled>Choisir un espace</option>
+            @for (espace of espacesActifs(); track espace.id) {
+              <option [value]="espace.id">{{ espace.nom }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <fieldset class="permissions">
+        <legend class="ui-label">Permissions accordées</legend>
+        <p class="ui-help">Décochez une permission pour la retirer à cette personne seulement.</p>
+        @for (code of permissionsDuRole(); track code) {
+          <label class="ui-checkbox">
+            <input type="checkbox" [checked]="!exclues().includes(code)" (change)="basculer(code)" />
+            <span>{{ libelle(code) }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+  }
+
+  @if (erreur(); as message) {
+    <p class="ui-help">{{ message }}</p>
+  }
+
+  <div class="ui-modal-footer pied">
+    <button type="button" class="ui-btn ui-btn-secondary" (click)="fermer()">Annuler</button>
+    <button type="submit" class="ui-btn ui-btn-primary" [disabled]="!!erreur() || enregistrement()">
+      {{ enregistrement() ? 'Attribution…' : 'Attribuer' }}
+    </button>
+  </div>
+</form>
