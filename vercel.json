@@ -1,0 +1,11 @@
+{
+  "installCommand": "npm ci --prefix Memo-angular-admin-frontend",
+  "buildCommand": "npm run build --prefix Memo-angular-admin-frontend",
+  "outputDirectory": "Memo-angular-admin-frontend/dist/Memo-angular-admin-frontend/browser",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
