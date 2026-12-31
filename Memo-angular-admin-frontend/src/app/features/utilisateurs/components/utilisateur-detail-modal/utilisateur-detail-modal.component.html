@@ -14,7 +14,7 @@
     <dd>{{ data.ecole.nom }}</dd>
     <dt>Connexion</dt>
     <dd>
-      {{ data.connexion_par_mot_de_passe ? 'Email et mot de passe' : 'Compte Google' }}
+      {{ data.connexion_par_mot_de_passe ? 'Email et mot de passe' : 'Sans mot de passe' }}
       @if (data.hors_domaine) {
         <span class="ui-badge ui-badge-warning">Hors domaine (confirmé)</span>
       }

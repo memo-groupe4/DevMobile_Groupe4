@@ -36,19 +36,19 @@
   </div>
 
   <div class="detail-body">
-    <!-- Badge statut & Domaine Google -->
+    <!-- Statut et domaine autorisé -->
     <div class="tags-row">
       <span class="status-pill status-{{ ecole.statut }}">
         {{ libelleStatut(ecole.statut) }}
       </span>
 
-      <div class="google-domain">
+      <div class="domain-badge">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="2" y1="12" x2="22" y2="12"></line>
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
         </svg>
-        <span>Domaine Google : <strong>{{ ecole.domaine_google || 'Non configuré' }}</strong></span>
+        <span>Domaine autorisé : <strong>{{ ecole.domaine_google || 'Non configuré' }}</strong></span>
       </div>
     </div>
 

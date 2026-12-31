@@ -5,8 +5,8 @@ import { UtilisateursApiService } from '../../services/utilisateurs-api.service'
 import { Utilisateur } from '../../models/utilisateur';
 
 /**
- * Modification d'un compte : seuls le nom et le prénom changent. L'email est lié au compte
- * Google et l'école de rattachement ne change jamais.
+ * Modification d'un compte : seuls le nom et le prénom changent. L'identifiant et l'école de
+ * rattachement ne changent jamais.
  */
 @Component({
   selector: 'app-utilisateur-edit-modal',

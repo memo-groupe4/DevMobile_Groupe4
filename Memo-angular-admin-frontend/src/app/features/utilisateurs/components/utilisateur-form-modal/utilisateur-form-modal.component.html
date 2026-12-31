@@ -1,7 +1,7 @@
 <div class="ui-modal-header">
   <div>
     <h2 id="titre-utilisateur">Nouvel utilisateur</h2>
-    <p>Le compte est créé au statut « invité » ; il devient actif à sa première connexion Google.</p>
+    <p>Le compte est créé au statut « invité » ; il devient actif lors de sa première connexion.</p>
   </div>
   <button type="button" class="ui-modal-close" (click)="fermer()" aria-label="Fermer">&times;</button>
 </div>
@@ -40,7 +40,7 @@
       <select id="u-ecole" name="ecole" class="ui-select" [ngModel]="ecoleId()" (ngModelChange)="changerEcole($event)">
         <option value="" disabled>Choisir une école</option>
         @for (ecole of ecolesActives; track ecole.id) {
-          <option [value]="ecole.id">{{ ecole.nom }}{{ ecole.domaine_google ? ' — ' + ecole.domaine_google : '' }}</option>
+          <option [value]="ecole.id">{{ ecole.nom }}</option>
         }
       </select>
       <p class="ui-help">L’école de rattachement ne pourra plus être modifiée.</p>
@@ -110,7 +110,7 @@
           />
           <p class="ui-help">
             Pour un administrateur qui se connecte par email et mot de passe (12 caractères minimum).
-            Laissez vide pour une connexion avec Google.
+            Laissez vide pour créer le compte sans mot de passe initial.
           </p>
         </div>
       }

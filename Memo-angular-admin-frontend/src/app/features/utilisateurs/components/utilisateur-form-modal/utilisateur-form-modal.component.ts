@@ -30,7 +30,7 @@ const CODE_HORS_DOMAINE = 'CONFIRMATION_HORS_DOMAINE_REQUISE';
 /**
  * Création d'un compte avec son rôle (README Écoles, 6.1) : email, école de rattachement, rôle,
  * espace variable éventuel et permissions retirées. Si l'adresse n'est pas dans le domaine
- * Google de l'école, le serveur refuse et l'administrateur doit confirmer explicitement.
+ * autorisé de l'école, le serveur demande une confirmation explicite.
  */
 @Component({
   selector: 'app-utilisateur-form-modal',
@@ -88,10 +88,10 @@ export class UtilisateurFormModalComponent implements OnInit {
     if (!email.includes('@') || !ecole || this.motDePasse()) return null;
     const domaine = email.split('@')[1];
     if (!ecole.domaine_google) {
-      return 'Cette école n’a pas de domaine Google : la création demandera une confirmation.';
+      return 'Aucun domaine autorisé n’est configuré pour cette école : la création demandera une confirmation.';
     }
     if (domaine && domaine !== ecole.domaine_google.toLowerCase()) {
-      return `Cette adresse n’est pas dans le domaine ${ecole.domaine_google} : une confirmation sera demandée.`;
+      return `Cette adresse est hors du domaine autorisé ${ecole.domaine_google} : une confirmation sera demandée.`;
     }
     return null;
   });
@@ -165,8 +165,8 @@ export class UtilisateurFormModalComponent implements OnInit {
         this.enregistrement.set(false);
         if (codeErreurApi(err) === CODE_HORS_DOMAINE && !confirmerHorsDomaine) {
           const confirme = await this.confirmation.ask({
-            title: 'Adresse hors du domaine de l’école',
-            message: `${messageApi(err)} Ce compte pourra se connecter avec Google sans contrôle du domaine. Confirmer la création ?`,
+            title: 'Adresse hors du domaine autorisé',
+            message: `${messageApi(err)} Confirmer la création de ce compte hors du domaine autorisé ?`,
             confirmLabel: 'Confirmer la création',
             cancelLabel: 'Revenir au formulaire',
           });

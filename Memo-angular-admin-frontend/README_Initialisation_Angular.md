@@ -1,7 +1,5 @@
 # Initialisation du portail d'administration Angular
 
-> Les indications de connexion Google de ce document décrivent le squelette initial et sont obsolètes. Le portail actuel propose uniquement la connexion par e-mail et mot de passe.
-
 Ce README est destiné à un agent de développement. Il décrit comment créer le squelette du portail
 d'administration : structure de dossiers, règles d'architecture, éléments partagés et coquilles de modules.
 
@@ -201,7 +199,7 @@ Détient l'état de session sous forme de signals : l'utilisateur courant (`util
 `aPermission(code)`. Le jeton d'accès est conservé **en mémoire seulement**, jamais dans `localStorage`.
 
 ### `AuthService`
-Coquille : méthodes `connecterAvecGoogle(idToken)`, `connecterAdmin(email, motDePasse)`, `rafraichir()`,
+Coquille : méthodes `connecterAdmin(email, motDePasse)`, `rafraichir()`,
 `deconnecter()`. Chaque méthode contient un `// TODO` et lève une erreur « non implémenté ». Ne branche rien
 sur l'API.
 
@@ -290,8 +288,8 @@ en place, mais sa valeur définitive sera fixée avec le backend.
 Deux précisions :
 - **Tableau de bord :** il n'a aucune donnée propre. Dans la coquille, son service est vide avec un commentaire
   indiquant qu'il agrégera des données fournies par l'API.
-- **Connexion :** la page affiche seulement le titre et un bouton désactivé « Se connecter avec Google ».
-  Aucun appel à Google ni à l'API. Elle se trouve hors du `ShellComponent` et sans `authGuard`.
+- **Connexion :** la page affiche seulement un titre et un formulaire de connexion.
+  Aucun appel API réel. Elle se trouve hors du `ShellComponent` et sans `authGuard`.
 
 Crée aussi les deux pages hors modules, en simple message : `/acces-refuse` et une route `**` « Page
 introuvable ».
