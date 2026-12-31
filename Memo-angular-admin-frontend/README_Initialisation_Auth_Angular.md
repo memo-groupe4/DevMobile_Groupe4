@@ -1,5 +1,7 @@
 # Initialisation de l'authentification : portail Angular
 
+> La connexion Google a été retirée du portail Angular. La connexion proposée est celle par e-mail et mot de passe ; les sections GIS ci-dessous sont conservées comme historique et ne décrivent plus le comportement actuel.
+
 Ce README est destiné à un agent de développement. Il décrit comment brancher l'authentification dans le
 portail d'administration Angular (connexion Google et connexion email + mot de passe), en s'appuyant sur le
 squelette créé par `README_Initialisation_Angular.md` et sur l'API décrite dans

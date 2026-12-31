@@ -17,7 +17,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@core/services/auth.service';
 import { urlInterne } from '@core/utils/safe-redirect';
-import { GoogleSignInButtonComponent } from '../components/google-sign-in-button.component';
 
 interface ConnexionForm {
   email: FormControl<string>;
@@ -27,7 +26,7 @@ interface ConnexionForm {
 
 @Component({
   selector: 'app-connexion-page',
-  imports: [ReactiveFormsModule, GoogleSignInButtonComponent],
+  imports: [ReactiveFormsModule],
   template: `
     <div class="login-page">
       <!-- En-tête supérieur épuré -->
@@ -317,16 +316,6 @@ interface ConnexionForm {
               </button>
             </form>
 
-            <!-- Séparateur Ou -->
-            <div class="divider-ou" aria-hidden="true">
-              <span class="ou-label">Ou</span>
-            </div>
-
-            <!-- Bouton Google -->
-            <div class="google-wrapper">
-              <app-google-sign-in-button (idToken)="connexionGoogle($event)" />
-            </div>
-
             <!-- Pied de carte : Créer un compte -->
             <div class="card-footer-box">
               <span>Vous n'avez pas de compte ?</span>
@@ -414,20 +403,6 @@ export class ConnexionPageComponent {
 
     try {
       await this.authService.connecterAdmin(email, motDePasse);
-      this.redirigerApresConnexion();
-    } catch (err: unknown) {
-      this.traiterErreurConnexion(err);
-    } finally {
-      this.chargement.set(false);
-    }
-  }
-
-  async connexionGoogle(idToken: string): Promise<void> {
-    this.chargement.set(true);
-    this.messageErreur.set(null);
-
-    try {
-      await this.authService.connecterAvecGoogle(idToken);
       this.redirigerApresConnexion();
     } catch (err: unknown) {
       this.traiterErreurConnexion(err);

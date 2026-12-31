@@ -18,22 +18,6 @@ export class AuthService {
 
   private refreshPromise: Promise<void> | null = null;
 
-  async connecterAvecGoogle(idToken: string): Promise<void> {
-    const res = await firstValueFrom(
-      this.http.post<LoginResponse>(
-        `${environment.apiUrl}/auth/google`,
-        { idToken },
-        {
-          withCredentials: true,
-          headers: { 'X-Client-Type': 'web' },
-          context: new HttpContext().set(SKIP_AUTH_REFRESH, true),
-        },
-      ),
-    );
-    this.sessionService.definirJeton(res.accessToken);
-    await this.chargerUtilisateur();
-  }
-
   async connecterAdmin(email: string, motDePasse: string): Promise<void> {
     const res = await firstValueFrom(
       this.http.post<LoginResponse>(
@@ -135,10 +119,6 @@ export class AuthService {
       // Ignorer l'échec backend
     } finally {
       this.sessionService.effacerSession();
-      const win = typeof window !== 'undefined' ? (window as unknown as { google?: typeof google }) : null;
-      if (win?.google?.accounts?.id) {
-        win.google.accounts.id.disableAutoSelect();
-      }
       await this.router.navigate(['/connexion']);
     }
   }

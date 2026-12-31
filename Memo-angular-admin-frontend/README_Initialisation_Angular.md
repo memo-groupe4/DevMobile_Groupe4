@@ -1,5 +1,7 @@
 # Initialisation du portail d'administration Angular
 
+> Les indications de connexion Google de ce document décrivent le squelette initial et sont obsolètes. Le portail actuel propose uniquement la connexion par e-mail et mot de passe.
+
 Ce README est destiné à un agent de développement. Il décrit comment créer le squelette du portail
 d'administration : structure de dossiers, règles d'architecture, éléments partagés et coquilles de modules.
 
