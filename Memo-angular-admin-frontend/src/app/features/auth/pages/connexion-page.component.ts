@@ -26,7 +26,7 @@ interface ConnexionForm {
 
 @Component({
   selector: 'app-connexion-page',
-  imports: [ReactiveFormsModule, GoogleSignInButtonComponent],
+  imports: [ReactiveFormsModule],
   templateUrl: './connexion-page.component.html',
   styleUrl: './connexion-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

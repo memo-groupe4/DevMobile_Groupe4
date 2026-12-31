@@ -1,0 +1,13 @@
+# This repository holds three projects. Netlify builds the Angular admin portal;
+# the NestJS backend and the Expo mobile app are deployed separately.
+[build]
+  base = "Memo-angular-admin-frontend"
+  # Netlify's Git builds install dependencies in base before this runs. Previews
+  # built directly from a workspace don't, so install them when they are missing.
+  command = "test -x node_modules/.bin/ng || npm ci && npm run build"
+  # Relative to base. Angular writes the site to dist/<project name>/browser.
+  publish = "dist/Memo-angular-admin-frontend/browser"
+
+[build.environment]
+  # Angular 22 requires Node ^22.22.3, ^24.15.0 or >=26.
+  NODE_VERSION = "24"
