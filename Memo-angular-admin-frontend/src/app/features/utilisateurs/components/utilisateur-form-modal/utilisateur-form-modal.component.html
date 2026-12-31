@@ -1,0 +1,133 @@
+<div class="ui-modal-header">
+  <div>
+    <h2 id="titre-utilisateur">Nouvel utilisateur</h2>
+    <p>Le compte est créé au statut « invité » ; il devient actif à sa première connexion Google.</p>
+  </div>
+  <button type="button" class="ui-modal-close" (click)="fermer()" aria-label="Fermer">&times;</button>
+</div>
+
+<form class="ui-modal-body" (ngSubmit)="enregistrer()" aria-labelledby="titre-utilisateur">
+  <div class="ui-grid-2">
+    <div class="ui-field ui-span-2">
+      <label class="ui-label" for="u-email">Adresse email <span class="ui-required">*</span></label>
+      <input
+        id="u-email"
+        name="email"
+        type="email"
+        class="ui-input"
+        autocomplete="off"
+        placeholder="prenom.nom@ecole.cm"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        required
+      />
+      @if (avertissementDomaine(); as avertissement) {
+        <p class="ui-help avertissement">{{ avertissement }}</p>
+      }
+    </div>
+
+    <div class="ui-field">
+      <label class="ui-label" for="u-nom">Nom <span class="ui-required">*</span></label>
+      <input id="u-nom" name="nom" class="ui-input" [ngModel]="nom()" (ngModelChange)="nom.set($event)" required />
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="u-prenom">Prénom</label>
+      <input id="u-prenom" name="prenom" class="ui-input" [ngModel]="prenom()" (ngModelChange)="prenom.set($event)" />
+    </div>
+
+    <div class="ui-field ui-span-2">
+      <label class="ui-label" for="u-ecole">École de rattachement <span class="ui-required">*</span></label>
+      <select id="u-ecole" name="ecole" class="ui-select" [ngModel]="ecoleId()" (ngModelChange)="changerEcole($event)">
+        <option value="" disabled>Choisir une école</option>
+        @for (ecole of ecolesActives; track ecole.id) {
+          <option [value]="ecole.id">{{ ecole.nom }}{{ ecole.domaine_google ? ' — ' + ecole.domaine_google : '' }}</option>
+        }
+      </select>
+      <p class="ui-help">L’école de rattachement ne pourra plus être modifiée.</p>
+    </div>
+  </div>
+
+  <p class="ui-section-title">Rôle</p>
+
+  @if (chargementReferentiels()) {
+    <div class="ui-spinner" aria-label="Chargement des rôles"></div>
+  } @else if (ecoleId()) {
+    <div class="ui-field">
+      <label class="ui-label" for="u-role">Rôle attribué <span class="ui-required">*</span></label>
+      <select id="u-role" name="role" class="ui-select" [ngModel]="roleId()" (ngModelChange)="changerRole($event)">
+        <option value="" disabled>Choisir un rôle</option>
+        @for (role of roles(); track role.id) {
+          <option [value]="role.id">{{ role.nom }}{{ role.systeme ? ' (système)' : '' }}</option>
+        }
+      </select>
+      @if (roles().length === 0) {
+        <p class="ui-help">Aucun rôle actif dans cette école : créez-en un dans la page « Rôles et permissions ».</p>
+      }
+    </div>
+
+    @if (roleChoisi(); as role) {
+      @if (role.a_espace_variable) {
+        <div class="ui-field">
+          <label class="ui-label" for="u-espace">Espace de la personne <span class="ui-required">*</span></label>
+          <select
+            id="u-espace"
+            name="espace"
+            class="ui-select"
+            [ngModel]="espaceVariableId()"
+            (ngModelChange)="espaceVariableId.set($event)"
+          >
+            <option value="" disabled>Choisir un espace</option>
+            @for (espace of espacesActifs(); track espace.id) {
+              <option [value]="espace.id">{{ espace.nom }}</option>
+            }
+          </select>
+          <p class="ui-help">Ce rôle s’applique à un espace choisi pour chaque personne (sa classe, son groupe…).</p>
+        </div>
+      }
+
+      <fieldset class="permissions">
+        <legend class="ui-label">Permissions accordées</legend>
+        <p class="ui-help">Décochez une permission pour la retirer à cette personne seulement ; le rôle n’est pas modifié.</p>
+        @for (code of permissionsDuRole(); track code) {
+          <label class="ui-checkbox">
+            <input type="checkbox" [checked]="!exclues().includes(code)" (change)="basculerExclusion(code)" />
+            <span>{{ libellePermission(code) }}</span>
+          </label>
+        }
+      </fieldset>
+
+      @if (motDePassePossible()) {
+        <div class="ui-field">
+          <label class="ui-label" for="u-mdp">Mot de passe (facultatif)</label>
+          <input
+            id="u-mdp"
+            name="mdp"
+            type="password"
+            class="ui-input"
+            autocomplete="new-password"
+            [ngModel]="motDePasse()"
+            (ngModelChange)="motDePasse.set($event)"
+          />
+          <p class="ui-help">
+            Pour un administrateur qui se connecte par email et mot de passe (12 caractères minimum).
+            Laissez vide pour une connexion avec Google.
+          </p>
+        </div>
+      }
+    }
+  }
+
+  @if (erreurValidation(); as erreur) {
+    <p class="ui-help">{{ erreur }}</p>
+  }
+  @if (erreurServeur(); as erreur) {
+    <p class="ui-alert ui-alert-warning" role="alert">{{ erreur }}</p>
+  }
+
+  <div class="ui-modal-footer pied">
+    <button type="button" class="ui-btn ui-btn-secondary" (click)="fermer()">Annuler</button>
+    <button type="submit" class="ui-btn ui-btn-primary" [disabled]="!!erreurValidation() || enregistrement()">
+      {{ enregistrement() ? 'Création…' : 'Créer le compte' }}
+    </button>
+  </div>
+</form>

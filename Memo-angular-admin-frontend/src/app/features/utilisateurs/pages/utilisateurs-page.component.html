@@ -1,0 +1,138 @@
+<div class="ui-page">
+  <header class="ui-page-header">
+    <div>
+      <span class="ui-tag">Gestion des utilisateurs</span>
+      <h1 class="ui-title">Utilisateurs</h1>
+      <p class="ui-subtitle">
+        Un compte ne donne accès à aucun document par lui-même : les droits viennent du rôle attribué.
+      </p>
+    </div>
+    <button type="button" class="ui-btn ui-btn-primary" (click)="ouvrirCreation()" [disabled]="ecoles().length === 0">
+      + Nouvel utilisateur
+    </button>
+  </header>
+
+  <section class="ui-stats" aria-label="Indicateurs">
+    <div class="ui-card ui-stat">
+      <span class="ui-stat-label">Comptes</span>
+      <span class="ui-stat-value">{{ stats()?.total ?? '—' }}</span>
+    </div>
+    <div class="ui-card ui-stat">
+      <span class="ui-stat-label">Actifs</span>
+      <span class="ui-stat-value">{{ stats()?.actifs ?? '—' }}</span>
+    </div>
+    <div class="ui-card ui-stat">
+      <span class="ui-stat-label">Invités (jamais connectés)</span>
+      <span class="ui-stat-value">{{ stats()?.invites ?? '—' }}</span>
+    </div>
+    <div class="ui-card ui-stat">
+      <span class="ui-stat-label">Suspendus</span>
+      <span class="ui-stat-value">{{ stats()?.suspendus ?? '—' }}</span>
+    </div>
+  </section>
+
+  <section class="ui-filters" aria-label="Filtres">
+    <div class="ui-field ui-field-grow">
+      <label class="ui-label" for="f-recherche">Recherche</label>
+      <input
+        id="f-recherche"
+        class="ui-input"
+        placeholder="Nom, prénom ou email…"
+        [ngModel]="recherche()"
+        (ngModelChange)="surRecherche($event)"
+      />
+    </div>
+    @if (ecoles().length > 1) {
+      <div class="ui-field">
+        <label class="ui-label" for="f-ecole">École</label>
+        <select id="f-ecole" class="ui-select" [ngModel]="filtreEcole()" (ngModelChange)="filtrerEcole($event)">
+          <option value="">Toutes</option>
+          @for (ecole of ecoles(); track ecole.id) {
+            <option [value]="ecole.id">{{ ecole.nom }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="ui-field">
+      <label class="ui-label" for="f-statut">Statut</label>
+      <select id="f-statut" class="ui-select" [ngModel]="filtreStatut()" (ngModelChange)="filtrerStatut($event)">
+        <option value="">Tous</option>
+        <option value="actif">Actif</option>
+        <option value="invite">Invité</option>
+        <option value="suspendu">Suspendu</option>
+      </select>
+    </div>
+  </section>
+
+  @if (chargement()) {
+    <div class="ui-spinner" aria-label="Chargement"></div>
+  } @else if (utilisateurs().length === 0) {
+    <div class="ui-card ui-empty">
+      <h3>Aucun utilisateur</h3>
+      <p>Aucun compte ne correspond aux filtres.</p>
+    </div>
+  } @else {
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <caption class="visually-hidden">Liste des utilisateurs</caption>
+        <thead>
+          <tr>
+            <th scope="col">Personne</th>
+            <th scope="col">École</th>
+            <th scope="col">Rôles</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Dernière connexion</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of utilisateurs(); track u.id) {
+            <tr>
+              <td>
+                <button type="button" class="ui-btn-link" (click)="ouvrirDetail(u)">
+                  {{ u.prenom ? u.prenom + ' ' : '' }}{{ u.nom }}
+                </button>
+                <div class="ui-muted">{{ u.email }}</div>
+              </td>
+              <td>{{ u.ecole.nom }}</td>
+              <td>
+                @for (role of u.roles; track role.attribution_id) {
+                  <span class="ui-chip">{{ role.nom }}</span>
+                } @empty {
+                  <span class="ui-muted">Aucun</span>
+                }
+              </td>
+              <td>
+                <span [class]="'ui-badge ' + classeStatut(u.statut)">{{ libelleStatut(u.statut) }}</span>
+                @if (u.hors_domaine) {
+                  <span class="ui-badge ui-badge-warning" title="Créé avec une adresse hors du domaine de l’école">
+                    Hors domaine
+                  </span>
+                }
+              </td>
+              <td class="ui-muted">{{ u.derniere_connexion_a ? (u.derniere_connexion_a | dateFormat) : 'Jamais' }}</td>
+              <td>
+                <div class="ui-actions">
+                  <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="ouvrirEdition(u)">Modifier</button>
+                  @if (u.id !== moi()) {
+                    @if (u.statut === 'suspendu') {
+                      <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="reactiver(u)">Réactiver</button>
+                    } @else {
+                      <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="suspendre(u)">Suspendre</button>
+                    }
+                    <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm danger" (click)="supprimer(u)">
+                      Supprimer
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <app-pagination [page]="page()" [pageSize]="limite" [total]="total()" (pageChange)="changerPage($event)" />
+    </div>
+  }
+</div>

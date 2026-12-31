@@ -1,0 +1,204 @@
+:host {
+  display: block;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  min-height: 100vh;
+  background: var(--color-surface);
+  border-right: 1px solid #e8edf6;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sidebar-brand {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid #edf0f7;
+}
+
+.brand-logo {
+  object-fit: contain;
+}
+
+.brand-title {
+  color: #101b46;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nav-dashboard {
+  padding-top: 1.1rem;
+}
+
+.nav-section {
+  margin-top: 1.3rem;
+}
+
+.nav-section-title {
+  margin: 0 1rem 0.55rem;
+  color: #909bb4;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 40px;
+  padding: 0.55rem 0.8rem;
+  color: #63708e;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 0.7rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    color: #2857c5;
+    background-color: #f4f6ff;
+  }
+
+  &.active {
+    color: #2459d3;
+    background: #edf1ff;
+    font-weight: 700;
+  }
+}
+
+.sidebar-footer {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: auto 0.85rem 1rem;
+  padding: 0.85rem 0.7rem;
+  overflow: hidden;
+  border: 1px solid #e7ecfb;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #f7f9ff 10%, #fff5fb 100%);
+
+  &::after {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 38px;
+    background: url('/assets/pages_design/waves/wave-clean.png') center bottom / cover no-repeat;
+    content: '';
+    opacity: 0.42;
+  }
+
+  img {
+    flex: 0 0 auto;
+    object-fit: contain;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  strong {
+    color: #18234c;
+    font-size: 0.75rem;
+  }
+
+  span {
+    color: #75809c;
+    font-size: 0.625rem;
+  }
+}
+
+@media (max-width: 900px) {
+  :host {
+    --sidebar-width: 76px;
+  }
+
+  .sidebar-brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .brand-title,
+  .nav-section-title,
+  .nav-link span,
+  .sidebar-footer div {
+    display: none;
+  }
+
+  .nav-section {
+    margin-top: 1rem;
+  }
+
+  .nav-list {
+    padding: 0 0.55rem;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding: 0.65rem 0;
+  }
+
+  .nav-link svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sidebar-footer {
+    justify-content: center;
+    margin-inline: 0.5rem;
+    padding: 0.65rem 0.3rem;
+  }
+}
+
+@media (max-width: 560px) {
+  :host {
+    --sidebar-width: 58px;
+  }
+
+  .brand-logo {
+    width: 30px;
+  }
+
+  .nav-list {
+    padding-inline: 0.35rem;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+}

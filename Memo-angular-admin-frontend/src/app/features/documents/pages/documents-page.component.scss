@@ -1,0 +1,23 @@
+.pagination {
+  margin-top: 1rem;
+}
+
+.point {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: clignote 1.2s ease-in-out infinite;
+}
+
+@keyframes clignote {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .point {
+    animation: none;
+  }
+}

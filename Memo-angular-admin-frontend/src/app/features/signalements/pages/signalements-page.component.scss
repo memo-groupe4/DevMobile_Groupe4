@@ -1,0 +1,28 @@
+.pagination {
+  margin-top: 1rem;
+}
+
+.stat-filtre {
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--color-border);
+}
+
+.stat-filtre.actif {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.question {
+  text-align: left;
+  max-width: 32rem;
+}
+
+.commentaire {
+  max-width: 32rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,26 @@
+<div class="ui-modal-header">
+  <div>
+    <h2 id="titre-edition">Modifier le compte</h2>
+    <p>{{ data.email }} — {{ data.ecole.nom }}</p>
+  </div>
+  <button type="button" class="ui-modal-close" (click)="fermer()" aria-label="Fermer">&times;</button>
+</div>
+<form class="ui-modal-body" (ngSubmit)="enregistrer()" aria-labelledby="titre-edition">
+  <div class="ui-grid-2">
+    <div class="ui-field">
+      <label class="ui-label" for="e-nom">Nom <span class="ui-required">*</span></label>
+      <input id="e-nom" name="nom" class="ui-input" [ngModel]="nom()" (ngModelChange)="nom.set($event)" required />
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="e-prenom">Prénom</label>
+      <input id="e-prenom" name="prenom" class="ui-input" [ngModel]="prenom()" (ngModelChange)="prenom.set($event)" />
+    </div>
+  </div>
+  <p class="ui-help">L’adresse email et l’école de rattachement ne sont pas modifiables.</p>
+  <div class="ui-modal-footer pied">
+    <button type="button" class="ui-btn ui-btn-secondary" (click)="fermer()">Annuler</button>
+    <button type="submit" class="ui-btn ui-btn-primary" [disabled]="!valide() || enregistrement()">
+      {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </div>
+</form>

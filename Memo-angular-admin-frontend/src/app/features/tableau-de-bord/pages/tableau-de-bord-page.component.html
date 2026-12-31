@@ -1,0 +1,138 @@
+<div class="dashboard">
+  <section class="welcome-banner" aria-labelledby="dashboard-title">
+    <div class="welcome-copy">
+      <span class="eyebrow">ESPACE D’ADMINISTRATION</span>
+      <h1 id="dashboard-title">Bonjour {{ prenom() }}, bienvenue sur Mémo</h1>
+      <p>Retrouvez en un coup d’œil les indicateurs et les outils de gestion de votre plateforme.</p>
+      <span class="welcome-date">{{ dateDuJour }}</span>
+    </div>
+    <div class="welcome-decoration" aria-hidden="true">
+      <img src="assets/pages_design/memo-logo-exact-trans.png" alt="" width="98" height="76" />
+    </div>
+  </section>
+
+  <section class="stats-grid" aria-label="Indicateurs de la plateforme">
+    @for (indicateur of indicateurs(); track indicateur.label) {
+      <a class="stat-card" [class]="indicateur.couleur" [routerLink]="indicateur.route">
+        <span class="stat-icon" aria-hidden="true">
+          @switch (indicateur.couleur) {
+            @case ('schools') {
+              <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6" /></svg>
+            }
+            @case ('users') {
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-14a4 4 0 0 1 0 8m2 1a5 5 0 0 1 3 5" /></svg>
+            }
+            @case ('documents') {
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8m-8 4h8" /></svg>
+            }
+            @default {
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4" /></svg>
+            }
+          }
+        </span>
+        <span class="stat-content">
+          <span class="stat-label">{{ indicateur.label }}</span>
+          <strong class="stat-value">{{ indicateur.valeur }}</strong>
+          <span class="stat-detail">{{ indicateur.detail }}</span>
+        </span>
+        <span class="stat-arrow" aria-hidden="true">↗</span>
+      </a>
+    }
+  </section>
+
+  <div class="dashboard-columns">
+    <section class="dashboard-panel attention-panel" aria-labelledby="attention-title">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">À SUIVRE</span>
+          <h2 id="attention-title">Points d’attention</h2>
+        </div>
+        <span class="panel-icon" aria-hidden="true">✓</span>
+      </div>
+
+      <ul class="attention-list">
+        @if (ecoles()?.suspendues; as suspendues) {
+          @if (suspendues > 0) {
+            <li>
+              <span class="attention-dot dot-school"></span>
+              <span><strong>{{ suspendues }} école{{ suspendues > 1 ? 's' : '' }} suspendue{{ suspendues > 1 ? 's' : '' }}</strong><small>Consultez les établissements concernés.</small></span>
+              <a routerLink="/ecoles" aria-label="Voir les écoles">→</a>
+            </li>
+          }
+        }
+        @if (utilisateurs()?.invites; as invites) {
+          @if (invites > 0) {
+            <li>
+              <span class="attention-dot dot-user"></span>
+              <span><strong>{{ invites }} invitation{{ invites > 1 ? 's' : '' }} en attente</strong><small>Des comptes n’ont pas encore été activés.</small></span>
+              <a routerLink="/utilisateurs" aria-label="Voir les utilisateurs">→</a>
+            </li>
+          }
+        }
+        @if (documents()?.en_erreur; as documentsEnErreur) {
+          @if (documentsEnErreur > 0) {
+            <li>
+              <span class="attention-dot dot-document"></span>
+              <span><strong>{{ documentsEnErreur }} document{{ documentsEnErreur > 1 ? 's' : '' }} en erreur</strong><small>Le traitement de ces fichiers nécessite une vérification.</small></span>
+              <a routerLink="/documents" aria-label="Voir les documents">→</a>
+            </li>
+          }
+        }
+        @if (signalements()?.nouveau; as nouveauxSignalements) {
+          @if (nouveauxSignalements > 0) {
+            <li>
+              <span class="attention-dot dot-report"></span>
+              <span><strong>{{ nouveauxSignalements }} signalement{{ nouveauxSignalements > 1 ? 's' : '' }} à examiner</strong><small>De nouveaux retours attendent une modération.</small></span>
+              <a routerLink="/signalements" aria-label="Voir les signalements">→</a>
+            </li>
+          }
+        }
+        @if (statsChargement()) {
+          <li class="all-clear">
+            <span class="clear-icon loading-icon" aria-hidden="true">…</span>
+            <span><strong>Chargement des indicateurs</strong><small>Les données de vos espaces sont en cours de récupération.</small></span>
+          </li>
+        } @else if (statistiquesEnErreur()) {
+          <li class="all-clear">
+            <span class="clear-icon error-icon" aria-hidden="true">!</span>
+            <span><strong>Indicateurs indisponibles</strong><small>Une erreur de chargement a été signalée.</small></span>
+          </li>
+        } @else if (!aDesPointsAttention()) {
+          <li class="all-clear">
+            <span class="clear-icon" aria-hidden="true">✓</span>
+            <span><strong>Tout est à jour</strong><small>Aucun point d’attention dans vos espaces de gestion.</small></span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="dashboard-panel shortcuts-panel" aria-labelledby="shortcuts-title">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">NAVIGATION</span>
+          <h2 id="shortcuts-title">Accès rapides</h2>
+        </div>
+      </div>
+
+      <div class="shortcut-list">
+        @if (session.aPermission('gerer_ecoles')) {
+          <a routerLink="/ecoles"><span class="shortcut-icon schools">⌂</span><span><strong>Gérer les écoles</strong><small>Établissements et statuts</small></span><span class="shortcut-arrow">→</span></a>
+        }
+        @if (session.aPermission('gerer_utilisateurs')) {
+          <a routerLink="/utilisateurs"><span class="shortcut-icon users">♙</span><span><strong>Gérer les utilisateurs</strong><small>Comptes et accès</small></span><span class="shortcut-arrow">→</span></a>
+          <a routerLink="/affectations"><span class="shortcut-icon roles">◇</span><span><strong>Gérer les affectations</strong><small>Rôles et permissions</small></span><span class="shortcut-arrow">→</span></a>
+        }
+        @if (session.aPermission('gerer_roles')) {
+          <a routerLink="/roles"><span class="shortcut-icon roles">✳</span><span><strong>Consulter les rôles</strong><small>Permissions par espace</small></span><span class="shortcut-arrow">→</span></a>
+        }
+        @if (session.aPermission('alimenter')) {
+          <a routerLink="/documents"><span class="shortcut-icon documents">▤</span><span><strong>Consulter les documents</strong><small>État du corpus documentaire</small></span><span class="shortcut-arrow">→</span></a>
+        }
+        @if (session.estAdministrateur()) {
+          <a routerLink="/signalements"><span class="shortcut-icon reports">◎</span><span><strong>Examiner les signalements</strong><small>Modération de la plateforme</small></span><span class="shortcut-arrow">→</span></a>
+        }
+        <a routerLink="/espaces-documentaires"><span class="shortcut-icon documents">▱</span><span><strong>Espaces documentaires</strong><small>Organisation des ressources</small></span><span class="shortcut-arrow">→</span></a>
+      </div>
+    </section>
+  </div>
+</div>

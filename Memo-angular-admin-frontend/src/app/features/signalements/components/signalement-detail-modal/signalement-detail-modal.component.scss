@@ -1,0 +1,57 @@
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.texte {
+  white-space: pre-wrap;
+  margin: 0 0 0.5rem;
+}
+
+.reponse {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+}
+
+.citation-utilisateur {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--color-primary);
+  white-space: pre-wrap;
+}
+
+.sources {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.source {
+  padding: 0.75rem 1rem;
+}
+
+.source.non-citee {
+  opacity: 0.8;
+}
+
+.source-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.extrait {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  max-height: 9rem;
+  overflow-y: auto;
+}

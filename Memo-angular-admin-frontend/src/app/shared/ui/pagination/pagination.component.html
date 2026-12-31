@@ -1,0 +1,28 @@
+<nav class="pagination" aria-label="Pagination des résultats">
+  <div class="pagination-info">
+    Page <span class="current-page">{{ page() }}</span> sur <span>{{ totalPages() }}</span>
+    <span class="total-items">({{ total() }} éléments au total)</span>
+  </div>
+
+  <div class="pagination-controls">
+    <button
+      type="button"
+      class="btn-page"
+      [disabled]="page() <= 1"
+      (click)="allerPage(page() - 1)"
+      aria-label="Aller à la page précédente"
+    >
+      &larr; Précédent
+    </button>
+
+    <button
+      type="button"
+      class="btn-page"
+      [disabled]="page() >= totalPages()"
+      (click)="allerPage(page() + 1)"
+      aria-label="Aller à la page suivante"
+    >
+      Suivant &rarr;
+    </button>
+  </div>
+</nav>

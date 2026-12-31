@@ -14,59 +14,8 @@ import { LoadingOverlayComponent } from '@shared/ui/loading/loading-overlay.comp
     ToastComponent,
     LoadingOverlayComponent,
   ],
-  template: `
-    <a href="#contenu-principal" class="skip-link">Aller au contenu</a>
-
-    <div class="shell-layout">
-      <app-sidebar />
-
-      <div class="shell-main">
-        <app-topbar />
-
-        <main id="contenu-principal" class="shell-content" tabindex="-1">
-          <router-outlet />
-        </main>
-      </div>
-    </div>
-
-    <app-toast />
-    <app-loading-overlay />
-  `,
-  styles: `
-    :host {
-      display: block;
-      min-height: 100vh;
-    }
-
-    .shell-layout {
-      display: flex;
-      min-height: 100vh;
-      background-color: var(--color-background);
-    }
-
-    .shell-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 100vh;
-    }
-
-    .shell-content {
-      flex: 1;
-      width: 100%;
-      max-width: 1800px;
-      margin: 0 auto;
-      padding: 1.75rem clamp(1rem, 2.6vw, 2.5rem) 2.5rem;
-      outline: none;
-    }
-
-    @media (max-width: 640px) {
-      .shell-content {
-        padding: 1.1rem 0.85rem 2rem;
-      }
-    }
-  `,
+  templateUrl: './shell.component.html',
+  styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellComponent {}

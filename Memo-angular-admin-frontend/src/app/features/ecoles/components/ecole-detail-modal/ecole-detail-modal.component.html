@@ -1,0 +1,148 @@
+<div
+  class="detail-box"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="detail-title"
+>
+  <div class="detail-header">
+    <div class="header-left">
+      <div class="school-avatar">
+        @if (ecole.logo_url) {
+          <img [src]="ecole.logo_url" [alt]="ecole.nom" class="avatar-img" />
+        } @else {
+          <div class="avatar-fallback">{{ obtenirInitiales(ecole.nom) }}</div>
+        }
+      </div>
+      <div>
+        <div class="title-row">
+          <h2 id="detail-title" class="detail-title">{{ ecole.nom }}</h2>
+          <svg class="verified-icon" width="18" height="18" viewBox="0 0 24 24" fill="#3b82f6">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+        </div>
+        <div class="location-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>{{ ecole.ville || 'Ville non spécifiée' }} • {{ ecole.region || 'Région non spécifiée' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-close" (click)="fermer()" aria-label="Fermer">
+      &times;
+    </button>
+  </div>
+
+  <div class="detail-body">
+    <!-- Badge statut & Domaine Google -->
+    <div class="tags-row">
+      <span class="status-pill status-{{ ecole.statut }}">
+        {{ libelleStatut(ecole.statut) }}
+      </span>
+
+      <div class="google-domain">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>Domaine Google : <strong>{{ ecole.domaine_google || 'Non configuré' }}</strong></span>
+      </div>
+    </div>
+
+    <!-- Description -->
+    @if (ecole.description) {
+      <p class="description-text">{{ ecole.description }}</p>
+    }
+
+    <!-- Indicateurs clés -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Utilisateurs rattachés</span>
+        <span class="metric-value">{{ ecole.nb_utilisateurs }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Documents indexés</span>
+        <span class="metric-value">{{ ecole.nb_documents }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Quota mensuel IA</span>
+        <span class="metric-value">
+          {{ ecole.quota_questions_mois ? (ecole.quota_questions_mois | number) + ' questions' : 'Illimité' }}
+        </span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Mode dépassement</span>
+        <span class="metric-value mode-{{ ecole.mode_depassement }}">
+          {{ ecole.mode_depassement === 'blocage' ? 'Blocage strict' : 'Alerte' }} ({{ ecole.seuil_alerte_pct }}%)
+        </span>
+      </div>
+    </div>
+
+    <!-- Responsables -->
+    @if (ecole.responsables && ecole.responsables.length > 0) {
+      <div class="responsables-section">
+        <span class="section-title">Responsables désignés :</span>
+        <div class="responsables-list">
+          @for (resp of ecole.responsables; track resp) {
+            <span class="resp-chip">{{ resp }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="detail-footer">
+    <div class="footer-actions">
+      @if (ecole.statut === 'active') {
+        <button
+          type="button"
+          class="btn btn-warning"
+          (click)="changerStatut('suspendue')"
+        >
+          Suspendre
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="changerStatut('desactivee')"
+        >
+          Désactiver
+        </button>
+      } @else if (ecole.statut === 'suspendue') {
+        <button
+          type="button"
+          class="btn btn-success"
+          (click)="changerStatut('active')"
+        >
+          Réactiver
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="changerStatut('desactivee')"
+        >
+          Désactiver
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-success"
+          (click)="changerStatut('active')"
+        >
+          Réactiver l'école
+        </button>
+      }
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="modifier()"
+      >
+        Modifier
+      </button>
+    </div>
+  </div>
+</div>

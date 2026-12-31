@@ -1,0 +1,23 @@
+<header class="topbar" role="banner">
+  <div class="topbar-context" aria-label="Espace d’administration">
+    <span class="context-mark" aria-hidden="true"></span>
+    <span class="context-name">Administration</span>
+  </div>
+
+  <div class="topbar-user">
+    <div class="user-avatar" aria-hidden="true">{{ initiales() }}</div>
+    <div class="user-identity">
+      <span class="user-name">{{ nomUtilisateur() }}</span>
+      <span class="user-role">{{ roleUtilisateur() }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="btn-logout"
+      (click)="deconnecter()"
+      aria-label="Se déconnecter"
+    >
+      Déconnexion
+    </button>
+  </div>
+</header>

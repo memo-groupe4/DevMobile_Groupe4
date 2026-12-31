@@ -1,0 +1,16 @@
+<a href="#contenu-principal" class="skip-link">Aller au contenu</a>
+
+<div class="shell-layout">
+  <app-sidebar />
+
+  <div class="shell-main">
+    <app-topbar />
+
+    <main id="contenu-principal" class="shell-content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-toast />
+<app-loading-overlay />

@@ -1,0 +1,28 @@
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.droite {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nouvelle-version {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ligne {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  .ui-input {
+    flex: 1;
+    min-width: 180px;
+  }
+}

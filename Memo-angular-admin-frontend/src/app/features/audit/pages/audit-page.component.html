@@ -1,0 +1,161 @@
+<div class="ui-page">
+  <header class="ui-page-header">
+    <div>
+      <span class="ui-tag">Traçabilité</span>
+      <h1 class="ui-title">Audit</h1>
+      <p class="ui-subtitle">
+        Toutes les actions d’administration, dans l’ordre où elles ont eu lieu. Ce journal ne peut être ni modifié
+        ni effacé.
+      </p>
+    </div>
+    @if (estAdminPlateforme()) {
+      <button type="button" class="ui-btn ui-btn-secondary" (click)="verifier()" [disabled]="verification() === 'en_cours'">
+        {{ verification() === 'en_cours' ? 'Vérification…' : 'Vérifier l’intégrité' }}
+      </button>
+    }
+  </header>
+
+  @if (resultatVerification(); as v) {
+    <p [class]="'ui-alert ' + (v.valide ? 'ui-alert-info' : 'ui-alert-warning')" role="status">
+      @if (v.valide) {
+        Journal intact : {{ v.nb_entrees }} entrée(s) vérifiée(s) le {{ v.verifie_a | dateFormat }}.
+      } @else {
+        Attention : la chaîne d’empreintes est rompue à l’entrée n° {{ v.premiere_rupture }}. Le journal a été
+        modifié en dehors de l’application.
+      }
+    </p>
+  }
+
+  <section class="ui-filters" aria-label="Filtres">
+    <div class="ui-field ui-field-grow">
+      <label class="ui-label" for="a-recherche">Recherche</label>
+      <input
+        id="a-recherche"
+        class="ui-input"
+        placeholder="Action, titre de document, e-mail…"
+        [ngModel]="recherche()"
+        (ngModelChange)="surRecherche($event)"
+      />
+    </div>
+    @if (ecoles().length > 1) {
+      <div class="ui-field">
+        <label class="ui-label" for="a-ecole">École</label>
+        <select id="a-ecole" class="ui-select" [ngModel]="filtreEcole()" (ngModelChange)="filtrer(filtreEcole, $event)">
+          <option value="">Toutes</option>
+          @for (ecole of ecoles(); track ecole.id) {
+            <option [value]="ecole.id">{{ ecole.nom }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="ui-field">
+      <label class="ui-label" for="a-categorie">Domaine</label>
+      <select id="a-categorie" class="ui-select" [ngModel]="filtreCategorie()" (ngModelChange)="filtrer(filtreCategorie, $event)">
+        <option value="">Tous</option>
+        @for (c of categories; track c) {
+          <option [value]="c">{{ libelleCategorie(c) }}</option>
+        }
+      </select>
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="a-resultat">Résultat</label>
+      <select id="a-resultat" class="ui-select" [ngModel]="filtreResultat()" (ngModelChange)="filtrer(filtreResultat, $event)">
+        <option value="">Tous</option>
+        <option value="succes">Succès</option>
+        <option value="refus">Refusé</option>
+        <option value="echec">Échec</option>
+      </select>
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="a-du">Du</label>
+      <input id="a-du" type="date" class="ui-input" [ngModel]="dateMin()" (ngModelChange)="filtrer(dateMin, $event)" />
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="a-au">Au</label>
+      <input id="a-au" type="date" class="ui-input" [ngModel]="dateMax()" (ngModelChange)="filtrer(dateMax, $event)" />
+    </div>
+  </section>
+
+  @if (chargement() && entrees().length === 0) {
+    <div class="ui-spinner" aria-label="Chargement"></div>
+  } @else if (entrees().length === 0) {
+    <div class="ui-card ui-empty">
+      <h3>Aucune entrée</h3>
+      <p>Aucune action ne correspond à ces filtres.</p>
+    </div>
+  } @else {
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <caption class="visually-hidden">Journal d’audit</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Action</th>
+            <th scope="col">Auteur</th>
+            @if (ecoles().length > 1) {
+              <th scope="col">École</th>
+            }
+            <th scope="col">Résultat</th>
+            <th scope="col"><span class="visually-hidden">Détails</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of entrees(); track e.id) {
+            <tr>
+              <td class="ui-muted date">{{ e.cree_a | dateFormat }}</td>
+              <td>
+                {{ e.libelle }}
+                <div class="ui-muted">{{ libelleCategorie(e.categorie) }}</div>
+              </td>
+              <td>
+                @if (e.auteur; as a) {
+                  {{ a.nom_complet || a.email || 'Compte supprimé' }}
+                  @if (a.nom_complet && a.email) {
+                    <div class="ui-muted">{{ a.email }}</div>
+                  }
+                } @else {
+                  <span class="ui-muted">Système</span>
+                }
+              </td>
+              @if (ecoles().length > 1) {
+                <td class="ui-muted">{{ e.ecole_id ? nomEcole(e.ecole_id) : 'Plateforme' }}</td>
+              }
+              <td><span [class]="'ui-badge ' + classe(e.resultat)">{{ libelleResultat(e.resultat) }}</span></td>
+              <td>
+                <button
+                  type="button"
+                  class="ui-btn ui-btn-ghost ui-btn-sm"
+                  [attr.aria-expanded]="ouverte() === e.id"
+                  (click)="basculer(e.id)"
+                >
+                  {{ ouverte() === e.id ? 'Masquer' : 'Détails' }}
+                </button>
+              </td>
+            </tr>
+            @if (ouverte() === e.id) {
+              <tr class="ligne-details">
+                <td [attr.colspan]="ecoles().length > 1 ? 6 : 5">
+                  <dl class="ui-dl">
+                    @if (e.cible_type) {
+                      <dt>Objet</dt>
+                      <dd>{{ e.cible_type }} <span class="ui-muted">{{ e.cible_id }}</span></dd>
+                    }
+                    @for (d of details(e); track d.cle) {
+                      <dt>{{ d.cle }}</dt>
+                      <dd class="valeur">{{ d.valeur }}</dd>
+                    }
+                    <dt>Entrée n°</dt>
+                    <dd class="ui-muted">{{ e.id }} — {{ e.action }}</dd>
+                  </dl>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <app-pagination [page]="page()" [pageSize]="limite" [total]="total()" (pageChange)="changerPage($event)" />
+    </div>
+  }
+</div>

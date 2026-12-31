@@ -1,0 +1,127 @@
+<div class="ui-page">
+  <header class="ui-page-header">
+    <div>
+      <span class="ui-tag">Qualité des réponses</span>
+      <h1 class="ui-title">Signalements</h1>
+      <p class="ui-subtitle">
+        Réponses jugées fausses ou inadaptées par les utilisateurs. Chaque signalement montre ce que l’IA a lu :
+        corrigez la source (nouvelle version, dépublication), puis clôturez-le.
+      </p>
+    </div>
+  </header>
+
+  <section class="ui-stats" aria-label="Indicateurs">
+    <button type="button" class="ui-card ui-stat stat-filtre" [class.actif]="filtreStatut() === 'nouveau'" (click)="filtrerStatut('nouveau')">
+      <span class="ui-stat-label">Nouveaux</span>
+      <span class="ui-stat-value">{{ stats()?.nouveau ?? '—' }}</span>
+    </button>
+    <button type="button" class="ui-card ui-stat stat-filtre" [class.actif]="filtreStatut() === 'en_cours'" (click)="filtrerStatut('en_cours')">
+      <span class="ui-stat-label">En cours</span>
+      <span class="ui-stat-value">{{ stats()?.en_cours ?? '—' }}</span>
+    </button>
+    <button type="button" class="ui-card ui-stat stat-filtre" [class.actif]="filtreStatut() === 'traite'" (click)="filtrerStatut('traite')">
+      <span class="ui-stat-label">Traités</span>
+      <span class="ui-stat-value">{{ stats()?.traite ?? '—' }}</span>
+    </button>
+    <button type="button" class="ui-card ui-stat stat-filtre" [class.actif]="filtreStatut() === 'rejete'" (click)="filtrerStatut('rejete')">
+      <span class="ui-stat-label">Rejetés</span>
+      <span class="ui-stat-value">{{ stats()?.rejete ?? '—' }}</span>
+    </button>
+  </section>
+
+  <section class="ui-filters" aria-label="Filtres">
+    <div class="ui-field ui-field-grow">
+      <label class="ui-label" for="f-recherche">Recherche</label>
+      <input
+        id="f-recherche"
+        class="ui-input"
+        placeholder="Texte de la question…"
+        [ngModel]="recherche()"
+        (ngModelChange)="surRecherche($event)"
+      />
+    </div>
+    @if (ecoles().length > 1) {
+      <div class="ui-field">
+        <label class="ui-label" for="f-ecole">École</label>
+        <select id="f-ecole" class="ui-select" [ngModel]="filtreEcole()" (ngModelChange)="filtrerEcole($event)">
+          <option value="">Toutes</option>
+          @for (ecole of ecoles(); track ecole.id) {
+            <option [value]="ecole.id">{{ ecole.nom }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="ui-field">
+      <label class="ui-label" for="f-statut">Statut</label>
+      <select id="f-statut" class="ui-select" [ngModel]="filtreStatut()" (ngModelChange)="filtrerStatut($event)">
+        <option value="">Tous</option>
+        @for (s of statuts; track s) {
+          <option [value]="s">{{ libelleStatut(s) }}</option>
+        }
+      </select>
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="f-motif">Motif</label>
+      <select id="f-motif" class="ui-select" [ngModel]="filtreMotif()" (ngModelChange)="filtrerMotif($event)">
+        <option value="">Tous</option>
+        @for (m of motifs; track m) {
+          <option [value]="m">{{ libelleMotif(m) }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (chargement() && signalements().length === 0) {
+    <div class="ui-spinner" aria-label="Chargement"></div>
+  } @else if (signalements().length === 0) {
+    <div class="ui-card ui-empty">
+      <h3>Aucun signalement</h3>
+      <p>Les réponses signalées depuis l’application mobile apparaîtront ici.</p>
+    </div>
+  } @else {
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <caption class="visually-hidden">Signalements de réponses</caption>
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Motif</th>
+            <th scope="col">Signalé par</th>
+            @if (ecoles().length > 1) {
+              <th scope="col">École</th>
+            }
+            <th scope="col">Statut</th>
+            <th scope="col">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of signalements(); track s.id) {
+            <tr>
+              <td>
+                <button type="button" class="ui-btn-link question" (click)="ouvrir(s)">{{ s.question }}</button>
+                @if (s.commentaire) {
+                  <div class="ui-muted commentaire">« {{ s.commentaire }} »</div>
+                }
+              </td>
+              <td>{{ libelleMotif(s.motif) }}</td>
+              <td>
+                {{ nom(s.auteur) }}
+                @if (s.auteur.email && s.auteur.nom_complet) {
+                  <div class="ui-muted">{{ s.auteur.email }}</div>
+                }
+              </td>
+              @if (ecoles().length > 1) {
+                <td class="ui-muted">{{ nomEcole(s.ecole_id) }}</td>
+              }
+              <td><span [class]="'ui-badge ' + classe(s.statut)">{{ libelleStatut(s.statut) }}</span></td>
+              <td class="ui-muted">{{ s.cree_a | dateFormat }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <app-pagination [page]="page()" [pageSize]="limite" [total]="total()" (pageChange)="changerPage($event)" />
+    </div>
+  }
+</div>
