@@ -1,6 +1,6 @@
-import { join } from 'path';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import pg from 'pg';
 
 /**
  * Connexion à la base, partagée par les deux processus : l'API et le Worker du RAG.
@@ -15,9 +15,13 @@ export function configurationTypeOrm(config: ConfigService, tailleDuPool?: numbe
 
   return {
     type: 'postgres',
+    // TypeORM charge pg dynamiquement : sans cet import, Vercel ne l'embarque pas dans la fonction.
+    driver: pg,
     url: config.get<string>('DATABASE_URL'),
     ssl: isSsl ? { rejectUnauthorized: false } : false,
-    entities: [join(__dirname, '..', 'modules', '**', '*.entity{.ts,.js}')],
+    // Entités déclarées par les modules (forFeature), et non cherchées sur le disque : l'API est
+    // livrée à Vercel en un seul fichier, sans *.entity.js ni __dirname.
+    autoLoadEntities: true,
     synchronize: false,
     poolSize: tailleDuPool ?? (config.get<string>('NODE_ENV') === 'production' ? 10 : 5),
   };

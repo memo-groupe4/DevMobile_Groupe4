@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PDFParse } from 'pdf-parse';
 import { OcrService } from './ocr.service';
 import { ECHELLE_RENDU_OCR, SEUIL_TEXTE_PAGE } from '../rag.constants';
 import { ErreurDefinitive } from './erreurs';
@@ -52,6 +51,9 @@ export class ExtractionService {
   }
 
   private async extrairePdf(contenu: Buffer): Promise<ResultatExtraction> {
+    // Chargé à la demande : la dépendance native de pdf-parse (@napi-rs/canvas) est absente des
+    // fonctions Vercel, et un import statique empêcherait toute l'API de démarrer.
+    const { PDFParse } = await import('pdf-parse');
     const parseur = new PDFParse({ data: contenu });
     try {
       let texte;
