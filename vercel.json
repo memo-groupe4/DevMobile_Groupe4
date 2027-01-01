@@ -16,7 +16,9 @@
     },
     "memo-nestjs-admin-backend": {
       "root": "Memo-nestjs-admin-backend",
-      "framework": "nestjs"
+      "framework": "node",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build:vercel"
     }
   },
   "rewrites": [

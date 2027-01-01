@@ -111,13 +111,7 @@ export class ExtractionService {
 
   private async convertirHeic(contenu: Buffer): Promise<Buffer> {
     try {
-      // Bibliothèque sans déclaration de types : chargée dynamiquement
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const convertir = require('heic-convert') as (options: {
-        buffer: Buffer;
-        format: 'JPEG' | 'PNG';
-        quality?: number;
-      }) => Promise<ArrayBuffer>;
+      const { default: convertir } = await import('heic-convert');
       const jpeg = await convertir({ buffer: contenu, format: 'JPEG', quality: 0.92 });
       return Buffer.from(jpeg);
     } catch (err: any) {

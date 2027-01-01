@@ -10,6 +10,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
+    "build:vercel": "tsc -p tsconfig.vercel.json && esbuild dist-vercel/vercel.js --bundle --format=esm --platform=node --packages=external --target=node24 --outfile=dist-vercel/vercel.mjs && node -e \"import('./dist-vercel/vercel.mjs').then(() => console.log('Vercel ESM bundle load OK'))\"",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
@@ -84,6 +85,7 @@
     "@types/passport-jwt": "^4.0.1",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
+    "esbuild": "^0.28.2",
     "eslint-plugin-boundaries": "^7.2.0",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",

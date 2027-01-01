@@ -73,8 +73,10 @@ With Mau, you can deploy your application in just a few clicks, allowing you to 
 ### Vercel Services and RAG worker
 
 The repository-root `vercel.json` deploys the Angular portal and NestJS API as separate services.
-The API is exposed under `/api`; the portal calls it through that same-origin path. The
-`memo-rag-worker` daemon builds from this directory's `Dockerfile` and runs the compiled worker.
+The API is exposed under `/api`; the portal calls it through that same-origin path. The API uses a
+Vercel Node ESM function (`api/`) with an ESM bundle produced by `npm run build:vercel`, so NestJS
+12's ESM-only packages are not loaded through a CommonJS wrapper. The `memo-rag-worker` daemon
+builds from this directory's `Dockerfile` and runs the compiled worker.
 
 Set the backend's required environment variables in the Vercel project settings, including
 `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `GOOGLE_CLIENT_IDS`, `JWT_SECRET`, and the Supabase
