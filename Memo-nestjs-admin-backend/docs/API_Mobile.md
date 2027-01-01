@@ -3,7 +3,8 @@
 Ce document décrit tout ce que l'application mobile (React Native) appelle sur le backend NestJS :
 connexion, chat RAG, historique, preuves, quota, et synchronisation hors ligne.
 
-La référence exacte des champs est la documentation Swagger, servie par l'API sur `GET /docs`
+Toutes les routes de l'API ont le préfixe `/api` (par exemple `POST /api/auth/login`).
+La référence exacte des champs est la documentation Swagger, servie par l'API sur `GET /api/docs`
 (onglets `auth`, `rag`, `sync`). Ce document explique **comment** enchaîner les appels.
 
 ---

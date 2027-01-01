@@ -59,7 +59,7 @@ export class AuthController {
       httpOnly: true,
       secure: isSecure,
       sameSite: 'strict',
-      path: '/auth',
+      path: '/api/auth',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
@@ -139,7 +139,7 @@ export class AuthController {
     await this.authService.logout(refreshToken);
 
     if (req.cookies && req.cookies['refresh_token']) {
-      res.clearCookie('refresh_token', { path: '/auth' });
+      res.clearCookie('refresh_token', { path: '/api/auth' });
     }
 
     return { message: 'Déconnexion réussie' };

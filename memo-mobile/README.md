@@ -61,12 +61,14 @@ Le contrat d'API est décrit dans `../Memo-nestjs-admin-backend/docs/API_Mobile.
    `npm run start:dev` et `npm run start:worker:dev`.
 2. Copier `.env.example` en `.env.local` et renseigner l'adresse du backend :
 
+L'URL de base inclut le préfixe `/api` et ne doit pas se terminer par `/`.
+
 | Où tourne l'application | `EXPO_PUBLIC_API_URL` |
 |---|---|
-| Émulateur Android | `http://10.0.2.2:3000` |
-| Téléphone sur le même Wi-Fi | `http://<adresse IP du PC>:3000` |
-| Navigateur (`npm run web`) | `http://localhost:3000` (et `CORS_ORIGIN=http://localhost:8081` côté backend) |
-| Version publiée | `https://…` obligatoire : Android bloque le HTTP dans une version installée |
+| Émulateur Android | `http://10.0.2.2:3000/api` |
+| Téléphone sur le même Wi-Fi | `http://<adresse IP du PC>:3000/api` |
+| Navigateur (`npm run web`) | `http://localhost:3000/api` (et `CORS_ORIGIN=http://localhost:8081` côté backend) |
+| Version publiée | `https://…/api` obligatoire : Android bloque le HTTP dans une version installée |
 
 3. Relancer `npx expo start --clear` après un changement de variable.
 

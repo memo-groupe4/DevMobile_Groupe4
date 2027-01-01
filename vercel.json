@@ -1,11 +1,51 @@
 {
-  "installCommand": "npm ci --prefix Memo-angular-admin-frontend",
-  "buildCommand": "npm run build --prefix Memo-angular-admin-frontend",
-  "outputDirectory": "Memo-angular-admin-frontend/dist/Memo-angular-admin-frontend/browser",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "memo-angular-admin-frontend": {
+      "root": "Memo-angular-admin-frontend",
+      "framework": "angular",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist/Memo-angular-admin-frontend/browser",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    "memo-nestjs-admin-backend": {
+      "root": "Memo-nestjs-admin-backend",
+      "framework": "nestjs"
+    }
+  },
   "rewrites": [
     {
+      "source": "/api",
+      "destination": {
+        "service": "memo-nestjs-admin-backend"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "memo-nestjs-admin-backend"
+      }
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": {
+        "service": "memo-angular-admin-frontend"
+      }
     }
-  ]
+  ],
+  "daemons": {
+    "memo-rag-worker": {
+      "root": "Memo-nestjs-admin-backend",
+      "entrypoint": "Dockerfile",
+      "instances": {
+        "cdg1": 1
+      }
+    }
+  }
 }

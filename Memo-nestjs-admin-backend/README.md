@@ -70,6 +70,23 @@ $ mau deploy
 
 With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
 
+### Vercel Services and RAG worker
+
+The repository-root `vercel.json` deploys the Angular portal and NestJS API as separate services.
+The API is exposed under `/api`; the portal calls it through that same-origin path. The
+`memo-rag-worker` daemon builds from this directory's `Dockerfile` and runs the compiled worker.
+
+Set the backend's required environment variables in the Vercel project settings, including
+`DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`, `GOOGLE_CLIENT_IDS`, `JWT_SECRET`, and the Supabase
+and Gemini settings used by document ingestion. Set `COOKIE_SECURE=true` for the production
+refresh cookie. Never commit environment values or copy a local `.env` into the image. Daemons
+run in production only; check Vercel Daemon quotas and pricing before enabling a continuous
+instance. On Hobby, the default 2 GiB instance quota is exhausted after about nine continuous days.
+
+This daemon runs the RAG ingestion worker only. Other `@Cron` and `@Interval` tasks in the API
+are not guaranteed to run continuously in Vercel Functions; move them to Vercel Cron Jobs or a
+worker before relying on them in production.
+
 ## Observability
 
 In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
