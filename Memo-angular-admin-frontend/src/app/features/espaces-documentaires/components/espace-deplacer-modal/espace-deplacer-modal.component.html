@@ -39,7 +39,9 @@
       <div class="alert-content">
         <span class="alert-title">Impact sur les droits d'accès</span>
         <p class="alert-desc">
-          Déplacer cet espace modifiera immédiatement les documents que ses utilisateurs peuvent interroger (héritage des parents).
+          Les personnes autorisées à interroger cet espace peuvent aussi interroger ses espaces
+          parents actifs. Changer de parent change donc immédiatement ces documents hérités. Les
+          autres permissions ne sont pas concernées.
         </p>
       </div>
     </div>
@@ -51,9 +53,9 @@
         formControlName="nouveau_parent_id"
         class="form-select"
       >
-        <option [value]="null">Aucun (Placer à la racine)</option>
+        <option [ngValue]="null">Aucun (Placer à la racine)</option>
         @for (p of data.parentsPossibles; track p.id) {
-          <option [value]="p.id">{{ p.nom }}</option>
+          <option [ngValue]="p.id">{{ p.chemin }}</option>
         }
       </select>
     </div>

@@ -1,0 +1,59 @@
+<label for="type-espace" class="etiquette">Type d'espace</label>
+<div class="rangee">
+  <div class="saisie">
+    <input
+      #champ
+      id="type-espace"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      maxlength="100"
+      placeholder="Ex : Classe, Service, Club..."
+      aria-autocomplete="list"
+      aria-controls="type-espace-suggestions"
+      aria-describedby="type-espace-aide"
+      [attr.aria-expanded]="ouvert() && suggestions().length > 0"
+      [attr.aria-activedescendant]="indexActif() >= 0 ? 'type-espace-' + indexActif() : null"
+      [value]="texte()"
+      [readOnly]="ajoutEnCours()"
+      (input)="saisir(champ.value)"
+      (click)="ouvert.set(true)"
+      (keydown)="clavier($event)"
+      (blur)="fermer()"
+    />
+
+    <ul
+      id="type-espace-suggestions"
+      role="listbox"
+      aria-label="Types déjà enregistrés"
+      [hidden]="!ouvert() || suggestions().length === 0"
+    >
+      @for (type of suggestions(); track type.id; let i = $index) {
+        <!-- mousedown : agit avant que la perte de focus ne ferme la liste -->
+        <li
+          role="option"
+          [id]="'type-espace-' + i"
+          [class.actif]="indexActif() === i"
+          [attr.aria-selected]="typeReconnu()?.id === type.id"
+          (mousedown)="$event.preventDefault(); choisir(type)"
+        >
+          <span class="pastille" [style.background-color]="type.couleur || '#94a3b8'"></span>
+          {{ type.nom }}
+        </li>
+      }
+    </ul>
+  </div>
+
+  @if (peutAjouter()) {
+    <button type="button" class="ajouter" [disabled]="ajoutEnCours()" (click)="ajouter()">
+      {{ ajoutEnCours() ? 'Ajout...' : 'Ajouter' }}
+    </button>
+  }
+</div>
+<span id="type-espace-aide" class="aide" aria-live="polite">
+  @if (peutAjouter()) {
+    « {{ texte().trim() }} » n'existe pas encore. Voulez-vous l'ajouter aux types de cette école ?
+  } @else {
+    Facultatif. Sert à classer les espaces, sans effet sur les droits.
+  }
+</span>

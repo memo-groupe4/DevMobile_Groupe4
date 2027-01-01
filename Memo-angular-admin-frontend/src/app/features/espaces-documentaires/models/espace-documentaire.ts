@@ -34,6 +34,28 @@ export interface EspaceDocumentaire {
   mis_a_jour_a: string;
 }
 
+export interface CreationTypeEspaceForm {
+  nom: string;
+  ecole_id: string;
+  couleur?: string;
+}
+
+/** Personne ayant une affectation active directement sur un espace. */
+export interface AccesEspace {
+  utilisateur_id: string;
+  nom: string;
+  prenom: string | null;
+  roles: string[];
+  permissions: string[];
+}
+
+/** Extrait d'un document, pour l'aperçu du panneau de détails. */
+export interface DocumentEspace {
+  id: string;
+  titre: string;
+  version_courante: { numero: number; taille_octets: number } | null;
+}
+
 export interface EspacesStatistiques {
   total: number;
   espaces_principaux: number;

@@ -15,7 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags }
 import { AffectationsService } from '../affectations.service';
 import { AccesService } from '../services/acces.service';
 import { CreerAttributionDto } from '../dto/creer-attribution.dto';
-import { AttributionResponseDto, EspaceAccessibleDto } from '../dto/attribution-response.dto';
+import { AccesEspaceDto, AttributionResponseDto, EspaceAccessibleDto } from '../dto/attribution-response.dto';
 import { Permissions } from '../../../shared/decorators/permissions.decorator';
 import { Permission } from '../../../shared/enums/permission.enum';
 import { Perimetre } from '../../../shared/decorators/perimetre.decorator';
@@ -66,6 +66,17 @@ export class AffectationsController {
     @Perimetre() perimetre: PerimetreAppelant,
   ): Promise<EspaceAccessibleDto[]> {
     return this.accesService.espacesAccessiblesDetail(utilisateurId, perimetre);
+  }
+
+  @Get('espaces/:espaceId')
+  @ApiOperation({ summary: 'Personnes affectées directement à un espace, avec leurs rôles et permissions' })
+  @ApiParam({ name: 'espaceId', type: String })
+  @ApiResponse({ status: HttpStatus.OK, type: [AccesEspaceDto] })
+  async accesEspace(
+    @Param('espaceId', ParseUUIDPipe) espaceId: string,
+    @Perimetre() perimetre: PerimetreAppelant,
+  ): Promise<AccesEspaceDto[]> {
+    return this.affectationsService.listerAccesEspace(espaceId, perimetre);
   }
 
   @Post('attributions')

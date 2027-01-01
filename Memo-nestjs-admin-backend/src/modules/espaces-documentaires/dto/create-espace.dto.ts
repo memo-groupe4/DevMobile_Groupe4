@@ -20,7 +20,8 @@ export class CreateEspaceDto {
   parent_id?: string | null;
 
   @ApiPropertyOptional({ description: 'ID du type d’espace (ex: Groupe, Classe, etc.)' })
-  @IsUUID()
+  // « loose » : les identifiants des types standards (migration) ne suivent pas la RFC 4122.
+  @IsUUID('loose')
   @IsOptional()
   type_id?: string | null;
 

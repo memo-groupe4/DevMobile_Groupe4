@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   Logger,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -148,6 +149,8 @@ export class EspacesDocumentairesService {
       }
     }
 
+    await this.verifierType(dto.type_id, dto.ecole_id);
+
     const nouvelEspace = await this.espaceRepository.create({
       ecole_id: dto.ecole_id,
       parent_id: dto.parent_id || null,
@@ -186,6 +189,9 @@ export class EspacesDocumentairesService {
       espace.description = dto.description?.trim() || null;
     }
     if (dto.type_id !== undefined) {
+      if (dto.type_id !== espace.type_id) {
+        await this.verifierType(dto.type_id, espace.ecole_id);
+      }
       espace.type_id = dto.type_id || null;
     }
     if (dto.confidentialite !== undefined) {
@@ -252,9 +258,10 @@ export class EspacesDocumentairesService {
         );
       }
 
-      // 4. Règle profondeur maximale
+      // 4. Règle profondeur maximale, appliquée à toute la branche déplacée
       const profParent = await this.espaceRepository.getProfondeur(parent.id);
-      if (profParent >= PROFONDEUR_MAX_DEFAUT) {
+      const hauteur = await this.espaceRepository.getHauteur(espace.id);
+      if (profParent + hauteur > PROFONDEUR_MAX_DEFAUT) {
         throw new BadRequestException(
           `Ce déplacement dépasserait la profondeur maximale de ${PROFONDEUR_MAX_DEFAUT} niveaux.`,
         );
@@ -458,10 +465,10 @@ export class EspacesDocumentairesService {
   }
 
   /**
-   * Catalogue des types d'espaces
+   * Catalogue des types d'espaces : types communs et types des écoles visibles par l'appelant
    */
-  async listerTypes(ecoleId?: string): Promise<TypeEspaceResponseDto[]> {
-    const types = await this.typeEspaceRepository.findAll(ecoleId);
+  async listerTypes(ecoleId?: string, perimetre?: PerimetreAppelant): Promise<TypeEspaceResponseDto[]> {
+    const types = await this.typeEspaceRepository.findAll(ecoleId, this.ecolesLecture(perimetre));
     return types.map((t) => ({
       id: t.id,
       ecole_id: t.ecole_id,
@@ -476,7 +483,19 @@ export class EspacesDocumentairesService {
       // Un type sans école est commun à toute la plateforme : réservé à l'administrateur de plateforme
       exigerDansEcole(perimetre, Permission.GERER_ESPACES, dto.ecole_id ?? null, 'École introuvable');
     }
-    const type = await this.typeEspaceRepository.create(dto);
+    const nom = dto.nom.trim();
+    if (!nom) {
+      throw new BadRequestException('Le nom du type d’espace est obligatoire.');
+    }
+    if (await this.typeEspaceRepository.existeNom(nom, dto.ecole_id ?? null)) {
+      throw new ConflictException(`Le type d’espace « ${nom} » existe déjà.`);
+    }
+    const type = await this.typeEspaceRepository.create({
+      nom,
+      icone: dto.icone,
+      couleur: dto.couleur,
+      ecole_id: dto.ecole_id,
+    });
     return {
       id: type.id,
       ecole_id: type.ecole_id,
@@ -489,6 +508,15 @@ export class EspacesDocumentairesService {
   // ---------------------------------------------------------------------------
   // Outils internes
   // ---------------------------------------------------------------------------
+
+  /** Un type est utilisable s'il est commun à la plateforme ou rattaché à l'école de l'espace. */
+  private async verifierType(typeId: string | null | undefined, ecoleId: string): Promise<void> {
+    if (!typeId) return;
+    const type = await this.typeEspaceRepository.findById(typeId);
+    if (!type || (type.ecole_id !== null && type.ecole_id !== ecoleId)) {
+      throw new BadRequestException('Ce type d’espace n’est pas disponible pour cette école.');
+    }
+  }
 
   /** Écoles lisibles par l'appelant (null = toutes). Sans périmètre : appel interne, pas de filtre. */
   private ecolesLecture(perimetre?: PerimetreAppelant): string[] | null {

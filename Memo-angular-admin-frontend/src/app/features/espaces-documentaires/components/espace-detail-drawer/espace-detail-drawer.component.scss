@@ -341,9 +341,17 @@
   background: #f8fafc;
   border-radius: 8px;
   gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.member-item:hover {
+  background: #eff6ff;
 }
 
 .member-avatar {
+  flex-shrink: 0;
+  background: #3b82f6;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -355,10 +363,6 @@
   justify-content: center;
 }
 
-.bg-purple { background: #8b5cf6; }
-.bg-blue { background: #3b82f6; }
-.bg-pink { background: #ec4899; }
-
 .member-info {
   flex: 1;
   display: flex;
@@ -369,6 +373,10 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: #0f172a;
+}
+
+.member-perms {
+  margin-top: 0.25rem;
 }
 
 .member-role {
@@ -469,33 +477,56 @@
   gap: 0.75rem;
 }
 
-.perm-card {
-  background: #f8fafc;
-  border-left: 3px solid #3b82f6;
-  padding: 0.75rem;
-  border-radius: 0 6px 6px 0;
-}
-
-.perm-title {
-  font-weight: 700;
-  font-size: 0.8125rem;
-  color: #0f172a;
-  display: block;
-  margin-bottom: 0.2rem;
-}
-
-.perm-desc {
-  font-size: 0.75rem;
-  color: #64748b;
-  margin: 0;
-}
-
 .drawer-footer {
   padding: 1.25rem 1.5rem;
   border-top: 1px solid #f1f5f9;
   background: #ffffff;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.emplacement {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  color: #64748b;
+}
+
+.emplacement button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2563eb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.emplacement button:hover {
+  text-decoration: underline;
+}
+
+.lien-documents {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #2563eb;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.btn-action-delete:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn-action-status {

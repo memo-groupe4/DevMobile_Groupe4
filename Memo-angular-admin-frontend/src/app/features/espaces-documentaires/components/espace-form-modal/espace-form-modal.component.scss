@@ -4,6 +4,8 @@
   padding: 2rem;
   max-width: 580px;
   width: 90vw;
+  max-height: 94vh;
+  overflow-y: auto;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
   border: 1px solid #e2e8f0;
   box-sizing: border-box;
@@ -70,12 +72,6 @@
   gap: 1.125rem;
 }
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
 .form-group {
   display: flex;
   flex-direction: column;
@@ -103,7 +99,9 @@
   color: #0f172a;
   background-color: #ffffff;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
   font-family: inherit;
 }
 
@@ -174,4 +172,79 @@
 .btn-submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.rattachement {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.8125rem;
+}
+
+.rattachement dt {
+  color: #64748b;
+}
+
+.rattachement dd {
+  margin: 0;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.progression p {
+  margin: 1rem 0 0.5rem;
+  color: #1e293b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Durée inconnue : la barre défile sans afficher de pourcentage. */
+.barre {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #dbeafe;
+}
+
+.barre::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #2563eb;
+  animation: progression 1.2s ease-in-out infinite;
+}
+
+@keyframes progression {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barre::after {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.erreur-api {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }

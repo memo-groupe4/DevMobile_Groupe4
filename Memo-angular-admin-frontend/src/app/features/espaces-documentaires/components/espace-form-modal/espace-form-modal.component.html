@@ -1,24 +1,25 @@
-<div
-  class="modal-backdrop-custom"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="modal-title"
->
+<div class="modal-backdrop-custom" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-header">
     <div class="header-icon-wrap">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
       </svg>
     </div>
     <div>
       <h2 id="modal-title" class="modal-title">{{ data.titre }}</h2>
-      <p class="modal-subtitle">
-        Structurez vos périmètres documentaires et configurez leurs accès.
-      </p>
+      <p class="modal-subtitle">Structurez vos périmètres documentaires.</p>
     </div>
     <button
       type="button"
       class="btn-close"
+      [disabled]="enregistrement()"
       (click)="dialogRef.close()"
       aria-label="Fermer la boîte de dialogue"
     >
@@ -26,25 +27,56 @@
     </button>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="soumettre()" class="modal-form">
-    <!-- École de rattachement -->
-    <div class="form-group">
-      <label for="ecole_id" class="form-label required">École de rattachement</label>
-      <select
-        id="ecole_id"
-        formControlName="ecole_id"
-        class="form-select"
-        [class.invalid]="champInvalide('ecole_id')"
-      >
-        <option value="" disabled>Sélectionner une école...</option>
-        @for (ecole of data.ecolesDisponibles; track ecole.id) {
-          <option [value]="ecole.id">{{ ecole.nom }}</option>
+  <form
+    [formGroup]="form"
+    (ngSubmit)="soumettre()"
+    class="modal-form"
+    [inert]="enregistrement()"
+    [attr.aria-busy]="enregistrement()"
+  >
+    @if (data.espace; as espace) {
+      <!-- École et parent ne se modifient pas ici : le backend a une opération de déplacement dédiée -->
+      <dl class="rattachement">
+        <dt>École</dt>
+        <dd>{{ espace.ecole_nom || 'École rattachée' }}</dd>
+        <dt>Espace parent</dt>
+        <dd>{{ espace.parent_nom || 'Aucun (espace racine)' }}</dd>
+      </dl>
+    } @else {
+      <!-- École de rattachement -->
+      <div class="form-group">
+        <label for="ecole_id" class="form-label required">École de rattachement</label>
+        <select
+          id="ecole_id"
+          formControlName="ecole_id"
+          class="form-select"
+          [class.invalid]="champInvalide('ecole_id')"
+        >
+          <option value="" disabled>Sélectionner une école...</option>
+          @for (ecole of data.ecolesDisponibles; track ecole.id) {
+            <option [value]="ecole.id">{{ ecole.nom }}</option>
+          }
+        </select>
+        @if (champInvalide('ecole_id')) {
+          <span class="error-text">Veuillez sélectionner une école.</span>
         }
-      </select>
-      @if (champInvalide('ecole_id')) {
-        <span class="error-text">Veuillez sélectionner une école.</span>
-      }
-    </div>
+      </div>
+
+      <!-- Espace parent -->
+      <div class="form-group">
+        <label for="parent_id" class="form-label">Espace parent</label>
+        <select id="parent_id" formControlName="parent_id" class="form-select">
+          <option [ngValue]="null">Aucun (Espace racine)</option>
+          @for (p of parents(); track p.id) {
+            <option [ngValue]="p.id">{{ p.chemin }}</option>
+          }
+        </select>
+        <span class="hint-text">
+          Qui peut interroger cet espace pourra aussi interroger les documents de ses parents
+          actifs.
+        </span>
+      </div>
+    }
 
     <!-- Nom de l'espace -->
     <div class="form-group">
@@ -62,52 +94,31 @@
       }
     </div>
 
-    <div class="form-row">
-      <!-- Espace parent -->
-      <div class="form-group">
-        <label for="parent_id" class="form-label">Espace parent</label>
-        <select
-          id="parent_id"
-          formControlName="parent_id"
-          class="form-select"
-        >
-          <option [value]="null">Aucun (Espace racine)</option>
-          @for (p of data.espacesParentsDisponibles; track p.id) {
-            <option [value]="p.id">{{ p.nom }}</option>
-          }
-        </select>
-        <span class="hint-text">Les documents du parent seront consultables par cet espace.</span>
-      </div>
-
-      <!-- Type d'espace -->
-      <div class="form-group">
-        <label for="type_id" class="form-label">Type d'espace</label>
-        <select
-          id="type_id"
-          formControlName="type_id"
-          class="form-select"
-        >
-          <option [value]="null">Aucun type spécifique</option>
-          @for (type of data.typesDisponibles; track type.id) {
-            <option [value]="type.id">{{ type.nom }}</option>
-          }
-        </select>
-        <span class="hint-text">Simple libellé d'organisation visuelle.</span>
-      </div>
-    </div>
+    <!-- Type d'espace : saisie libre avec suggestions -->
+    <app-type-espace-champ
+      [ecoleId]="ecoleId()"
+      [typeInitial]="typeInitial"
+      (typeChange)="typeId.set($event)"
+      (enAttenteChange)="typeEnAttente.set($event)"
+    />
+    @if (typeEnAttente() && soumissionTentee()) {
+      <span class="error-text" role="alert">
+        Ajoutez ce nouveau type, choisissez-en un dans la liste ou videz le champ.
+      </span>
+    }
 
     <!-- Confidentialité -->
     <div class="form-group">
       <label for="confidentialite" class="form-label">Confidentialité</label>
-      <select
-        id="confidentialite"
-        formControlName="confidentialite"
-        class="form-select"
-      >
-        <option value="interne">Interne (Personnel et élèves autorisés)</option>
-        <option value="public">Public (Visible aussi des parents et invités)</option>
-        <option value="restreint">Restreint (Équipe restreinte / Administration)</option>
+      <select id="confidentialite" formControlName="confidentialite" class="form-select">
+        <option value="interne">Interne</option>
+        <option value="public">Public</option>
+        <option value="restreint">Restreint</option>
       </select>
+      <span class="hint-text">
+        Simple indication : elle n'ouvre ni ne ferme aucun accès. Les droits viennent des rôles
+        attribués aux personnes.
+      </span>
     </div>
 
     <!-- Description -->
@@ -124,20 +135,27 @@
 
     <!-- Boutons d'action -->
     <div class="modal-footer">
-      <button
-        type="button"
-        class="btn-cancel"
-        (click)="dialogRef.close()"
-      >
-        Annuler
-      </button>
-      <button
-        type="submit"
-        class="btn-submit"
-        [disabled]="form.invalid"
-      >
+      <button type="button" class="btn-cancel" (click)="dialogRef.close()">Annuler</button>
+      <button type="submit" class="btn-submit" [disabled]="form.invalid || enregistrement()">
         {{ data.espace ? 'Enregistrer les modifications' : 'Créer l’espace' }}
       </button>
     </div>
   </form>
+
+  <!-- Hors du formulaire : « inert » le masquerait aux lecteurs d'écran -->
+  @if (erreur(); as message) {
+    <p class="erreur-api" role="alert">{{ message }}</p>
+  }
+  <div class="progression" role="status">
+    @if (enregistrement()) {
+      <p>
+        {{
+          data.espace
+            ? 'Enregistrement des modifications...'
+            : 'Création de l’espace « ' + form.getRawValue().nom.trim() + ' » en cours...'
+        }}
+      </p>
+      <div class="barre" aria-hidden="true"></div>
+    }
+  </div>
 </div>

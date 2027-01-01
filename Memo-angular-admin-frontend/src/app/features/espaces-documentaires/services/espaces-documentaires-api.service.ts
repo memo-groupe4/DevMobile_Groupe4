@@ -1,8 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { environment } from '@env/environment';
+import { sansToastErreur } from '@core/http/http-context';
+import { PaginatedResponse } from '@shared/models/page';
 import {
+  AccesEspace,
+  CreationTypeEspaceForm,
+  DocumentEspace,
   EspaceDocumentaire,
   TypeEspace,
   EspacesStatistiques,
@@ -33,7 +38,7 @@ export class EspacesDocumentairesApiService {
   }
 
   /**
-   * Récupère l'arbre complet des espaces pour la vue Figma Weave
+   * Récupère l'arbre complet des espaces (les compteurs de documents y sont à zéro)
    */
   getArbre(ecoleId?: string): Observable<EspaceDocumentaire[]> {
     let params = new HttpParams();
@@ -68,6 +73,26 @@ export class EspacesDocumentairesApiService {
     }
 
     return this.http.get<PaginatedEspacesResponse>(this.baseUrl, { params });
+  }
+
+  /**
+   * Récupère tous les espaces, avec leurs compteurs de documents, en parcourant toutes les pages
+   * (le backend limite une page à 100 éléments).
+   */
+  getTousEspaces(ecoleId?: string): Observable<EspaceDocumentaire[]> {
+    const page = (numero: number) =>
+      this.getEspaces({ page: numero, limit: 100, ecole_id: ecoleId });
+    return page(1).pipe(
+      switchMap((premiere) =>
+        premiere.totalPages <= 1
+          ? of([premiere])
+          : forkJoin([
+              of(premiere),
+              ...Array.from({ length: premiere.totalPages - 1 }, (_, i) => page(i + 2)),
+            ]),
+      ),
+      map((pages) => pages.flatMap((p) => p.data)),
+    );
   }
 
   /**
@@ -107,17 +132,43 @@ export class EspacesDocumentairesApiService {
   }
 
   /**
-   * Création d'un espace documentaire
+   * Ajoute un type au catalogue d'une école
    */
-  creerEspace(dto: CreationEspaceForm): Observable<EspaceDocumentaire> {
-    return this.http.post<EspaceDocumentaire>(this.baseUrl, dto);
+  creerType(dto: CreationTypeEspaceForm): Observable<TypeEspace> {
+    return this.http.post<TypeEspace>(`${this.baseUrl}/types`, dto);
   }
 
   /**
-   * Modification d'un espace documentaire
+   * Personnes affectées directement à l'espace (demande `gerer_utilisateurs` dans son école)
+   */
+  getAcces(espaceId: string): Observable<AccesEspace[]> {
+    return this.http.get<AccesEspace[]>(`${environment.apiUrl}/affectations/espaces/${espaceId}`);
+  }
+
+  /**
+   * Premiers documents de l'espace, limités à ceux que l'utilisateur peut voir
+   */
+  getDocuments(espaceId: string, limit = 20): Observable<PaginatedResponse<DocumentEspace>> {
+    const params = new HttpParams().set('page', 1).set('limit', limit).set('espace_id', espaceId);
+    return this.http.get<PaginatedResponse<DocumentEspace>>(`${environment.apiUrl}/documents`, {
+      params,
+    });
+  }
+
+  /**
+   * Création d'un espace documentaire (le formulaire affiche lui-même l'erreur éventuelle)
+   */
+  creerEspace(dto: CreationEspaceForm): Observable<EspaceDocumentaire> {
+    return this.http.post<EspaceDocumentaire>(this.baseUrl, dto, { context: sansToastErreur() });
+  }
+
+  /**
+   * Modification d'un espace documentaire (le formulaire affiche lui-même l'erreur éventuelle)
    */
   modifierEspace(id: string, dto: ModificationEspaceForm): Observable<EspaceDocumentaire> {
-    return this.http.put<EspaceDocumentaire>(`${this.baseUrl}/${id}`, dto);
+    return this.http.put<EspaceDocumentaire>(`${this.baseUrl}/${id}`, dto, {
+      context: sansToastErreur(),
+    });
   }
 
   /**

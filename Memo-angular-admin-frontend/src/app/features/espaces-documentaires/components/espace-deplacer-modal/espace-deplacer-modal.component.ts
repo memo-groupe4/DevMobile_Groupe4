@@ -11,10 +11,11 @@ import {
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { EspaceDocumentaire, DeplacerEspaceForm } from '../../models/espace-documentaire';
+import { ParentPossible } from '../../utils/espaces-arbre.util';
 
 export interface DeplacerModalData {
   espace: EspaceDocumentaire;
-  parentsPossibles: { id: string; nom: string }[];
+  parentsPossibles: ParentPossible[];
 }
 
 @Component({

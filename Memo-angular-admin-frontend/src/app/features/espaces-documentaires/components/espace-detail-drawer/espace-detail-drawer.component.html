@@ -1,5 +1,5 @@
-<aside class="drawer-container" [class.open]="espace !== null" aria-label="Détails de l'espace">
-  @if (espace) {
+<aside class="drawer-container" [class.open]="espace() !== null" aria-label="Détails de l'espace">
+  @if (espace(); as espace) {
     <!-- Entête du tiroir -->
     <div class="drawer-header">
       <h2 class="drawer-title">Détails de l'espace</h2>
@@ -54,15 +54,15 @@
         [class.active]="activeTab() === 'sous-espaces'"
         (click)="activeTab.set('sous-espaces')"
       >
-        Sous-espaces ({{ espace.nb_sous_espaces || (espace.enfants?.length || 0) }})
+        Sous-espaces ({{ espace.nb_sous_espaces }})
       </button>
       <button
         type="button"
         class="tab-btn"
-        [class.active]="activeTab() === 'permissions'"
-        (click)="activeTab.set('permissions')"
+        [class.active]="activeTab() === 'acces'"
+        (click)="activeTab.set('acces')"
       >
-        Permissions
+        Accès
       </button>
       <button
         type="button"
@@ -81,18 +81,20 @@
         <section class="info-section">
           <div class="section-header">
             <h4>Informations générales</h4>
-            <button
-              type="button"
-              class="btn-icon-action"
-              (click)="editer.emit(espace)"
-              title="Modifier l'espace"
-              aria-label="Modifier l'espace"
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 20h9"/>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-            </button>
+            @if (peutGerer()) {
+              <button
+                type="button"
+                class="btn-icon-action"
+                (click)="editer.emit(espace)"
+                title="Modifier l'espace"
+                aria-label="Modifier l'espace"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </button>
+            }
           </div>
 
           <div class="info-grid">
@@ -121,6 +123,21 @@
               </span>
             </div>
             <div class="info-row">
+              <span class="info-label">Emplacement</span>
+              <span class="emplacement">
+                @for (ancetre of ancetres(); track ancetre.id) {
+                  <button type="button" (click)="selectionnerAutre.emit(ancetre)">
+                    {{ ancetre.nom }}
+                  </button>
+                  @if (!$last) {
+                    <span aria-hidden="true">›</span>
+                  }
+                } @empty {
+                  Racine de l'école
+                }
+              </span>
+            </div>
+            <div class="info-row">
               <span class="info-label">Description</span>
               <p class="description-text">
                 {{ espace.description || 'Aucune description fournie pour cet espace documentaire.' }}
@@ -141,15 +158,12 @@
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">Accès public</span>
-              <span class="info-value">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </svg>
-                {{ espace.confidentialite === 'public' ? 'Oui' : 'Non' }}
-              </span>
+              <span class="info-label">Confidentialité</span>
+              <span class="info-value">{{ libelleConfidentialite(espace.confidentialite) }}</span>
             </div>
+            <p class="note">
+              La confidentialité est une indication. Les accès réels viennent des rôles attribués.
+            </p>
             <div class="info-row">
               <span class="info-label">Taille</span>
               <span class="info-value">
@@ -183,69 +197,45 @@
                   <path d="M18 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4"/>
                 </svg>
               </span>
-              <span class="shortcut-label">Gérer les sous-espaces</span>
+              <span class="shortcut-label">Voir les sous-espaces</span>
               <span class="chevron">›</span>
             </button>
-            <button type="button" class="shortcut-btn" (click)="deplacer.emit(espace)">
-              <span class="shortcut-icon orange">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="15 3 21 3 21 9"/>
-                  <polyline points="9 21 3 21 3 15"/>
-                  <line x1="21" y1="3" x2="14" y2="10"/>
-                  <line x1="3" y1="21" x2="10" y2="14"/>
-                </svg>
-              </span>
-              <span class="shortcut-label">Changer l'espace parent</span>
-              <span class="chevron">›</span>
-            </button>
+            @if (peutGerer() && !espace.role_systeme) {
+              <button type="button" class="shortcut-btn" (click)="deplacer.emit(espace)">
+                <span class="shortcut-icon orange">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"/>
+                    <polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/>
+                    <line x1="3" y1="21" x2="10" y2="14"/>
+                  </svg>
+                </span>
+                <span class="shortcut-label">Changer l'espace parent</span>
+                <span class="chevron">›</span>
+              </button>
+            }
           </div>
         </section>
 
-        <!-- Membres associés (aperçu) -->
-        <section class="info-section">
-          <h4>Membres associés</h4>
-          <div class="members-list">
-            <div class="member-item">
-              <div class="member-avatar bg-purple">MK</div>
-              <div class="member-info">
-                <span class="member-name">Marie K.</span>
-                <span class="member-role">Administrateur</span>
-              </div>
-              <span class="chevron">›</span>
-            </div>
-            <div class="member-item">
-              <div class="member-avatar bg-blue">TS</div>
-              <div class="member-info">
-                <span class="member-name">Thomas S.</span>
-                <span class="member-role">Enseignant</span>
-              </div>
-              <span class="chevron">›</span>
-            </div>
-            <div class="member-item">
-              <div class="member-avatar bg-pink">AK</div>
-              <div class="member-info">
-                <span class="member-name">Awa K.</span>
-                <span class="member-role">Enseignant</span>
-              </div>
-              <span class="chevron">›</span>
-            </div>
-          </div>
-        </section>
       }
 
       @if (activeTab() === 'sous-espaces') {
         <section class="subspaces-list">
           <div class="subspaces-header">
             <p class="tab-description">
-              Sous-espaces dépendant de cet espace. Les documents de ce parent sont accessibles à tous ses descendants.
+              Une personne autorisée à interroger un sous-espace actif peut aussi interroger les documents
+              de cet espace, tant qu'il est actif ainsi que son école. L'inverse n'est pas vrai, et les
+              autres permissions ne se transmettent pas.
             </p>
-            <button
-              type="button"
-              class="btn-sm-primary"
-              (click)="ajouterSousEspace.emit(espace)"
-            >
-              + Ajouter un sous-espace
-            </button>
+            @if (peutAjouter()) {
+              <button
+                type="button"
+                class="btn-sm-primary"
+                (click)="ajouterSousEspace.emit(espace)"
+              >
+                + Ajouter un sous-espace
+              </button>
+            }
           </div>
 
           @if (espace.enfants && espace.enfants.length > 0) {
@@ -282,84 +272,142 @@
         </section>
       }
 
-      @if (activeTab() === 'permissions') {
+      @if (activeTab() === 'acces') {
         <section class="permissions-tab">
           <p class="tab-description">
-            Permissions actives accordées via les affectations sur cet espace documentaire :
+            Personnes dont un rôle donne un droit directement sur cet espace. L'accès
+            général des administrateurs et celui hérité d'un sous-espace ne sont pas listés ici.
           </p>
-          <div class="perm-badges-list">
-            <div class="perm-card">
-              <span class="perm-title">interroger</span>
-              <p class="perm-desc">Permet de poser des questions au RAG sur les documents de cet espace.</p>
+          @if (!peutVoirAcces()) {
+            <div class="empty-tab-state">
+              <p>
+                La permission « Gérer les utilisateurs » dans cette école est nécessaire pour voir
+                les accès.
+              </p>
             </div>
-            <div class="perm-card">
-              <span class="perm-title">alimenter</span>
-              <p class="perm-desc">Permet d’importer des documents dans cet espace spécifique.</p>
+          } @else if (acces.isLoading()) {
+            <p class="tab-description" role="status">Chargement des accès...</p>
+          } @else if (acces.hasValue()) {
+            <div class="members-list">
+              @for (personne of acces.value(); track personne.utilisateur_id) {
+                <a
+                  class="member-item"
+                  routerLink="/affectations"
+                  [queryParams]="{ utilisateur: personne.utilisateur_id }"
+                >
+                  <div class="member-avatar" aria-hidden="true">{{ initiales(personne) }}</div>
+                  <div class="member-info">
+                    <span class="member-name">{{ nomComplet(personne) }}</span>
+                    <span class="member-role">{{ personne.roles.join(', ') || 'Rôle supprimé' }}</span>
+                    <span class="member-perms">
+                      @for (permission of personne.permissions; track permission) {
+                        <span class="ui-chip">{{ permission | permissionLabel }}</span>
+                      }
+                    </span>
+                  </div>
+                  <span class="chevron" aria-hidden="true">›</span>
+                </a>
+              } @empty {
+                <div class="empty-tab-state">
+                  <p>Personne n'a de droit direct sur cet espace.</p>
+                </div>
+              }
             </div>
-            <div class="perm-card">
-              <span class="perm-title">consulter_historique</span>
-              <p class="perm-desc">Accès à l’historique des échanges documentaires.</p>
+          } @else {
+            <div class="empty-tab-state">
+              <p>Les accès n'ont pas pu être chargés.</p>
+              <button type="button" class="btn-sm-primary" (click)="acces.reload()">Réessayer</button>
             </div>
-          </div>
+          }
         </section>
       }
 
       @if (activeTab() === 'documents') {
         <section class="documents-tab">
-          <p class="tab-description">
-            {{ espace.nb_documents || 0 }} document(s) présent(s) dans cet espace.
-          </p>
-          <div class="empty-tab-state">
-            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
-            <p>Pour ajouter ou consulter les fichiers, rendez-vous dans le module Documents.</p>
-          </div>
+          @if (documents.isLoading()) {
+            <p class="tab-description" role="status">Chargement des documents...</p>
+          } @else if (documents.hasValue()) {
+            <div class="members-list">
+              @for (doc of documents.value().data; track doc.id) {
+                <div class="member-item">
+                  <div class="member-info">
+                    <span class="member-name">{{ doc.titre }}</span>
+                    @if (doc.version_courante; as version) {
+                      <span class="member-role">
+                        Version {{ version.numero }} • {{ formaterTaille(version.taille_octets) }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-tab-state">
+                  @if (espace.nb_documents > 0) {
+                    <p>
+                      Cet espace contient {{ espace.nb_documents }} document(s), mais vos droits ne
+                      permettent pas de les consulter.
+                    </p>
+                  } @else {
+                    <p>Aucun document dans cet espace.</p>
+                  }
+                </div>
+              }
+            </div>
+            @if (documents.value().total > documents.value().data.length) {
+              <p class="note">
+                {{ documents.value().data.length }} documents affichés sur
+                {{ documents.value().total }}.
+              </p>
+            }
+          } @else {
+            <div class="empty-tab-state">
+              <p>Les documents n'ont pas pu être chargés.</p>
+              <button type="button" class="btn-sm-primary" (click)="documents.reload()">
+                Réessayer
+              </button>
+            </div>
+          }
+          @if (peutOuvrirDocuments()) {
+            <a class="lien-documents" routerLink="/documents">Ouvrir le module Documents</a>
+          }
         </section>
       }
     </div>
 
-    <!-- Bouton d'action en bas -->
+    <!-- Actions autorisées par le backend pour cet espace -->
     <div class="drawer-footer">
-      @if (!espace.role_systeme) {
-        <button
-          type="button"
-          class="btn-action-status"
-          [class.danger]="espace.statut === 'actif'"
-          [class.success]="espace.statut === 'inactif'"
-          (click)="toggleStatut.emit(espace)"
-        >
-          @if (espace.statut === 'actif') {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-            </svg>
-            Désactiver l'espace
-          } @else {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            Réactiver l'espace
-          }
-        </button>
-        <button
-          type="button"
-          class="btn-action-delete"
-          (click)="supprimer.emit(espace)"
-          title="Supprimer définitivement cet espace"
-        >
-          Supprimer
-        </button>
+      @if (!peutGerer()) {
+        <p class="note">
+          Lecture seule : vous n'avez pas la permission « Gérer les espaces » dans cette école.
+        </p>
       } @else {
-        <div class="system-space-badge">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          Espace système lié au cycle de vie de l'école (non supprimable)
-        </div>
+        @if (peutChangerStatut()) {
+          <button
+            type="button"
+            class="btn-action-status"
+            [class.danger]="espace.statut === 'actif'"
+            [class.success]="espace.statut === 'inactif'"
+            (click)="toggleStatut.emit(espace)"
+          >
+            {{ espace.statut === 'actif' ? "Désactiver l'espace" : "Réactiver l'espace" }}
+          </button>
+        }
+        @if (!espace.role_systeme) {
+          <button
+            type="button"
+            class="btn-action-delete"
+            [disabled]="!!blocageSuppression()"
+            (click)="supprimer.emit(espace)"
+          >
+            Supprimer
+          </button>
+        }
+        @if (espace.role_systeme) {
+          <p class="note">
+            Espace système créé avec l'école : il ne peut être ni déplacé ni supprimé.
+          </p>
+        } @else if (blocageSuppression(); as raison) {
+          <p class="note">{{ raison }}</p>
+        }
       }
     </div>
   }

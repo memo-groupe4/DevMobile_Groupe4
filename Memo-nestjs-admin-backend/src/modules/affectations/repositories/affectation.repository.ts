@@ -209,6 +209,14 @@ export class AffectationRepository {
     return this.affectations.find({ where: { espace_id: espaceId, statut: In(STATUTS_EN_COURS) } });
   }
 
+  /** Droits actifs posés directement sur un espace, avec leur attribution (pour le nom du rôle). */
+  async lignesActivesSurEspace(espaceId: string): Promise<Affectation[]> {
+    return this.affectations.find({
+      where: { espace_id: espaceId, statut: StatutAffectation.ACTIVE },
+      relations: { attribution: true },
+    });
+  }
+
   async compterLignesActives(roleId: string, espaceId: string): Promise<number> {
     return this.affectations.count({
       where: { role_source_id: roleId, espace_id: espaceId, statut: StatutAffectation.ACTIVE },

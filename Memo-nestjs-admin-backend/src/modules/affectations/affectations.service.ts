@@ -12,7 +12,7 @@ import { EntityManager } from 'typeorm';
 import { AffectationRepository, LigneVoulue } from './repositories/affectation.repository';
 import { Attribution, StatutAffectation } from './entities/attribution.entity';
 import { ProfilUtilisateur, ProfilUtilisateurPortRegistre } from './services/profil-utilisateur.port';
-import { AttributionResponseDto } from './dto/attribution-response.dto';
+import { AccesEspaceDto, AttributionResponseDto } from './dto/attribution-response.dto';
 import {
   CodeSystemeRole,
   DefinitionRole,
@@ -46,6 +46,7 @@ export interface DemandeAttribution {
 }
 
 const MESSAGE_ROLE_INTROUVABLE = 'Rôle introuvable';
+const MESSAGE_ESPACE_INTROUVABLE = 'Espace documentaire introuvable';
 const MESSAGE_ATTRIBUTION_INTROUVABLE = 'Attribution introuvable';
 
 @Injectable()
@@ -232,6 +233,43 @@ export class AffectationsService implements OnModuleInit {
   // ---------------------------------------------------------------------------
   // Informations pour les autres modules (Utilisateurs, Auth)
   // ---------------------------------------------------------------------------
+
+  /**
+   * Personnes ayant un droit actif posé directement sur un espace. L'accès hérité
+   * (`interroger` depuis un sous-espace) et celui des administrateurs n'y figurent pas.
+   */
+  async listerAccesEspace(espaceId: string, perimetre: PerimetreAppelant): Promise<AccesEspaceDto[]> {
+    const espace = await this.espacesService.trouverResume(espaceId);
+    if (!espace) {
+      throw new NotFoundException(MESSAGE_ESPACE_INTROUVABLE);
+    }
+    exigerDansEcole(perimetre, Permission.GERER_UTILISATEURS, espace.ecole_id, MESSAGE_ESPACE_INTROUVABLE);
+
+    const parPersonne = new Map<string, { roles: Set<string>; permissions: Set<string> }>();
+    for (const ligne of await this.repository.lignesActivesSurEspace(espaceId)) {
+      const droits = parPersonne.get(ligne.utilisateur_id) ?? { roles: new Set(), permissions: new Set() };
+      if (ligne.attribution) droits.roles.add(ligne.attribution.role_nom);
+      droits.permissions.add(ligne.permission_code);
+      parPersonne.set(ligne.utilisateur_id, droits);
+    }
+
+    const acces = await Promise.all(
+      [...parPersonne].map(async ([utilisateurId, droits]): Promise<AccesEspaceDto | null> => {
+        const profil = await this.profils.obtenirProfil(utilisateurId);
+        if (!profil || profil.supprime) return null;
+        return {
+          utilisateur_id: utilisateurId,
+          nom: profil.nom,
+          prenom: profil.prenom,
+          roles: [...droits.roles],
+          permissions: [...droits.permissions],
+        };
+      }),
+    );
+    return acces
+      .filter((a): a is AccesEspaceDto => a !== null)
+      .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  }
 
   /** Rôles en cours (actifs ou suspendus) de plusieurs personnes, pour l'affichage des listes. */
   async resumeRoles(

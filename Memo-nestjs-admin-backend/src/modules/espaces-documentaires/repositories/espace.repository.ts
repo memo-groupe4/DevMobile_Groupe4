@@ -141,6 +141,24 @@ export class EspaceRepository {
   }
 
   /**
+   * Nombre de niveaux de la branche portée par un espace (1 pour un espace sans enfant)
+   */
+  async getHauteur(espaceId: string): Promise<number> {
+    const query = `
+      WITH RECURSIVE descendants AS (
+        SELECT id, 1 as niveau FROM espaces_documentaires.espaces WHERE id = $1
+        UNION ALL
+        SELECT e.id, d.niveau + 1
+        FROM espaces_documentaires.espaces e
+        JOIN descendants d ON e.parent_id = d.id
+      )
+      SELECT MAX(niveau) as hauteur FROM descendants;
+    `;
+    const res = await this.repo.query(query, [espaceId]);
+    return res[0]?.hauteur ? parseInt(res[0].hauteur, 10) : 1;
+  }
+
+  /**
    * Récupère la liste de tous les ancêtres d'un ou plusieurs espaces
    * (Point central pour l'héritage d'accès et le RAG, cf README Section 6.4)
    */
@@ -326,7 +344,14 @@ export class EspaceRepository {
       .getMany();
   }
 
+  /**
+   * TypeORM enregistre la relation chargée de préférence à sa colonne : sans ce nettoyage, un
+   * nouveau `parent_id` ou `type_id` serait ignoré au profit de l'ancien parent ou type.
+   */
   async save(espace: Espace): Promise<Espace> {
+    const brouillon: Partial<Espace> = espace;
+    if ((brouillon.parent?.id ?? null) !== espace.parent_id) delete brouillon.parent;
+    if ((brouillon.type?.id ?? null) !== espace.type_id) delete brouillon.type;
     return this.repo.save(espace);
   }
 

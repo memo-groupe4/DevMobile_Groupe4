@@ -1,0 +1,158 @@
+<div
+  #canevas
+  class="canevas"
+  role="group"
+  tabindex="0"
+  aria-label="Arbre des espaces. Flèches pour se déplacer, plus et moins pour zoomer, zéro pour tout afficher."
+  [class.glisse]="glisse()"
+  [class.anime]="anime()"
+  [style.background-size]="pasPoints() + 'px ' + pasPoints() + 'px'"
+  [style.background-position]="positionPoints()"
+  (wheel)="molette($event)"
+  (pointerdown)="appuyer($event)"
+  (pointermove)="deplacer($event)"
+  (pointerup)="relacher($event)"
+  (pointercancel)="relacher($event)"
+  (pointerleave)="relacher($event)"
+  (click)="clicFond($event)"
+  (keydown)="clavier($event)"
+>
+  <div
+    class="plan"
+    [style.width.px]="plan().largeur"
+    [style.height.px]="plan().hauteur"
+    [style.transform]="transformation()"
+  >
+    <svg
+      class="arcs"
+      [attr.width]="plan().largeur"
+      [attr.height]="plan().hauteur"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient
+          id="degrade-niveaux"
+          gradientUnits="userSpaceOnUse"
+          y1="0"
+          y2="0"
+          [attr.x1]="degrade.debut"
+          [attr.x2]="degrade.fin"
+        >
+          @for (arret of degrade.arrets; track arret.position) {
+            <stop [attr.offset]="arret.position" [attr.stop-color]="arret.couleur" />
+          }
+        </linearGradient>
+      </defs>
+      @for (arc of plan().arcs; track arc.id) {
+        <path
+          [attr.d]="arc.trace"
+          [class.inactif]="arc.inactif"
+          [class.en-avant]="lignee()?.has(arc.id)"
+          [class.estompe]="estompe(arc.id)"
+        />
+      }
+    </svg>
+
+    <!-- L'école est un simple titre, jamais un nœud. -->
+    @for (titre of plan().titres; track titre.id) {
+      <h2 class="ecole-nom" [style.left.px]="titre.x" [style.top.px]="titre.y">{{ titre.nom }}</h2>
+    }
+
+    @for (place of plan().noeuds; track place.noeud.espace.id) {
+      @let espace = place.noeud.espace;
+      <div
+        class="noeud"
+        cdkOverlayOrigin
+        #origine="cdkOverlayOrigin"
+        [style.left.px]="place.x - rayon"
+        [style.top.px]="place.y - rayon"
+        [style.--niveau]="couleurNiveau(place.noeud)"
+        [class.selectionne]="selectionId() === espace.id"
+        [class.inactif]="espace.statut === 'inactif'"
+        [class.hors-filtre]="place.noeud.horsFiltre"
+        [class.estompe]="estompe(espace.id)"
+        (mouseenter)="survoler(espace.id)"
+        (mouseleave)="quitter(espace.id)"
+        (focusin)="focus($event, place)"
+        (focusout)="quitter(espace.id)"
+      >
+        <button
+          type="button"
+          class="cercle"
+          [class.initiales]="place.libelle.initiales"
+          [attr.aria-label]="'Détails de l\'espace ' + espace.nom"
+          [attr.aria-pressed]="selectionId() === espace.id"
+          (click)="ouvrirDetails(espace)"
+        >
+          @for (ligne of place.libelle.lignes; track $index) {
+            <span>{{ ligne }}</span>
+          }
+        </button>
+
+        @if (peutAjouter()(place.noeud)) {
+          <button
+            type="button"
+            class="ajouter"
+            [attr.aria-label]="'Ajouter un sous-espace à ' + espace.nom"
+            (click)="ajouterSousEspace(espace)"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        }
+      </div>
+
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="origine"
+        [cdkConnectedOverlayOpen]="survolId() === espace.id"
+        [cdkConnectedOverlayPositions]="positionsInfobulle"
+      >
+        <div class="infobulle" role="tooltip">
+          <strong>{{ espace.nom }}</strong>
+          @if (espace.description) {
+            <p>{{ espace.description }}</p>
+          }
+          <dl>
+            <dt>Type</dt>
+            <dd>{{ espace.type_nom || 'Non défini' }}</dd>
+            <dt>Statut</dt>
+            <dd>{{ espace.statut === 'actif' ? 'Actif' : 'Inactif' }}</dd>
+            <dt>Sous-espaces</dt>
+            <dd>{{ espace.nb_sous_espaces }}</dd>
+            <dt>Documents</dt>
+            <dd>{{ espace.nb_documents }}</dd>
+          </dl>
+        </div>
+      </ng-template>
+    }
+  </div>
+
+  @if (plan().noeuds.length === 0) {
+    <p class="vide">Aucun espace documentaire ne correspond aux critères de recherche.</p>
+  }
+
+  <div class="outils" role="toolbar" aria-label="Zoom" (pointerdown)="$event.stopPropagation()">
+    <button type="button" title="Zoom arrière" aria-label="Zoom arrière" (click)="zoomer(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+    </button>
+    <button
+      type="button"
+      class="pourcentage"
+      title="Revenir à 100 %"
+      [attr.aria-label]="'Zoom ' + pourcentage() + ' %, revenir à 100 %'"
+      (click)="tailleReelle()"
+    >
+      {{ pourcentage() }} %
+    </button>
+    <button type="button" title="Zoom avant" aria-label="Zoom avant" (click)="zoomer(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    </button>
+    <button type="button" title="Tout afficher" aria-label="Tout afficher" (click)="toutAfficher()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+      </svg>
+    </button>
+  </div>
+</div>

@@ -64,8 +64,11 @@ export class EspacesDocumentairesController {
   @ApiOperation({ summary: 'Lister les types d’espaces disponibles' })
   @ApiQuery({ name: 'ecole_id', required: false, type: String })
   @ApiResponse({ status: HttpStatus.OK, type: [TypeEspaceResponseDto] })
-  async listerTypes(@Query('ecole_id') ecoleId?: string): Promise<TypeEspaceResponseDto[]> {
-    return this.service.listerTypes(ecoleId || undefined);
+  async listerTypes(
+    @Perimetre() perimetre: PerimetreAppelant,
+    @Query('ecole_id') ecoleId?: string,
+  ): Promise<TypeEspaceResponseDto[]> {
+    return this.service.listerTypes(ecoleId || undefined, perimetre);
   }
 
   @Post('types')

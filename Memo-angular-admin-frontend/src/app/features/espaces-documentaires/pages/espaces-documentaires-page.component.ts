@@ -6,10 +6,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
+import { Observable, Subscription, filter, forkJoin, tap } from 'rxjs';
 import { SessionService } from '@core/services/session.service';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 import { ToastService } from '@shared/ui/toast/toast.service';
 import { EspacesDocumentairesApiService } from '../services/espaces-documentaires-api.service';
 import {
@@ -19,6 +20,7 @@ import {
   CreationEspaceForm,
   ModificationEspaceForm,
   DeplacerEspaceForm,
+  StatutEspace,
 } from '../models/espace-documentaire';
 import { EspaceDetailDrawerComponent } from '../components/espace-detail-drawer/espace-detail-drawer.component';
 import {
@@ -29,19 +31,25 @@ import {
   EspaceDeplacerModalComponent,
   DeplacerModalData,
 } from '../components/espace-deplacer-modal/espace-deplacer-modal.component';
-
-interface WeaveColumn {
-  type: TypeEspace;
-  espaces: EspaceDocumentaire[];
-}
+import { EspacesArbreHorizontalComponent } from '../components/espaces-arbre-horizontal/espaces-arbre-horizontal.component';
+import { EspacesListeComponent } from '../components/espaces-liste/espaces-liste.component';
+import {
+  NoeudEspace,
+  PROFONDEUR_MAX,
+  cheminVers,
+  completerStatistiques,
+  construireGroupes,
+  parentsPossibles,
+} from '../utils/espaces-arbre.util';
 
 @Component({
   selector: 'app-espaces-documentaires-page',
   imports: [
-    CommonModule,
     FormsModule,
     DialogModule,
     EspaceDetailDrawerComponent,
+    EspacesArbreHorizontalComponent,
+    EspacesListeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './espaces-documentaires-page.component.html',
@@ -52,6 +60,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   private readonly dialog = inject(Dialog);
   private readonly session = inject(SessionService);
   private readonly toast = inject(ToastService);
+  private readonly confirmation = inject(ConfirmDialogService);
 
   /**
    * Sans `gerer_espaces`, un administrateur voit le catalogue de son école en lecture seule
@@ -59,9 +68,18 @@ export class EspacesDocumentairesPageComponent implements OnInit {
    */
   readonly peutGerer = computed(() => this.session.aPermission('gerer_espaces'));
 
-  private verifierDroitGestion(): boolean {
-    if (this.peutGerer()) return true;
-    this.toast.info('Lecture seule : la permission « Gérer les espaces » est nécessaire pour modifier.');
+  /** Droit évalué dans l'école de l'espace, comme le fait le backend. */
+  readonly peutGererEspace = (espace: EspaceDocumentaire): boolean =>
+    this.session.peutDansEcole('gerer_espaces', espace.ecole_id);
+
+  readonly peutAjouterDans = (noeud: NoeudEspace): boolean =>
+    noeud.profondeur < PROFONDEUR_MAX && this.peutGererEspace(noeud.espace);
+
+  private verifierDroitGestion(espace?: EspaceDocumentaire): boolean {
+    if (espace ? this.peutGererEspace(espace) : this.peutGerer()) return true;
+    this.toast.info(
+      'Lecture seule : la permission « Gérer les espaces » est nécessaire pour modifier.',
+    );
     return false;
   }
 
@@ -69,7 +87,6 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   readonly vueCourante = signal<'arbre' | 'liste'>('arbre');
   readonly chargement = signal<boolean>(false);
   readonly espacesArbre = signal<EspaceDocumentaire[]>([]);
-  readonly espacesListe = signal<EspaceDocumentaire[]>([]);
   readonly typesList = signal<TypeEspace[]>([]);
   readonly ecolesList = signal<{ id: string; nom: string }[]>([]);
   readonly stats = signal<EspacesStatistiques | null>(null);
@@ -78,65 +95,29 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   readonly rechercheTexte = signal<string>('');
   readonly ecoleFiltreId = signal<string>('');
   readonly typeFiltreId = signal<string>('');
+  readonly statutFiltre = signal<StatutEspace | ''>('');
 
-  // Tiroir latéral & Menu contextuel
-  readonly espaceSelectionne = signal<EspaceDocumentaire | null>(null);
-  readonly menuOuvertId = signal<string | null>(null);
+  readonly filtreActif = computed(
+    () => !!this.rechercheTexte().trim() || !!this.typeFiltreId() || !!this.statutFiltre(),
+  );
 
-  // Calcul des colonnes Weave à partir de l'arbre et des types
-  readonly colonnesWeave = computed<WeaveColumn[]>(() => {
-    const types = this.typesList();
-    const tousEspaces = this.espacesListe();
-    const filtreTexte = this.rechercheTexte().toLowerCase().trim();
-    const filtreType = this.typeFiltreId();
-    const filtreEcole = this.ecoleFiltreId();
+  /** Arbre filtré et regroupé par école, partagé par les deux vues. */
+  readonly groupes = computed(() =>
+    construireGroupes(this.espacesArbre(), {
+      texte: this.rechercheTexte(),
+      typeId: this.typeFiltreId(),
+      statut: this.statutFiltre(),
+    }),
+  );
 
-    // Filtre sur la liste des espaces
-    const espacesFiltres = tousEspaces.filter((esp) => {
-      const matchNom = !filtreTexte || esp.nom.toLowerCase().includes(filtreTexte);
-      const matchType = !filtreType || esp.type_id === filtreType;
-      const matchEcole = !filtreEcole || esp.ecole_id === filtreEcole;
-      return matchNom && matchType && matchEcole;
-    });
-
-    if (types.length === 0) {
-      return [
-        {
-          type: { id: 'defaut', nom: 'Espaces', couleur: '#3b82f6' },
-          espaces: espacesFiltres,
-        },
-      ];
-    }
-
-    return types
-      .filter((t) => !filtreType || t.id === filtreType)
-      .map((type) => {
-        const espacesDansType = espacesFiltres.filter((e) => e.type_id === type.id);
-        return {
-          type,
-          espaces: espacesDansType,
-        };
-      })
-      .filter((col) => col.espaces.length > 0 || !filtreTexte);
+  // Tiroir latéral : on garde l'identifiant pour refléter l'arbre à jour après chaque rechargement
+  readonly selectionId = signal<string | null>(null);
+  readonly cheminSelection = computed(() => {
+    const id = this.selectionId();
+    return id ? cheminVers(this.espacesArbre(), id) : [];
   });
 
-  // Espaces filtrés pour la vue liste tabulaire
-  readonly espacesFiltresListe = computed<EspaceDocumentaire[]>(() => {
-    const espaces = this.espacesListe();
-    const recherche = this.rechercheTexte().toLowerCase().trim();
-    const typeId = this.typeFiltreId();
-    const ecoleId = this.ecoleFiltreId();
-
-    return espaces.filter((e) => {
-      const matchRecherche =
-        !recherche ||
-        e.nom.toLowerCase().includes(recherche) ||
-        (e.description && e.description.toLowerCase().includes(recherche));
-      const matchType = !typeId || e.type_id === typeId;
-      const matchEcole = !ecoleId || e.ecole_id === ecoleId;
-      return matchRecherche && matchType && matchEcole;
-    });
-  });
+  private chargementEspaces?: Subscription;
 
   ngOnInit(): void {
     this.chargerDonnees();
@@ -151,10 +132,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
       next: (s) => this.stats.set(s),
     });
 
-    // Charger types d'espaces
-    this.apiService.getTypes(ecoleId).subscribe({
-      next: (types) => this.typesList.set(types),
-    });
+    this.chargerTypes();
 
     // Charger les écoles disponibles
     this.apiService.getEcoles().subscribe({
@@ -163,13 +141,27 @@ export class EspacesDocumentairesPageComponent implements OnInit {
       },
     });
 
-    // Charger liste
-    this.apiService.getEspaces({ page: 1, limit: 100, ecole_id: ecoleId }).subscribe({
-      next: (res) => {
-        this.espacesListe.set(res.data);
+    // Charger l'arbre, complété par les compteurs de documents de la liste
+    this.chargementEspaces?.unsubscribe();
+    this.chargementEspaces = forkJoin({
+      arbre: this.apiService.getArbre(ecoleId),
+      liste: this.apiService.getTousEspaces(ecoleId),
+    }).subscribe({
+      next: ({ arbre, liste }) => {
+        this.espacesArbre.set(completerStatistiques(arbre, liste));
         this.chargement.set(false);
       },
       error: () => this.chargement.set(false),
+    });
+  }
+
+  private chargerTypes(): void {
+    this.apiService.getTypes(this.ecoleFiltreId() || undefined).subscribe({
+      next: (types) => {
+        this.typesList.set(types);
+        // Le type filtré peut ne pas exister dans l'école choisie.
+        if (!types.some((type) => type.id === this.typeFiltreId())) this.typeFiltreId.set('');
+      },
     });
   }
 
@@ -181,122 +173,107 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   reinitialiserFiltres(): void {
     this.rechercheTexte.set('');
     this.typeFiltreId.set('');
+    this.statutFiltre.set('');
     this.ecoleFiltreId.set('');
     this.chargerDonnees();
   }
 
   selectionnerEspace(espace: EspaceDocumentaire): void {
-    this.espaceSelectionne.set(espace);
-    this.menuOuvertId.set(null);
+    this.selectionId.set(espace.id);
   }
 
-  toggleMenuContextuel(id: string): void {
-    this.menuOuvertId.update((current) => (current === id ? null : id));
-  }
-
-  fermerMenu(): void {
-    this.menuOuvertId.set(null);
-  }
-
-  ouvrirModalCreation(parentParDefautId?: string | null, typeParDefautId?: string | null): void {
-    if (!this.verifierDroitGestion()) return;
-    const dialogRef = this.dialog.open<CreationEspaceForm>(EspaceFormModalComponent, {
-      data: {
-        titre: 'Créer un nouvel espace documentaire',
-        parentParDefautId,
-        ecoleId: this.ecoleFiltreId() || null,
-        ecolesDisponibles: this.ecolesList(),
-        espacesParentsDisponibles: this.espacesListe().map((e) => ({ id: e.id, nom: e.nom })),
-        typesDisponibles: this.typesList(),
-      } as EspaceModalData,
-    });
-
-    dialogRef.closed.subscribe((result) => {
-      if (result) {
-        if (typeParDefautId && !result.type_id) {
-          result.type_id = typeParDefautId;
-        }
-        this.apiService.creerEspace(result).subscribe({
-          next: (nouvelEspace) => {
-            this.chargerDonnees();
-            this.selectionnerEspace(nouvelEspace);
-          },
-        });
-      }
+  ouvrirModalCreation(parent?: EspaceDocumentaire): void {
+    if (!this.verifierDroitGestion(parent)) return;
+    // Seules les écoles où la création sera acceptée sont proposées.
+    const ecoles = this.ecolesList().filter((ecole) =>
+      this.session.peutDansEcole('gerer_espaces', ecole.id),
+    );
+    const ecoleFiltree = ecoles.find((ecole) => ecole.id === this.ecoleFiltreId())?.id ?? null;
+    this.ouvrirFormulaire({
+      titre: 'Créer un nouvel espace documentaire',
+      parentParDefautId: parent?.id ?? null,
+      ecoleId: parent?.ecole_id ?? ecoleFiltree,
+      ecolesDisponibles: ecoles,
+      parentsPossibles: parentsPossibles(this.espacesArbre()),
+      enregistrer: (valeurs) => this.apiService.creerEspace(valeurs as CreationEspaceForm),
+    }).subscribe((nouvelEspace) => {
+      this.toast.success(`Espace « ${nouvelEspace.nom} » créé.`);
+      this.chargerDonnees();
+      this.selectionnerEspace(nouvelEspace);
     });
   }
 
   ouvrirModalModification(espace: EspaceDocumentaire): void {
-    if (!this.verifierDroitGestion()) return;
-    const dialogRef = this.dialog.open<ModificationEspaceForm>(EspaceFormModalComponent, {
-      data: {
-        titre: `Modifier l'espace « ${espace.nom} »`,
-        espace,
-        ecolesDisponibles: this.ecolesList(),
-        espacesParentsDisponibles: this.espacesListe()
-          .filter((e) => e.id !== espace.id)
-          .map((e) => ({ id: e.id, nom: e.nom })),
-        typesDisponibles: this.typesList(),
-      } as EspaceModalData,
-    });
+    if (!this.verifierDroitGestion(espace)) return;
+    this.ouvrirFormulaire({
+      titre: `Modifier l'espace « ${espace.nom} »`,
+      espace,
+      ecolesDisponibles: [],
+      parentsPossibles: [],
+      enregistrer: (valeurs) =>
+        this.apiService.modifierEspace(espace.id, valeurs as ModificationEspaceForm),
+    }).subscribe(() => this.chargerDonnees());
+  }
 
-    dialogRef.closed.subscribe((result) => {
-      if (result) {
-        this.apiService.modifierEspace(espace.id, result).subscribe({
-          next: (maj) => {
-            this.chargerDonnees();
-            this.selectionnerEspace(maj);
-          },
-        });
-      }
-    });
+  private ouvrirFormulaire(data: EspaceModalData): Observable<EspaceDocumentaire> {
+    const dialogRef = this.dialog.open<EspaceDocumentaire>(EspaceFormModalComponent, { data });
+    return dialogRef.closed.pipe(
+      // Un type a pu être ajouté au catalogue même si le formulaire est annulé.
+      tap(() => this.chargerTypes()),
+      filter((result) => !!result),
+    );
   }
 
   ouvrirModalDeplacement(espace: EspaceDocumentaire): void {
-    if (!this.verifierDroitGestion()) return;
-    const dialogRef = this.dialog.open<DeplacerEspaceForm>(EspaceDeplacerModalComponent, {
-      data: {
-        espace,
-        parentsPossibles: this.espacesListe()
-          .filter((e) => e.id !== espace.id && e.ecole_id === espace.ecole_id)
-          .map((e) => ({ id: e.id, nom: e.nom })),
-      } as DeplacerModalData,
-    });
+    if (!this.verifierDroitGestion(espace)) return;
+    const data: DeplacerModalData = {
+      espace,
+      parentsPossibles: parentsPossibles(this.espacesArbre(), espace),
+    };
+    const dialogRef = this.dialog.open<DeplacerEspaceForm>(EspaceDeplacerModalComponent, { data });
 
     dialogRef.closed.subscribe((result) => {
       if (result) {
         this.apiService.deplacerEspace(espace.id, result).subscribe({
-          next: (maj) => {
-            this.chargerDonnees();
-            this.selectionnerEspace(maj);
-          },
+          next: () => this.chargerDonnees(),
         });
       }
     });
   }
 
-  changerStatutEspace(espace: EspaceDocumentaire): void {
-    if (!this.verifierDroitGestion()) return;
+  async changerStatutEspace(espace: EspaceDocumentaire): Promise<void> {
+    if (!this.verifierDroitGestion(espace)) return;
     const nouveauStatut = espace.statut === 'actif' ? 'inactif' : 'actif';
+    if (nouveauStatut === 'inactif') {
+      const confirme = await this.confirmation.ask({
+        title: 'Désactiver cet espace ?',
+        message: `Les documents de « ${espace.nom} » ne pourront plus être interrogés, y compris depuis ses sous-espaces, jusqu'à sa réactivation.`,
+        confirmLabel: 'Désactiver',
+        danger: true,
+      });
+      if (!confirme) return;
+    }
     this.apiService.changerStatut(espace.id, nouveauStatut).subscribe({
-      next: (maj) => {
-        this.chargerDonnees();
-        this.selectionnerEspace(maj);
-      },
+      next: () => this.chargerDonnees(),
     });
   }
 
-  supprimerEspace(espace: EspaceDocumentaire): void {
-    if (!this.verifierDroitGestion()) return;
-    if (confirm(`Êtes-vous sûr de vouloir supprimer définitivement l'espace « ${espace.nom} » ?`)) {
-      this.apiService.supprimerEspace(espace.id).subscribe({
-        next: () => {
-          if (this.espaceSelectionne()?.id === espace.id) {
-            this.espaceSelectionne.set(null);
-          }
-          this.chargerDonnees();
-        },
-      });
-    }
+  async supprimerEspace(espace: EspaceDocumentaire): Promise<void> {
+    if (!this.verifierDroitGestion(espace)) return;
+    const confirme = await this.confirmation.ask({
+      title: 'Supprimer cet espace ?',
+      message: `« ${espace.nom} » sera supprimé définitivement.`,
+      confirmLabel: 'Supprimer',
+      danger: true,
+    });
+    if (!confirme) return;
+    this.apiService.supprimerEspace(espace.id).subscribe({
+      next: () => {
+        if (this.selectionId() === espace.id) {
+          this.selectionId.set(null);
+        }
+        this.chargerDonnees();
+      },
+    });
   }
 }

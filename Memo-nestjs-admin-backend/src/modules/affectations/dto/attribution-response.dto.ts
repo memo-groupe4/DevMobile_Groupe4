@@ -29,6 +29,15 @@ export class AttributionResponseDto {
   @ApiProperty() cree_a: Date;
 }
 
+/** Personne ayant une affectation active directement sur un espace. */
+export class AccesEspaceDto {
+  @ApiProperty() utilisateur_id: string;
+  @ApiProperty() nom: string;
+  @ApiPropertyOptional() prenom: string | null;
+  @ApiProperty({ type: [String], description: 'Rôles d’où proviennent les droits' }) roles: string[];
+  @ApiProperty({ type: [String] }) permissions: string[];
+}
+
 export class EspaceAccessibleDto {
   @ApiProperty() id: string;
   @ApiProperty() nom: string;

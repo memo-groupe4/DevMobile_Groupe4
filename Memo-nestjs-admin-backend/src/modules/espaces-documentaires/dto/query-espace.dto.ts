@@ -15,7 +15,8 @@ export class QueryEspaceDto extends PaginationDto {
   ecole_id?: string;
 
   @ApiPropertyOptional({ description: 'Filtrer par type d’espace' })
-  @IsUUID()
+  // « loose » : les identifiants des types standards (migration) ne suivent pas la RFC 4122.
+  @IsUUID('loose')
   @IsOptional()
   type_id?: string;
 

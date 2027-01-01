@@ -1,0 +1,354 @@
+/* L'infobulle s'affiche hors du composant : elle n'hérite pas des variables de l'hôte. */
+:host,
+.infobulle {
+  --fond: #0a0b10;
+  --surface: #14161f;
+  --bordure: rgba(255, 255, 255, 0.12);
+  --texte: #eceef6;
+  --texte-doux: #9aa1b8;
+}
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.canevas {
+  position: relative;
+  height: clamp(460px, 70vh, 900px);
+  /* « clip » : le focus d'un nœud hors champ ne doit pas faire défiler le canevas. */
+  overflow: clip;
+  border-radius: 16px;
+  background-color: var(--fond);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1px, transparent 1.4px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &.glisse,
+  &.glisse * {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.anime {
+  transition:
+    background-position 0.28s ease-out,
+    background-size 0.28s ease-out;
+
+  .plan {
+    transition: transform 0.28s ease-out;
+  }
+}
+
+/* ----- Liaisons ----- */
+
+.arcs {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: url('#degrade-niveaux');
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    opacity: 0.7;
+    /* L'épaisseur reste fine quel que soit le zoom. */
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.15s;
+  }
+
+  .inactif {
+    stroke: #5d6378;
+    stroke-dasharray: 3 5;
+  }
+
+  .en-avant {
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  .estompe {
+    opacity: 0.18;
+  }
+}
+
+.ecole-nom {
+  position: absolute;
+  margin: 0;
+  transform: translateY(-50%);
+  color: var(--texte-doux);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ----- Nœuds ----- */
+
+.noeud {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  /* Cache l'extrémité des liaisons, même lorsque le nœud est estompé. */
+  background: var(--fond);
+
+  /* Relie le cercle au bouton « + » pour que le survol ne soit pas interrompu. */
+  &:hover::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: 100%;
+    width: 36px;
+    height: 34px;
+  }
+
+  &:hover,
+  &:focus-within {
+    z-index: 2;
+  }
+}
+
+.cercle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1.5px solid var(--niveau);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    opacity 0.15s;
+
+  &.initiales {
+    font-size: 1.0625rem;
+  }
+}
+
+.noeud:hover .cercle {
+  background: color-mix(in srgb, var(--niveau) 20%, var(--surface));
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--niveau) 18%, transparent);
+}
+
+.inactif .cercle {
+  border-color: #5d6378;
+  border-style: dashed;
+  color: var(--texte-doux);
+}
+
+.hors-filtre .cercle {
+  opacity: 0.45;
+}
+
+.estompe .cercle {
+  opacity: 0.3;
+}
+
+.selectionne .cercle {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0a78d6 0%, #5555ed 55%, #c4338a 100%) border-box;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(122, 108, 255, 0.35);
+}
+
+.cercle:focus-visible,
+.ajouter:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.ajouter {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--niveau);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--texte);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    background-color 0.12s;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    background: var(--niveau);
+    color: var(--fond);
+  }
+}
+
+.noeud:hover .ajouter,
+.noeud:has(:focus-visible) .ajouter {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Écran tactile : pas de survol, le bouton reste visible. */
+@media (hover: none) {
+  .ajouter {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ----- Outils ----- */
+
+.outils {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: default;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    color: var(--texte);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #7f9bff;
+      outline-offset: -2px;
+    }
+  }
+
+  .pourcentage {
+    min-width: 54px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.infobulle {
+  width: 240px;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: #1a1d29;
+  color: var(--texte);
+  font-size: 0.8125rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+
+  strong {
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    display: -webkit-box;
+    margin: 0.25rem 0 0;
+    overflow: hidden;
+    color: #b9bfd1;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0.6rem 0 0;
+  }
+
+  dt {
+    color: var(--texte-doux);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+}
+
+.vide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  color: var(--texte-doux);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime,
+  .anime .plan,
+  .arcs path,
+  .cercle,
+  .ajouter {
+    transition: none;
+  }
+}
