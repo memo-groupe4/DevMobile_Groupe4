@@ -80,6 +80,13 @@ export const routes: Routes = [
           import('@features/documents/documents.routes').then((m) => m.DOCUMENTS_ROUTES),
       },
       {
+        path: 'chatbot',
+        canActivate: [permissionGuard],
+        data: { permission: 'interroger' },
+        loadChildren: () =>
+          import('@features/chatbot/chatbot.routes').then((m) => m.CHATBOT_ROUTES),
+      },
+      {
         path: 'signalements',
         canActivate: [administrateurGuard],
         loadChildren: () =>

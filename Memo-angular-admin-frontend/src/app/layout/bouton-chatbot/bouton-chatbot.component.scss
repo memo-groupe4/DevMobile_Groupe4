@@ -1,0 +1,71 @@
+.bouton {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  /* Sous les panneaux latéraux et les fenêtres modales (1000) */
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  border: 1px solid #dfe6f7;
+  border-radius: 30px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 8px 24px rgba(40, 62, 130, 0.2);
+  text-decoration: none;
+  transition: box-shadow 0.2s ease;
+
+  &:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 3px;
+  }
+}
+
+.icone {
+  display: grid;
+  flex: 0 0 58px;
+  place-items: center;
+  height: 58px;
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.message {
+  max-width: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.28s ease,
+    padding 0.28s ease,
+    opacity 0.2s ease;
+}
+
+.bouton:hover,
+.bouton:focus-visible {
+  box-shadow: 0 10px 30px rgba(40, 62, 130, 0.3);
+
+  .message {
+    max-width: 12rem;
+    padding-left: 1.35rem;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .bouton {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton,
+  .message {
+    transition: none;
+  }
+}

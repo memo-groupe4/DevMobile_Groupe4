@@ -25,6 +25,7 @@ export const NAVIGATION_ENTRIES: readonly NavigationEntry[] = [
   },
   { libelle: 'Espaces documentaires', route: '/espaces-documentaires', section: 'Documentation' },
   { libelle: 'Documents', route: '/documents', section: 'Documentation', permission: 'alimenter' },
+  { libelle: 'Chatbot', route: '/chatbot', section: 'Documentation', permission: 'interroger' },
   { libelle: 'Signalements', route: '/signalements', section: 'Modération', administrateur: true },
   { libelle: 'Audit', route: '/audit', section: 'Système', administrateur: true },
 ];

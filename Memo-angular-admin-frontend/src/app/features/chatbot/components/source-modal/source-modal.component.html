@@ -1,0 +1,40 @@
+<div class="ui-modal-header">
+  <div>
+    <h2>{{ citation.titre_document }}</h2>
+    <p>
+      Source [{{ citation.numero }}]
+      @if (citation.numero_version) {
+        — version {{ citation.numero_version }}
+      }
+      @if (citation.page) {
+        — page {{ citation.page }}
+      }
+    </p>
+  </div>
+  <button type="button" class="ui-modal-close" (click)="fermer()" aria-label="Fermer">&times;</button>
+</div>
+
+<div class="ui-modal-body">
+  @if (preuve(); as p) {
+    @if (p.disponible) {
+      @if (p.version_courante === false) {
+        <p class="ui-alert ui-alert-info message">
+          Une version plus récente de ce document existe. Voici celle qui a servi à la réponse.
+        </p>
+      }
+      <h3 class="ui-section-title">Extrait utilisé</h3>
+      <blockquote class="extrait">{{ p.extrait }}</blockquote>
+    } @else {
+      <p class="ui-alert ui-alert-warning message">{{ raison() }}</p>
+    }
+  } @else {
+    <div class="ui-spinner" role="status" aria-label="Chargement"></div>
+  }
+</div>
+
+<div class="ui-modal-footer">
+  <button type="button" class="ui-btn ui-btn-secondary" (click)="fermer()">Fermer</button>
+  @if (lien(); as url) {
+    <a class="ui-btn ui-btn-primary" [href]="url" target="_blank" rel="noopener">Ouvrir le document</a>
+  }
+</div>

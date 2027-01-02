@@ -32,7 +32,7 @@ import { Perimetre } from '../../../shared/decorators/perimetre.decorator';
 import { PerimetreAppelant } from '../../../shared/acces/perimetre';
 
 /**
- * Chat RAG et historique, consommés par l'application MOBILE (le portail web n'a pas de chat).
+ * Chat RAG et historique, consommés par l'application mobile et le portail web (page Chatbot).
  *
  * Poser une question exige `interroger` sur au moins un espace ; consulter l'historique exige
  * `consulter_historique`. Chacun ne voit que SES conversations.
