@@ -106,7 +106,7 @@ interface IndicateurTableau {
         }
       </aside>
 
-      <main class="dashboard-center">
+      <section class="dashboard-center" aria-label="Vue principale du tableau de bord">
         <section class="welcome-banner" aria-labelledby="dashboard-title">
           <div class="welcome-copy">
             <span class="eyebrow">ESPACE D’ADMINISTRATION</span>
@@ -179,7 +179,7 @@ interface IndicateurTableau {
             </div>
           }
         </section>
-      </main>
+      </section>
 
       <aside class="dashboard-panel shortcuts-panel" [class.is-collapsed]="!shortcutsPanelOpen()">
         <header class="panel-heading">
@@ -417,13 +417,6 @@ interface IndicateurTableau {
       font-size: 0.9rem;
     }
 
-    .dashboard-columns {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
-      align-items: start;
-      gap: 1rem;
-    }
-
     .dashboard-panel {
       min-width: 0;
       padding: 1.2rem;
@@ -451,18 +444,6 @@ interface IndicateurTableau {
       color: #18234c;
       font-size: 1rem;
       font-weight: 750;
-    }
-
-    .panel-icon {
-      display: grid;
-      width: 30px;
-      height: 30px;
-      place-items: center;
-      border-radius: 50%;
-      background: #e8f8f2;
-      color: #16a579;
-      font-size: 0.8rem;
-      font-weight: 800;
     }
 
     .panel-toggle {
