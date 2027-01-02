@@ -6,6 +6,13 @@ import { QueryEspaceDto } from '../dto/query-espace.dto';
 import { StatistiquesEspacesDto } from '../dto/statistiques-espaces.dto';
 import { DocumentRef } from '../entities/document-ref.entity';
 
+/** Chiffres affichés avec un espace : enfants directs et documents déposés dans cet espace. */
+export interface StatistiquesEspace {
+  nbSousEspaces: number;
+  nbDocuments: number;
+  tailleDocuments: number;
+}
+
 @Injectable()
 export class EspaceRepository {
   constructor(
@@ -211,6 +218,43 @@ export class EspaceRepository {
       count: res ? parseInt(res.count || '0', 10) : 0,
       totalTaille: res ? parseInt(res.totalTaille || '0', 10) : 0,
     };
+  }
+
+  /**
+   * Statistiques de plusieurs espaces en deux requêtes, quel que soit leur nombre : une requête
+   * par espace épuiserait les connexions à la base. Un espace vide est absent du résultat.
+   */
+  async statistiquesDe(espaceIds: string[]): Promise<Map<string, StatistiquesEspace>> {
+    const stats = new Map<string, StatistiquesEspace>();
+    if (espaceIds.length === 0) return stats;
+    const pour = (id: string): StatistiquesEspace => {
+      const existantes = stats.get(id) ?? { nbSousEspaces: 0, nbDocuments: 0, tailleDocuments: 0 };
+      stats.set(id, existantes);
+      return existantes;
+    };
+
+    const enfants: { id: string; nombre: number }[] = await this.repo.query(
+      `SELECT parent_id AS id, COUNT(*)::int AS nombre
+       FROM espaces_documentaires.espaces
+       WHERE parent_id = ANY($1)
+       GROUP BY parent_id`,
+      [espaceIds],
+    );
+    for (const ligne of enfants) pour(ligne.id).nbSousEspaces = ligne.nombre;
+
+    const documents: { id: string; nombre: number; taille: string }[] = await this.repo.query(
+      `SELECT espace_id AS id, COUNT(*)::int AS nombre, COALESCE(SUM(taille_octets), 0) AS taille
+       FROM espaces_documentaires.documents_ref
+       WHERE espace_id = ANY($1)
+       GROUP BY espace_id`,
+      [espaceIds],
+    );
+    for (const ligne of documents) {
+      const espace = pour(ligne.id);
+      espace.nbDocuments = ligne.nombre;
+      espace.tailleDocuments = Number(ligne.taille);
+    }
+    return stats;
   }
 
   /**

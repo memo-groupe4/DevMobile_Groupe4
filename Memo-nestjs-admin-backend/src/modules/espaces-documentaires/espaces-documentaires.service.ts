@@ -6,7 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { EspaceRepository } from './repositories/espace.repository';
+import { EspaceRepository, StatistiquesEspace } from './repositories/espace.repository';
 import { TypeEspaceRepository } from './repositories/type-espace.repository';
 import { CreateEspaceDto } from './dto/create-espace.dto';
 import { UpdateEspaceDto } from './dto/update-espace.dto';
@@ -370,7 +370,8 @@ export class EspacesDocumentairesService {
       throw new NotFoundException(MESSAGE_INTROUVABLE);
     }
 
-    return this.formaterReponse(espace);
+    const [reponse] = await this.formaterReponses([espace]);
+    return reponse;
   }
 
   /**
@@ -384,7 +385,7 @@ export class EspacesDocumentairesService {
     const page = query.page || 1;
     const limit = query.limit || 10;
 
-    const data = await Promise.all(espaces.map((e) => this.formaterReponse(e)));
+    const data = await this.formaterReponses(espaces);
 
     return {
       data,
@@ -459,7 +460,7 @@ export class EspacesDocumentairesService {
       }
     }
     const ancetres = await this.espaceRepository.ancetresDe(espaceIds);
-    return Promise.all(ancetres.map((e) => this.formaterReponse(e)));
+    return this.formaterReponses(ancetres);
   }
 
   /**
@@ -561,12 +562,12 @@ export class EspacesDocumentairesService {
     };
   }
 
-  private async formaterReponse(espace: Espace): Promise<EspaceResponseDto> {
-    const [nbSousEspaces, docStats] = await Promise.all([
-      this.espaceRepository.countSousEspaces(espace.id),
-      this.espaceRepository.getDocumentsStats(espace.id),
-    ]);
+  private async formaterReponses(espaces: Espace[]): Promise<EspaceResponseDto[]> {
+    const stats = await this.espaceRepository.statistiquesDe(espaces.map((e) => e.id));
+    return espaces.map((e) => this.formaterReponse(e, stats.get(e.id)));
+  }
 
+  private formaterReponse(espace: Espace, stats?: StatistiquesEspace): EspaceResponseDto {
     return {
       id: espace.id,
       ecole_id: espace.ecole_id,
@@ -583,9 +584,9 @@ export class EspacesDocumentairesService {
       statut: espace.statut,
       confidentialite: espace.confidentialite,
       ordre: espace.ordre,
-      nb_sous_espaces: nbSousEspaces,
-      nb_documents: docStats.count,
-      taille_documents_octets: docStats.totalTaille,
+      nb_sous_espaces: stats?.nbSousEspaces ?? 0,
+      nb_documents: stats?.nbDocuments ?? 0,
+      taille_documents_octets: stats?.tailleDocuments ?? 0,
       cree_a: espace.cree_a,
       mis_a_jour_a: espace.mis_a_jour_a,
     };

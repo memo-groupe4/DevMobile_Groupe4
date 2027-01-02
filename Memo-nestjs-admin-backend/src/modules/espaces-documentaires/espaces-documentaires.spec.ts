@@ -18,6 +18,8 @@ function preparer() {
     getHauteur: vi.fn().mockResolvedValue(1),
     findDescendantsIds: vi.fn().mockResolvedValue([]),
     countSousEspaces: vi.fn().mockResolvedValue(0),
+    findWithFilters: vi.fn(),
+    statistiquesDe: vi.fn().mockResolvedValue(new Map()),
     getDocumentsStats: vi.fn().mockResolvedValue({ count: 0, totalTaille: 0 }),
   };
   const types = {
@@ -68,6 +70,25 @@ describe('EspacesDocumentairesService : déplacement', () => {
     espaces.getHauteur.mockResolvedValue(2);
     await service.deplacer('e1', { nouveau_parent_id: 'p' });
     expect(espaces.save).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('EspacesDocumentairesService : statistiques de la liste', () => {
+  it('lit les statistiques de toute la page en une fois', async () => {
+    const { service, espaces } = preparer();
+    const page = Array.from({ length: 100 }, (_, i) => ({ id: `e${i}`, ecole_id: 'ecole-a' }));
+    espaces.findWithFilters.mockResolvedValue([page, 100]);
+    espaces.statistiquesDe.mockResolvedValue(
+      new Map([['e1', { nbSousEspaces: 2, nbDocuments: 3, tailleDocuments: 50 }]]),
+    );
+
+    const { data } = await service.lister({ page: 1, limit: 100 });
+
+    expect(espaces.statistiquesDe).toHaveBeenCalledTimes(1);
+    expect(espaces.countSousEspaces).not.toHaveBeenCalled();
+    expect(espaces.getDocumentsStats).not.toHaveBeenCalled();
+    expect(data[1]).toMatchObject({ nb_sous_espaces: 2, nb_documents: 3, taille_documents_octets: 50 });
+    expect(data[0]).toMatchObject({ nb_sous_espaces: 0, nb_documents: 0, taille_documents_octets: 0 });
   });
 });
 
