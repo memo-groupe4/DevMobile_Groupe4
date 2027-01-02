@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { SessionService } from '@core/services/session.service';
 import { AuthService } from '@core/services/auth.service';
 
@@ -7,6 +7,18 @@ import { AuthService } from '@core/services/auth.service';
   template: `
     <header class="topbar" role="banner">
       <div class="topbar-context" aria-label="Espace d’administration">
+        <button
+          type="button"
+          class="btn-sidebar"
+          (click)="toggleSidebar.emit()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Afficher ou réduire le menu principal"
+          title="Afficher ou réduire le menu principal"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
         <span class="context-mark" aria-hidden="true"></span>
         <span class="context-name">Administration</span>
       </div>
@@ -55,6 +67,34 @@ import { AuthService } from '@core/services/auth.service';
       color: #8993ab;
       font-size: 0.78rem;
       font-weight: 600;
+    }
+
+    .btn-sidebar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #e8edf5;
+      border-radius: 9px;
+      background: #fff;
+      color: #63708e;
+      cursor: pointer;
+
+      &:hover {
+        border-color: #ccd6f5;
+        background: #f7f8ff;
+        color: #345bd0;
+      }
+
+      svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-width: 1.8;
+      }
     }
 
     .context-mark {
@@ -143,6 +183,9 @@ import { AuthService } from '@core/services/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopbarComponent {
+  @Input() sidebarCollapsed = false;
+  @Output() readonly toggleSidebar = new EventEmitter<void>();
+
   protected readonly sessionService = inject(SessionService);
   private readonly authService = inject(AuthService);
 

@@ -21,59 +21,33 @@ interface IndicateurTableau {
   selector: 'app-tableau-de-bord-page',
   imports: [RouterLink],
   template: `
-    <div class="dashboard">
-      <section class="welcome-banner" aria-labelledby="dashboard-title">
-        <div class="welcome-copy">
-          <span class="eyebrow">ESPACE D’ADMINISTRATION</span>
-          <h1 id="dashboard-title">Bonjour {{ prenom() }}, bienvenue sur Mémo</h1>
-          <p>Retrouvez en un coup d’œil les indicateurs et les outils de gestion de votre plateforme.</p>
-          <span class="welcome-date">{{ dateDuJour }}</span>
-        </div>
-        <div class="welcome-decoration" aria-hidden="true">
-          <img src="assets/pages_design/memo-logo-exact-trans.png" alt="" width="98" height="76" />
-        </div>
-      </section>
-
-      <section class="stats-grid" aria-label="Indicateurs de la plateforme">
-        @for (indicateur of indicateurs(); track indicateur.label) {
-          <a class="stat-card" [class]="indicateur.couleur" [routerLink]="indicateur.route">
-            <span class="stat-icon" aria-hidden="true">
-              @switch (indicateur.couleur) {
-                @case ('schools') {
-                  <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6" /></svg>
-                }
-                @case ('users') {
-                  <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-14a4 4 0 0 1 0 8m2 1a5 5 0 0 1 3 5" /></svg>
-                }
-                @case ('documents') {
-                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8m-8 4h8" /></svg>
-                }
-                @default {
-                  <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4" /></svg>
-                }
-              }
-            </span>
-            <span class="stat-content">
-              <span class="stat-label">{{ indicateur.label }}</span>
-              <strong class="stat-value">{{ indicateur.valeur }}</strong>
-              <span class="stat-detail">{{ indicateur.detail }}</span>
-            </span>
-            <span class="stat-arrow" aria-hidden="true">↗</span>
-          </a>
-        }
-      </section>
-
-      <div class="dashboard-columns">
-        <section class="dashboard-panel attention-panel" aria-labelledby="attention-title">
-          <div class="panel-heading">
+    <div
+      class="dashboard-workspace"
+      [class.attention-collapsed]="!attentionPanelOpen()"
+      [class.shortcuts-collapsed]="!shortcutsPanelOpen()"
+    >
+      <aside class="dashboard-panel attention-panel" [class.is-collapsed]="!attentionPanelOpen()">
+        <header class="panel-heading">
+          @if (attentionPanelOpen()) {
             <div>
-              <span class="eyebrow">À SUIVRE</span>
-              <h2 id="attention-title">Points d’attention</h2>
+              <span class="eyebrow">SURVEILLANCE</span>
+              <h2 id="attention-title">À suivre</h2>
             </div>
-            <span class="panel-icon" aria-hidden="true">✓</span>
-          </div>
-
-          <ul class="attention-list">
+          }
+          <button
+            type="button"
+            class="panel-toggle"
+            (click)="attentionPanelOpen.update((ouvert) => !ouvert)"
+            [attr.aria-expanded]="attentionPanelOpen()"
+            [attr.aria-controls]="attentionPanelOpen() ? 'attention-list' : null"
+            [attr.aria-label]="attentionPanelOpen() ? 'Replier le panneau de surveillance' : 'Déplier le panneau de surveillance'"
+            [title]="attentionPanelOpen() ? 'Replier' : 'Déplier'"
+          >
+            {{ attentionPanelOpen() ? '‹' : '›' }}
+          </button>
+        </header>
+        @if (attentionPanelOpen()) {
+          <ul class="attention-list" id="attention-list" aria-labelledby="attention-title">
             @if (ecoles()?.suspendues; as suspendues) {
               @if (suspendues > 0) {
                 <li>
@@ -113,31 +87,122 @@ interface IndicateurTableau {
             @if (statsChargement()) {
               <li class="all-clear">
                 <span class="clear-icon loading-icon" aria-hidden="true">…</span>
-                <span><strong>Chargement des indicateurs</strong><small>Les données de vos espaces sont en cours de récupération.</small></span>
+                <span><strong>Chargement des indicateurs</strong><small>Les données sont en cours de récupération.</small></span>
               </li>
             } @else if (statistiquesEnErreur()) {
               <li class="all-clear">
                 <span class="clear-icon error-icon" aria-hidden="true">!</span>
-                <span><strong>Indicateurs indisponibles</strong><small>Une erreur de chargement a été signalée.</small></span>
+                <span><strong>Indicateurs indisponibles</strong><small>Le chargement a échoué.</small></span>
               </li>
             } @else if (!aDesPointsAttention()) {
               <li class="all-clear">
                 <span class="clear-icon" aria-hidden="true">✓</span>
-                <span><strong>Tout est à jour</strong><small>Aucun point d’attention dans vos espaces de gestion.</small></span>
+                <span><strong>Tout est à jour</strong><small>Aucun point d’attention dans vos espaces.</small></span>
               </li>
             }
           </ul>
+        } @else {
+          <span class="collapsed-panel-mark" aria-hidden="true">!</span>
+        }
+      </aside>
+
+      <main class="dashboard-center">
+        <section class="welcome-banner" aria-labelledby="dashboard-title">
+          <div class="welcome-copy">
+            <span class="eyebrow">ESPACE D’ADMINISTRATION</span>
+            <h1 id="dashboard-title">Bonjour {{ prenom() }}, bienvenue sur Mémo</h1>
+            <p>Retrouvez en un coup d’œil les indicateurs et les outils de gestion de votre plateforme.</p>
+            <span class="welcome-date">{{ dateDuJour }}</span>
+          </div>
+          <div class="welcome-decoration" aria-hidden="true">
+            <img src="assets/pages_design/memo-logo-exact-trans.png" alt="" width="98" height="76" />
+          </div>
         </section>
 
-        <section class="dashboard-panel shortcuts-panel" aria-labelledby="shortcuts-title">
-          <div class="panel-heading">
+        <section class="stats-grid" aria-label="Indicateurs de la plateforme">
+          @for (indicateur of indicateurs(); track indicateur.label) {
+            <a class="stat-card" [class]="indicateur.couleur" [routerLink]="indicateur.route">
+              <span class="stat-icon" aria-hidden="true">
+                @switch (indicateur.couleur) {
+                  @case ('schools') {
+                    <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6" /></svg>
+                  }
+                  @case ('users') {
+                    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-14a4 4 0 0 1 0 8m2 1a5 5 0 0 1 3 5" /></svg>
+                  }
+                  @case ('documents') {
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8m-8 4h8" /></svg>
+                  }
+                  @default {
+                    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4" /></svg>
+                  }
+                }
+              </span>
+              <span class="stat-content">
+                <span class="stat-label">{{ indicateur.label }}</span>
+                <strong class="stat-value">{{ indicateur.valeur }}</strong>
+                <span class="stat-detail">{{ indicateur.detail }}</span>
+              </span>
+              <span class="stat-arrow" aria-hidden="true">↗</span>
+            </a>
+          }
+        </section>
+
+        <section class="summary-dock" [class.is-collapsed]="!summaryDockOpen()">
+          <header class="dock-heading">
+            <div>
+              <span class="eyebrow">VUE D’ENSEMBLE</span>
+              <h2>Résumé de la plateforme</h2>
+            </div>
+            <button
+              type="button"
+              class="panel-toggle"
+              (click)="summaryDockOpen.update((ouvert) => !ouvert)"
+              [attr.aria-expanded]="summaryDockOpen()"
+              [attr.aria-controls]="summaryDockOpen() ? 'summary-content' : null"
+              [attr.aria-label]="summaryDockOpen() ? 'Réduire le résumé' : 'Déplier le résumé'"
+            >
+              {{ summaryDockOpen() ? '⌄' : '⌃' }}
+            </button>
+          </header>
+          @if (summaryDockOpen()) {
+            <div class="summary-content" id="summary-content">
+              @for (indicateur of indicateurs(); track indicateur.label) {
+                <a class="summary-item" [routerLink]="indicateur.route">
+                  <span class="summary-label">{{ indicateur.label }}</span>
+                  <strong>{{ indicateur.valeur }}</strong>
+                  <span class="summary-detail">{{ indicateur.detail }}</span>
+                </a>
+              } @empty {
+                <p class="summary-empty">Aucun indicateur n’est disponible pour votre compte.</p>
+              }
+            </div>
+          }
+        </section>
+      </main>
+
+      <aside class="dashboard-panel shortcuts-panel" [class.is-collapsed]="!shortcutsPanelOpen()">
+        <header class="panel-heading">
+          @if (shortcutsPanelOpen()) {
             <div>
               <span class="eyebrow">NAVIGATION</span>
               <h2 id="shortcuts-title">Accès rapides</h2>
             </div>
-          </div>
-
-          <div class="shortcut-list">
+          }
+          <button
+            type="button"
+            class="panel-toggle"
+            (click)="shortcutsPanelOpen.update((ouvert) => !ouvert)"
+            [attr.aria-expanded]="shortcutsPanelOpen()"
+            [attr.aria-controls]="shortcutsPanelOpen() ? 'shortcut-list' : null"
+            [attr.aria-label]="shortcutsPanelOpen() ? 'Replier les accès rapides' : 'Déplier les accès rapides'"
+            [title]="shortcutsPanelOpen() ? 'Replier' : 'Déplier'"
+          >
+            {{ shortcutsPanelOpen() ? '›' : '‹' }}
+          </button>
+        </header>
+        @if (shortcutsPanelOpen()) {
+          <nav class="shortcut-list" id="shortcut-list" aria-labelledby="shortcuts-title">
             @if (session.aPermission('gerer_ecoles')) {
               <a routerLink="/ecoles"><span class="shortcut-icon schools">⌂</span><span><strong>Gérer les écoles</strong><small>Établissements et statuts</small></span><span class="shortcut-arrow">→</span></a>
             }
@@ -155,18 +220,28 @@ interface IndicateurTableau {
               <a routerLink="/signalements"><span class="shortcut-icon reports">◎</span><span><strong>Examiner les signalements</strong><small>Modération de la plateforme</small></span><span class="shortcut-arrow">→</span></a>
             }
             <a routerLink="/espaces-documentaires"><span class="shortcut-icon documents">▱</span><span><strong>Espaces documentaires</strong><small>Organisation des ressources</small></span><span class="shortcut-arrow">→</span></a>
-          </div>
-        </section>
-      </div>
+          </nav>
+        } @else {
+          <span class="collapsed-panel-mark" aria-hidden="true">↗</span>
+        }
+      </aside>
     </div>
   `,
   styles: `
-    .dashboard {
-      display: flex;
-      flex-direction: column;
-      gap: 1.35rem;
+    .dashboard-workspace {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.68fr) minmax(0, 1.7fr) minmax(190px, 0.68fr);
+      align-items: stretch;
+      gap: 0.9rem;
       max-width: 1440px;
       margin: 0 auto;
+    }
+
+    .dashboard-center {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 0.9rem;
     }
 
     .welcome-banner {
@@ -356,12 +431,15 @@ interface IndicateurTableau {
       border-radius: 14px;
       background: #fff;
       box-shadow: 0 4px 14px rgba(31, 48, 95, 0.035);
+      transition: padding 0.2s ease, width 0.2s ease;
     }
 
     .panel-heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.4rem;
+      min-height: 42px;
       margin-bottom: 0.65rem;
 
       .eyebrow {
@@ -383,6 +461,66 @@ interface IndicateurTableau {
       border-radius: 50%;
       background: #e8f8f2;
       color: #16a579;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .panel-toggle {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #e9edf5;
+      border-radius: 8px;
+      background: #fff;
+      color: #7885a1;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background: #f2f4ff;
+        color: #365bd1;
+      }
+
+      &:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, 0.3);
+        outline-offset: 2px;
+      }
+    }
+
+    .attention-panel,
+    .shortcuts-panel {
+      min-height: 430px;
+      overflow: hidden;
+    }
+
+    .attention-panel.is-collapsed,
+    .shortcuts-panel.is-collapsed {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      padding: 0.7rem 0.45rem;
+    }
+
+    .attention-panel.is-collapsed .panel-heading,
+    .shortcuts-panel.is-collapsed .panel-heading {
+      flex-direction: column;
+      margin-bottom: 0.25rem;
+    }
+
+    .collapsed-panel-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      margin-top: 0.45rem;
+      border-radius: 50%;
+      background: #f1f4ff;
+      color: #566bd7;
       font-size: 0.8rem;
       font-weight: 800;
     }
@@ -501,19 +639,132 @@ interface IndicateurTableau {
     .shortcut-icon.documents { background: #fff0f6; color: #dd4b9a; }
     .shortcut-icon.reports { background: #fff4e8; color: #e3912f; }
 
+    .summary-dock {
+      position: relative;
+      padding: 0.85rem 1rem 1rem;
+      border: 1px solid #e2e8f3;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 8px 26px rgba(38, 52, 98, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .summary-dock.is-collapsed {
+      padding-bottom: 0.85rem;
+    }
+
+    .dock-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+
+      .eyebrow {
+        margin-bottom: 0.2rem;
+      }
+    }
+
+    .dock-heading h2 {
+      color: #18234c;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .summary-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.7rem;
+    }
+
+    .summary-item {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 0.18rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #eef1f7;
+      border-radius: 9px;
+      background: #fafbfe;
+      text-decoration: none;
+
+      &:hover {
+        border-color: #d8def6;
+        background: #f6f7ff;
+      }
+
+      strong {
+        color: #17234b;
+        font-size: 1rem;
+      }
+    }
+
+    .summary-label {
+      color: #73809c;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .summary-detail {
+      color: #18a77d;
+      font-size: 0.6rem;
+    }
+
+    .summary-empty {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #8a94aa;
+      font-size: 0.72rem;
+    }
+
     @media (max-width: 1050px) {
+      .dashboard-workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .dashboard-center {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .attention-panel,
+      .shortcuts-panel {
+        min-height: 0;
+      }
+
       .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 760px) {
-      .dashboard-columns {
+      .dashboard-workspace {
         grid-template-columns: 1fr;
+      }
+
+      .dashboard-center {
+        grid-column: 1;
       }
 
       .welcome-decoration {
         margin-right: 0;
+      }
+
+      .attention-panel.is-collapsed,
+      .shortcuts-panel.is-collapsed {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0.55rem 0.75rem;
+      }
+
+      .attention-panel.is-collapsed .panel-heading,
+      .shortcuts-panel.is-collapsed .panel-heading {
+        flex-direction: row;
+        margin: 0;
+      }
+
+      .collapsed-panel-mark {
+        display: none;
       }
     }
 
@@ -588,6 +839,9 @@ export class TableauDeBordPageComponent implements OnInit {
   protected readonly utilisateurs = signal<StatistiquesUtilisateursTableau | null>(null);
   protected readonly documents = signal<StatistiquesDocumentsTableau | null>(null);
   protected readonly signalements = signal<StatistiquesSignalementsTableau | null>(null);
+  protected readonly attentionPanelOpen = signal(true);
+  protected readonly shortcutsPanelOpen = signal(true);
+  protected readonly summaryDockOpen = signal(true);
   protected readonly statistiquesEnErreur = signal(false);
   private readonly statistiquesChargees = signal(0);
   protected readonly dateDuJour = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date());

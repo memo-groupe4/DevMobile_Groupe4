@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { TopbarComponent } from './topbar/topbar.component';
@@ -18,10 +18,13 @@ import { LoadingOverlayComponent } from '@shared/ui/loading/loading-overlay.comp
     <a href="#contenu-principal" class="skip-link">Aller au contenu</a>
 
     <div class="shell-layout">
-      <app-sidebar />
+      <app-sidebar [class.is-collapsed]="sidebarCollapsed()" />
 
       <div class="shell-main">
-        <app-topbar />
+        <app-topbar
+          [sidebarCollapsed]="sidebarCollapsed()"
+          (toggleSidebar)="sidebarCollapsed.update((collapsed) => !collapsed)"
+        />
 
         <main id="contenu-principal" class="shell-content" tabindex="-1">
           <router-outlet />
@@ -69,4 +72,6 @@ import { LoadingOverlayComponent } from '@shared/ui/loading/loading-overlay.comp
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ShellComponent {}
+export class ShellComponent {
+  protected readonly sidebarCollapsed = signal(false);
+}

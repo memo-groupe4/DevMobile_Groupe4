@@ -145,6 +145,38 @@ const NAVIGATION_SECTIONS = ['Gestion', 'Documentation', 'Modération', 'Systèm
       position: sticky;
       top: 0;
       align-self: flex-start;
+      transition: width 0.2s ease, min-width 0.2s ease;
+    }
+
+    :host(.is-collapsed) {
+      --sidebar-width: 76px;
+    }
+
+    :host(.is-collapsed) .sidebar-brand {
+      justify-content: center;
+      padding: 0;
+    }
+
+    :host(.is-collapsed) .brand-title,
+    :host(.is-collapsed) .nav-section-title,
+    :host(.is-collapsed) .nav-link span,
+    :host(.is-collapsed) .sidebar-footer div {
+      display: none;
+    }
+
+    :host(.is-collapsed) .nav-list {
+      padding: 0 0.55rem;
+    }
+
+    :host(.is-collapsed) .nav-link {
+      justify-content: center;
+      padding: 0.65rem 0;
+    }
+
+    :host(.is-collapsed) .sidebar-footer {
+      justify-content: center;
+      margin-inline: 0.5rem;
+      padding: 0.65rem 0.3rem;
     }
 
     .sidebar-nav {
@@ -285,37 +317,77 @@ const NAVIGATION_SECTIONS = ['Gestion', 'Documentation', 'Modération', 'Systèm
         --sidebar-width: 76px;
       }
 
-      .sidebar-brand {
+      :host:not(.is-collapsed) {
+        --sidebar-width: 250px;
+        position: fixed;
+        z-index: 100;
+        box-shadow: 8px 0 28px rgba(31, 48, 95, 0.12);
+      }
+
+      :host:not(.is-collapsed) .sidebar-brand {
+        justify-content: flex-start;
+        padding: 0 1.25rem;
+      }
+
+      :host:not(.is-collapsed) .brand-title,
+      :host:not(.is-collapsed) .nav-link span {
+        display: initial;
+      }
+
+      :host:not(.is-collapsed) .nav-section-title {
+        display: block;
+      }
+
+      :host:not(.is-collapsed) .sidebar-footer div {
+        display: flex;
+      }
+
+      :host:not(.is-collapsed) .nav-list {
+        padding: 0 0.7rem;
+      }
+
+      :host:not(.is-collapsed) .nav-link {
+        justify-content: flex-start;
+        padding: 0.55rem 0.8rem;
+      }
+
+      :host:not(.is-collapsed) .sidebar-footer {
+        justify-content: flex-start;
+        margin-inline: 0.85rem;
+        padding: 0.85rem 0.7rem;
+      }
+
+      :host(.is-collapsed) .sidebar-brand {
         justify-content: center;
         padding: 0;
       }
 
-      .brand-title,
-      .nav-section-title,
-      .nav-link span,
-      .sidebar-footer div {
+      :host(.is-collapsed) .brand-title,
+      :host(.is-collapsed) .nav-section-title,
+      :host(.is-collapsed) .nav-link span,
+      :host(.is-collapsed) .sidebar-footer div {
         display: none;
       }
 
-      .nav-section {
+      :host(.is-collapsed) .nav-section {
         margin-top: 1rem;
       }
 
-      .nav-list {
+      :host(.is-collapsed) .nav-list {
         padding: 0 0.55rem;
       }
 
-      .nav-link {
+      :host(.is-collapsed) .nav-link {
         justify-content: center;
         padding: 0.65rem 0;
       }
 
-      .nav-link svg {
+      :host(.is-collapsed) .nav-link svg {
         width: 20px;
         height: 20px;
       }
 
-      .sidebar-footer {
+      :host(.is-collapsed) .sidebar-footer {
         justify-content: center;
         margin-inline: 0.5rem;
         padding: 0.65rem 0.3rem;
@@ -323,20 +395,24 @@ const NAVIGATION_SECTIONS = ['Gestion', 'Documentation', 'Modération', 'Systèm
     }
 
     @media (max-width: 560px) {
-      :host {
+      :host(.is-collapsed) {
         --sidebar-width: 58px;
       }
 
-      .brand-logo {
+      :host(.is-collapsed) .brand-logo {
         width: 30px;
       }
 
-      .nav-list {
+      :host(.is-collapsed) .nav-list {
         padding-inline: 0.35rem;
       }
 
-      .sidebar-footer {
+      :host(.is-collapsed) .sidebar-footer {
         display: none;
+      }
+
+      :host:not(.is-collapsed) {
+        --sidebar-width: min(240px, 75vw);
       }
     }
   `,
