@@ -39,10 +39,14 @@ export default function SecurityView() {
       <BackHeader title={tr('Confidentialité et sécurité')} />
       <SectionLabel>{tr('Compte')}</SectionLabel>
       <Card row>
-        <Image source={IMAGES.google} style={{ width: 28, height: 28 }} contentFit="contain" />
+        {profile?.invite ? (
+          <IconTile icon="person-outline" size={28} iconSize={16} />
+        ) : (
+          <Image source={IMAGES.google} style={{ width: 28, height: 28 }} contentFit="contain" />
+        )}
         <View style={{ flex: 1 }}>
-          <AppText variant="title">{tr('Compte connecté')}</AppText>
-          <AppText variant="caption" color={C.text2}>{profile?.email}</AppText>
+          <AppText variant="title">{profile?.invite ? tr('Mode invité') : tr('Compte connecté')}</AppText>
+          <AppText variant="caption" color={C.text2}>{profile?.invite ? tr('Sans compte : documents publics uniquement') : profile?.email}</AppText>
         </View>
         <IconTile icon="checkmark" bg={C.success} color={C.white} size={24} iconSize={14} />
       </Card>

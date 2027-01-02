@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AffectationRepository } from '../repositories/affectation.repository';
 import { StatutAffectation } from '../entities/attribution.entity';
 import { ProfilUtilisateurPortRegistre } from './profil-utilisateur.port';
@@ -11,6 +12,7 @@ import {
   peutDansEcole,
 } from '../../../shared/acces/perimetre';
 import { Permission } from '../../../shared/enums/permission.enum';
+import { accesInviteActif, estInvite, perimetreInvite } from '../../../shared/acces/invite';
 
 /**
  * Point d'entrée unique du contrôle d'accès (document d'interaction, 4.3).
@@ -20,6 +22,9 @@ import { Permission } from '../../../shared/enums/permission.enum';
  *   personne, calculée AVANT la recherche.
  *
  * Seules les affectations et l'état des espaces sont lus : jamais les rôles.
+ * Un invité (session sans compte) n'a ni profil ni affectation : ses droits sont fixes, limités
+ * aux espaces publics. Ils sont refusés dès que INVITE_ACTIF passe à « false ».
+ *
  * Aucun cache ici : chaque appel relit l'état courant. Le Chat RAG peut mettre le résultat en
  * cache par utilisateur, à invalider sur les événements `affectation.*`, `espace.*` et `ecole.*`.
  */
@@ -29,9 +34,17 @@ export class AccesService implements ResolveurPerimetre {
     private readonly repository: AffectationRepository,
     private readonly profils: ProfilUtilisateurPortRegistre,
     private readonly espacesService: EspacesDocumentairesService,
+    private readonly config: ConfigService,
   ) {}
 
+  private invitesAutorises(): boolean {
+    return accesInviteActif(this.config.get('INVITE_ACTIF'));
+  }
+
   async resoudre(utilisateurId: string): Promise<PerimetreAppelant | null> {
+    if (estInvite(utilisateurId)) {
+      return this.invitesAutorises() ? perimetreInvite(utilisateurId) : null;
+    }
     const profil = await this.profils.obtenirProfil(utilisateurId);
     if (!profil || profil.supprime || profil.statut !== 'actif') {
       return null;
@@ -114,9 +127,12 @@ export class AccesService implements ResolveurPerimetre {
    *   (espaces affectés avec `interroger`) ∪ (leurs ancêtres)
    *   ∪ (tous les espaces de son école si elle est Administrateur école avec `interroger`)
    *   ∪ (tous les espaces si elle est Administrateur plateforme avec `interroger`)
-   * limités aux espaces actifs d'écoles actives. Seule `interroger` remonte vers les parents.
+   * limités aux espaces actifs d'écoles actives. Un invité : les seuls espaces publics. Seule `interroger` remonte vers les parents.
    */
   async findAccessibleEspaceIds(utilisateurId: string): Promise<string[]> {
+    if (estInvite(utilisateurId)) {
+      return this.invitesAutorises() ? this.espacesService.idsPublicsActifs() : [];
+    }
     const profil = await this.profils.obtenirProfil(utilisateurId);
     if (!profil || profil.supprime || profil.statut !== 'actif') {
       return [];

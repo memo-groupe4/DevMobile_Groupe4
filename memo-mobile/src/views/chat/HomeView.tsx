@@ -64,11 +64,14 @@ export default function HomeView() {
       {!online ? <OfflineBanner /> : null}
       {sync.error ? <Note icon="cloud-offline-outline" warn>{tr('Synchronisation incomplète : {0}', tx(sync.error))}</Note> : null}
       <View style={{ gap: 8 }}>
-        <AppText variant="display">{tr('Bonjour {0},', profile?.prenom || profile?.nom || '')}</AppText>
+        <AppText variant="display">{tr('Bonjour {0},', profile?.invite ? tr('Invité') : profile?.prenom || profile?.nom || '')}</AppText>
         <AppText variant="lead" color={C.text2}>
           {online ? tr('Posez une question à Mémo et trouvez rapidement ce que vous cherchez.') : tr('Vos contenus téléchargés restent consultables. Vos questions partiront au retour du réseau.')}
         </AppText>
       </View>
+      {profile?.invite ? (
+        <Note icon="person-outline">{tr('Mode invité : Mémo répond uniquement avec les documents publics. Connectez-vous depuis le profil pour accéder à ceux de votre école.')}</Note>
+      ) : null}
       {!canAsk ? (
         <Note icon="lock-closed-outline">{tr('Votre rôle ne permet pas encore de poser des questions. Contactez votre établissement.')}</Note>
       ) : online ? (

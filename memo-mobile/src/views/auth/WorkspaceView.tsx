@@ -37,7 +37,7 @@ export default function WorkspaceView() {
           ))}
         </View>
       ))}
-      <Note>{tr('Vos rôles et vos espaces sont attribués par votre établissement.')}</Note>
+      <Note>{profile?.invite ? tr('Connectez-vous pour accéder aux documents de votre école.') : tr('Vos rôles et vos espaces sont attribués par votre établissement.')}</Note>
     </Screen>
   );
 }

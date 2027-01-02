@@ -9,6 +9,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../modules/auth/decorators/public.decorator';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
+import { ACCESSIBLE_INVITE_KEY } from '../decorators/accessible-invite.decorator';
+import { estInvite } from '../acces/invite';
 import {
   aPermission,
   RESOLVEUR_PERIMETRE,
@@ -25,6 +27,8 @@ import {
  * 3. Vérifie les permissions exigées par `@Permissions(...)` : l'appelant doit les
  *    posséder dans au moins une école. Le filtrage fin par école est fait ensuite
  *    par le service concerné.
+ * 4. Un invité n'accède qu'aux routes dont il a la permission, ou marquées `@AccessibleInvite()` :
+ *    les routes ouvertes à « tout compte connecté » lui sont fermées par défaut.
  */
 @Injectable()
 export class PermissionGuard implements CanActivate {
@@ -59,6 +63,13 @@ export class PermissionGuard implements CanActivate {
       context.getClass(),
     ]);
     if (!requises || requises.length === 0) {
+      const ouverteAuxInvites = this.reflector.getAllAndOverride<boolean>(ACCESSIBLE_INVITE_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (estInvite(utilisateurId) && !ouverteAuxInvites) {
+        throw new ForbiddenException('Connectez-vous avec un compte pour effectuer cette action.');
+      }
       return true;
     }
 

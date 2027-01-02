@@ -16,6 +16,8 @@ export interface Profil {
   permissions: string[];
   estAdminPlateforme: boolean;
   ecolesAdministrees: string[];
+  /** Session sans compte, limitée aux espaces publics. */
+  invite?: boolean;
 }
 
 export interface Zone {

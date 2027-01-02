@@ -8,9 +8,14 @@ import { RefreshToken } from './refresh-token.entity';
 import { RefreshTokenRepository } from './refresh-token.repository';
 import { UtilisateursService } from '../utilisateurs/utilisateurs.service';
 import { StatutUtilisateur } from '../utilisateurs/entities/utilisateur.entity';
+import { accesInviteActif, estInvite } from '../../shared/acces/invite';
+
+/** Marque un jeton de rafraîchissement d'invité : il ne doit jamais servir de jeton d'accès. */
+const USAGE_REFRESH_INVITE = 'refresh_invite';
 
 export interface TokenPayload {
   sub: string;
+  usage?: string;
 }
 
 export interface AuthTokensResult {
@@ -54,13 +59,42 @@ export class TokenService {
   async verifierAcces(token: string): Promise<TokenPayload> {
     try {
       const payload = await this.jwtService.verifyAsync<TokenPayload>(token);
-      if (!payload || !payload.sub) {
+      if (!payload || !payload.sub || payload.usage) {
         throw new UnauthorizedException('Identifiants invalides');
       }
       return { sub: payload.sub };
     } catch {
       throw new UnauthorizedException('Identifiants invalides');
     }
+  }
+
+  /**
+   * Session d'invité, sans aucune ligne en base : le jeton de rafraîchissement est lui aussi un
+   * jeton signé (la table des jetons référence un compte, qu'un invité n'a pas). Il n'est donc pas
+   * révocable un par un ; il ne donne accès qu'aux espaces publics, et INVITE_ACTIF les coupe tous.
+   */
+  async emettreSessionInvite(inviteId: string): Promise<AuthTokensResult> {
+    return {
+      accessToken: await this.signerAcces(inviteId),
+      refreshToken: await this.jwtService.signAsync(
+        { sub: inviteId, usage: USAGE_REFRESH_INVITE },
+        { expiresIn: `${this.refreshTtlDays}d` as any },
+      ),
+      expiresIn: 15 * 60,
+      utilisateur: { id: inviteId, email: '', nom: 'Invité', ecoleId: '' },
+    };
+  }
+
+  private async faireTournerInvite(refreshToken: string): Promise<AuthTokensResult> {
+    const payload = await this.jwtService.verifyAsync<TokenPayload>(refreshToken).catch(() => null);
+    if (
+      payload?.usage !== USAGE_REFRESH_INVITE ||
+      !estInvite(payload.sub) ||
+      !accesInviteActif(this.config.get('INVITE_ACTIF'))
+    ) {
+      throw new UnauthorizedException('Identifiants invalides');
+    }
+    return this.emettreSessionInvite(payload.sub);
   }
 
   async emettreRefresh(utilisateurId: string, manager?: EntityManager): Promise<string> {
@@ -94,6 +128,10 @@ export class TokenService {
     }
 
     const parts = refreshToken.split('.');
+    // Jeton signé (trois parties) : session d'invité
+    if (parts.length === 3) {
+      return this.faireTournerInvite(refreshToken);
+    }
     if (parts.length !== 2) {
       throw new UnauthorizedException('Identifiants invalides');
     }

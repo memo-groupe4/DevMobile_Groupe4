@@ -307,6 +307,19 @@ export class EspaceRepository {
   }
 
   /**
+   * Espaces publics actifs d'écoles actives. Seul `role_systeme` compte : `confidentialite` est
+   * une simple étiquette modifiable, elle n'ouvre aucun accès.
+   */
+  async idsPublicsActifs(): Promise<string[]> {
+    const res = await this.repo.query(
+      `SELECT e.id FROM espaces_documentaires.espaces e
+       JOIN espaces_documentaires.ecoles_ref c ON c.id = e.ecole_id AND c.statut = 'active'
+       WHERE e.statut = 'actif' AND e.role_systeme = 'public'`,
+    );
+    return res.map((r: { id: string }) => r.id);
+  }
+
+  /**
    * Identifiants des espaces donnés et de tous leurs ancêtres, limités aux espaces
    * actifs d'écoles actives. Un parent inactif ne contribue pas, mais ne coupe pas
    * la chaîne au-dessus de lui : le parcours récursif ignore le statut, le filtre

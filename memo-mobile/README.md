@@ -74,6 +74,12 @@ L'URL de base inclut le préfixe `/api` et ne doit pas se terminer par `/`.
 
 Les comptes se créent dans le portail web : une personne inconnue ne peut pas se connecter.
 
+### Mode invité
+
+« Continuer en tant qu’invité » ouvre une session sans compte (`POST /auth/invite`), limitée aux espaces
+système « public » des écoles actives. Le backend la règle avec `INVITE_ACTIF`, `INVITE_QUESTIONS_MOIS` et
+`INVITE_QUESTIONS_MOIS_TOTAL`.
+
 ### Connexion Google
 
 La connexion Google ne fonctionne **pas dans Expo Go** (code natif) : utiliser un build

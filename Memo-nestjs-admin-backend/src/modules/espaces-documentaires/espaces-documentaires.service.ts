@@ -113,6 +113,11 @@ export class EspacesDocumentairesService {
     return this.espaceRepository.idsActifsParEcoles(ecoleIds);
   }
 
+  /** Espaces système « public » actifs, de toutes les écoles actives (accès invité). */
+  async idsPublicsActifs(): Promise<string[]> {
+    return this.espaceRepository.idsPublicsActifs();
+  }
+
   // ---------------------------------------------------------------------------
   // Opérations du portail
   // ---------------------------------------------------------------------------

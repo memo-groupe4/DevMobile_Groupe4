@@ -20,6 +20,7 @@ import { LoginPasswordDto } from './dto/login-password.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { Public } from './decorators/public.decorator';
 import { CurrentUser } from './decorators/current-user.decorator';
+import { AccessibleInvite } from '../../shared/decorators/accessible-invite.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -104,6 +105,19 @@ export class AuthController {
     return this.handleTokenResponse(result, req, res);
   }
 
+  /** Réservé à l'application mobile : les jetons sont toujours dans le corps, jamais en cookie. */
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('invite')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Session invité, sans compte : espaces publics uniquement' })
+  @ApiResponse({ status: 200, description: 'Session ouverte' })
+  @ApiResponse({ status: 403, description: 'Accès invité désactivé (INVITE_ACTIF=false)' })
+  @ApiResponse({ status: 429, description: 'Trop de requêtes' })
+  async loginInvite() {
+    return this.authService.loginInvite();
+  }
+
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
@@ -125,6 +139,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @AccessibleInvite()
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Déconnexion et révocation du refresh token' })
@@ -146,6 +161,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @AccessibleInvite()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Profil de l’utilisateur authentifié' })
   @ApiResponse({ status: 200, description: 'Données utilisateur' })

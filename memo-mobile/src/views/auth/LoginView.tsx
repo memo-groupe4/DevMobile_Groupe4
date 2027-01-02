@@ -10,6 +10,7 @@ import { Note } from '@/components/Status';
 import { ApiError } from '@/api';
 import type { Profil } from '@/api/types';
 import { authService } from '@/services/auth.service';
+import { syncNow } from '@/services/sync.service';
 import { C, FONT, themed } from '@/theme';
 import { tx, tr } from '@/i18n';
 
@@ -44,6 +45,20 @@ export default function LoginView() {
     }
   };
 
+  const loginGuest = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      await authService.signInAsGuest();
+      router.replace('/home');
+      syncNow();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const loginPassword = () => {
     if (!email.trim() || !password) return setError(tr('Saisissez votre e-mail et votre mot de passe.'));
     connect(() => authService.signInWithPassword(email, password), false);
@@ -71,6 +86,8 @@ export default function LoginView() {
             ) : (
               <AppButton title={tr('Se connecter avec un mot de passe')} type="ghost" small full={false} onPress={() => setWithPassword(true)} />
             )}
+            <AppButton title={tr('Continuer en tant qu’invité')} type="secondary" icon="person-outline" disabled={loading} onPress={loginGuest} />
+            <AppText variant="caption" color={C.text2} center>{tr('Sans compte : documents publics uniquement')}</AppText>
           </View>
           <AppText variant="caption" color={C.text2} center>
             {tr('En vous connectant, vous acceptez nos')}{'\n'}

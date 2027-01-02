@@ -31,6 +31,11 @@ export const validationSchema = Joi.object({
   SEED_ADMIN_EMAIL: Joi.string().email({ tlds: { allow: false } }).optional(),
   SEED_ADMIN_PASSWORD: Joi.string().min(12).optional(),
 
+  // Accès invité de l'application mobile (espaces publics, sans compte)
+  INVITE_ACTIF: Joi.boolean().default(true),
+  INVITE_QUESTIONS_MOIS: Joi.number().integer().min(0).default(20),
+  INVITE_QUESTIONS_MOIS_TOTAL: Joi.number().integer().min(0).default(1000),
+
   THROTTLE_TTL: Joi.number().default(60),
   THROTTLE_LIMIT: Joi.number().default(30),
 

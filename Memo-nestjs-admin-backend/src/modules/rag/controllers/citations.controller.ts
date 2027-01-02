@@ -2,6 +2,7 @@ import { Controller, Get, HttpStatus, Param, ParseUUIDPipe } from '@nestjs/commo
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PreuveService } from '../preuve/preuve.service';
 import { Permissions } from '../../../shared/decorators/permissions.decorator';
+import { AccessibleInvite } from '../../../shared/decorators/accessible-invite.decorator';
 import { CurrentUser } from '../../../shared/decorators/current-user.decorator';
 
 class PreuveDto {
@@ -37,6 +38,7 @@ export class CitationsController {
 
   @Get(':passageId')
   @Permissions()
+  @AccessibleInvite()
   @ApiOperation({ summary: 'Ouvrir la source d’une citation : document, version, page, zone, extrait et lien' })
   @ApiResponse({ status: HttpStatus.OK, type: PreuveDto })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Citation introuvable' })

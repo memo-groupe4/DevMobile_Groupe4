@@ -1,4 +1,4 @@
-// Connexion (Google ou e-mail/mot de passe), profil et permissions, déconnexion.
+// Connexion (Google, e-mail/mot de passe ou invité), profil et permissions, déconnexion.
 import { Platform } from 'react-native';
 import { api, ApiError } from '@/api';
 import type { Profil, Session } from '@/api/types';
@@ -29,6 +29,7 @@ export const PERMISSIONS = {
 
 export function roleLabel(profile: Profil | null) {
   if (!profile) return '';
+  if (profile.invite) return 'Invité';
   if (profile.estAdminPlateforme) return 'Administrateur plateforme';
   if (profile.ecolesAdministrees.length) return 'Administrateur d’école';
   if (profile.permissions.includes(PERMISSIONS.upload)) return 'Contributeur';
@@ -74,6 +75,11 @@ export const authService = {
 
   async signInWithPassword(email: string, password: string) {
     return openSession(await api.loginPassword(email.trim().toLowerCase(), password));
+  },
+
+  /** Sans compte : le serveur n'ouvre que les espaces publics. */
+  async signInAsGuest() {
+    return openSession(await api.loginGuest());
   },
 
   async refreshProfile() {

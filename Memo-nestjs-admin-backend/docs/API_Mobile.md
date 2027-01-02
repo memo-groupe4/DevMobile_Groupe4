@@ -16,7 +16,7 @@ La référence exacte des champs est la documentation Swagger, servie par l'API 
 | Format | JSON en UTF-8. Champs en `snake_case`, sauf les routes `/auth` (`camelCase`, historique) |
 | Dates | Chaînes ISO 8601 en UTC (`2026-12-06T10:00:00.000Z`) |
 | Identifiants | UUID |
-| Authentification | En-tête `Authorization: Bearer <accessToken>` sur toutes les routes sauf `/auth/google`, `/auth/login`, `/auth/refresh` |
+| Authentification | En-tête `Authorization: Bearer <accessToken>` sur toutes les routes sauf `/auth/google`, `/auth/login`, `/auth/invite`, `/auth/refresh` |
 | Champs inconnus | Refusés (400) : n'envoyez que les champs documentés |
 | Limite de débit | 30 requêtes par minute et par client par défaut ; `429` au-delà |
 
@@ -49,10 +49,15 @@ rafraîchissement est alors renvoyé dans le corps (et non dans un cookie, rése
 |---|---|---|
 | `POST /auth/google` | `{ "idToken": "<jeton Google>" }` | `{ accessToken, refreshToken, expiresIn, utilisateur }` |
 | `POST /auth/login` | `{ "email", "motDePasse" }` | idem |
+| `POST /auth/invite` | — | idem : session **invité**, sans compte |
 | `POST /auth/refresh` | `{ "refreshToken" }` | idem, avec un **nouveau** `refreshToken` |
 | `POST /auth/logout` | `{ "refreshToken" }` | `{ message }` |
 | `GET /auth/me` | — | profil + `permissions`, `estAdminPlateforme`, `ecolesAdministrees` |
 
+- **Invité** : `GET /auth/me` renvoie `invite: true`. Il lit et interroge seulement les espaces système
+  « public » des écoles actives, et son historique est lié à sa session (perdu à la déconnexion). Son
+  quota est fixé par `INVITE_QUESTIONS_MOIS` et `INVITE_QUESTIONS_MOIS_TOTAL`, toujours bloquant.
+  `403` sur `/auth/invite` si `INVITE_ACTIF=false`.
 - `accessToken` vit 15 minutes (`expiresIn` en secondes). Rafraîchissez à l'expiration ou sur un `401`.
 - Le `refreshToken` change à chaque rafraîchissement : **remplacez** l'ancien. Gardez-le dans un stockage
   sécurisé (Keychain / Keystore), jamais en clair.

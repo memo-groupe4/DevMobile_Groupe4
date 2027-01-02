@@ -1,4 +1,5 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { GoogleVerifierService } from './google-verifier.service';
 import { PasswordService } from './password.service';
 import { AuthTokensResult, TokenService } from './token.service';
@@ -7,6 +8,7 @@ import { EcolesService } from '../ecoles/ecoles.service';
 import { StatutEcole } from '../ecoles/entities/ecole.entity';
 import { StatutUtilisateur, Utilisateur } from '../utilisateurs/entities/utilisateur.entity';
 import { AccesService } from '../affectations';
+import { accesInviteActif, estInvite, nouvelIdInvite } from '../../shared/acces/invite';
 
 export interface UserProfileResponse {
   id: string;
@@ -21,6 +23,8 @@ export interface UserProfileResponse {
   ecolesAdministrees: string[];
   /** Permissions par école (ecoleId → codes). */
   permissionsParEcole: Record<string, string[]>;
+  /** Session sans compte, limitée aux espaces publics. */
+  invite: boolean;
 }
 
 @Injectable()
@@ -34,7 +38,16 @@ export class AuthService {
     private readonly utilisateursService: UtilisateursService,
     private readonly ecolesService: EcolesService,
     private readonly accesService: AccesService,
+    private readonly config: ConfigService,
   ) {}
+
+  /** Session d'invité : aucun compte créé, accès aux seuls espaces publics. */
+  async loginInvite(): Promise<AuthTokensResult> {
+    if (!accesInviteActif(this.config.get('INVITE_ACTIF'))) {
+      throw new ForbiddenException('L’accès invité n’est pas disponible.');
+    }
+    return this.tokenService.emettreSessionInvite(nouvelIdInvite());
+  }
 
   async loginWithGoogle(idToken: string): Promise<AuthTokensResult> {
     const verified = await this.googleVerifier.verify(idToken);
@@ -155,6 +168,7 @@ export class AuthService {
    * (le jeton ne contient que `sub`).
    */
   async me(utilisateurId: string): Promise<UserProfileResponse> {
+    if (estInvite(utilisateurId)) return this.profilInvite(utilisateurId);
     const utilisateur = await this.utilisateursService.findById(utilisateurId);
     const perimetre = utilisateur ? await this.accesService.resoudre(utilisateurId) : null;
     if (!utilisateur || !perimetre) {
@@ -172,6 +186,25 @@ export class AuthService {
       estAdminPlateforme: perimetre.estAdminPlateforme,
       ecolesAdministrees: perimetre.ecolesAdministrees,
       permissionsParEcole: perimetre.permissionsParEcole,
+      invite: false,
+    };
+  }
+
+  private async profilInvite(inviteId: string): Promise<UserProfileResponse> {
+    const perimetre = await this.accesService.resoudre(inviteId);
+    if (!perimetre) throw new UnauthorizedException('Identifiants invalides');
+    return {
+      id: inviteId,
+      email: '',
+      nom: 'Invité',
+      prenom: null,
+      ecoleId: '',
+      statut: StatutUtilisateur.ACTIF,
+      permissions: perimetre.permissions,
+      estAdminPlateforme: false,
+      ecolesAdministrees: [],
+      permissionsParEcole: {},
+      invite: true,
     };
   }
 

@@ -26,6 +26,7 @@ export function createMemoApi(client: ApiClient) {
     loginGoogle: (idToken: string) => request<Session>('/auth/google', { method: 'POST', body: { idToken }, auth: false }),
     loginPassword: (email: string, motDePasse: string) =>
       request<Session>('/auth/login', { method: 'POST', body: { email, motDePasse }, auth: false }),
+    loginGuest: () => request<Session>('/auth/invite', { method: 'POST', auth: false }),
     logout: (refreshToken: string) => request<void>('/auth/logout', { method: 'POST', body: { refreshToken } }),
     me: () => request<Profil>('/auth/me'),
 

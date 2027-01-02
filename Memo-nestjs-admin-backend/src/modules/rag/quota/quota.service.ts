@@ -10,6 +10,7 @@ import {
   EvenementQuestionRefusee,
   EvenementQuotaAlerte,
 } from '../../../shared/events/noms-evenements';
+import { ECOLE_INVITES } from '../../../shared/acces/invite';
 import { ParametresPeriode, QuotaRepository, UsageEcole, UsageUtilisateur } from './quota.repository';
 
 /** Résultat d'une réservation, à confirmer (rien à faire) ou à annuler si la génération échoue. */
@@ -55,12 +56,16 @@ export interface EtatQuota {
  * - Réservation atomique juste avant l'appel au modèle (verrou sur la ligne de l'école) ;
  *   annulée si la génération échoue.
  * - `blocage` : refus clair + `question.refusee` ; `alerte` : la question passe, avec avertissement.
+ * - Invités (sans compte) : quota à part, jamais pris sur celui d'une école. Toujours bloquant :
+ *   INVITE_QUESTIONS_MOIS par invité, INVITE_QUESTIONS_MOIS_TOTAL pour tous les invités réunis.
  * - `quota.alerte` au seuil, puis à 100 %, une seule fois par mois et par portée.
  */
 @Injectable()
 export class QuotaService {
   private readonly logger = new Logger(QuotaService.name);
   private readonly fuseau: string;
+  private readonly partInvite: number;
+  private readonly quotaInvites: number;
 
   constructor(
     private readonly repository: QuotaRepository,
@@ -70,6 +75,20 @@ export class QuotaService {
     config: ConfigService,
   ) {
     this.fuseau = config.get<string>('QUOTA_FUSEAU') || 'Africa/Douala';
+    this.partInvite = Number(config.get('INVITE_QUESTIONS_MOIS') ?? 20);
+    this.quotaInvites = Number(config.get('INVITE_QUESTIONS_MOIS_TOTAL') ?? 1000);
+  }
+
+  /** Limite, mode et seuil : ceux de l'école, ou ceux des invités. */
+  private async reglages(ecoleId: string) {
+    if (ecoleId === ECOLE_INVITES) {
+      return {
+        quota_questions_mois: this.quotaInvites,
+        mode_depassement: ModeDepassement.BLOCAGE,
+        seuil_alerte_pct: 80,
+      };
+    }
+    return this.ecoles.findById(ecoleId);
   }
 
   /** La personne est-elle hors quota (administrateur de son école ou de la plateforme) ? */
@@ -97,7 +116,7 @@ export class QuotaService {
     };
     if (!ecoleId || this.estExempte(perimetre)) return base;
 
-    const ecole = await this.ecoles.findById(ecoleId);
+    const ecole = await this.reglages(ecoleId);
     const quota = ecole?.quota_questions_mois ?? null;
     const mode = ecole?.mode_depassement ?? ModeDepassement.ALERTE;
     const seuil = ecole?.seuil_alerte_pct ?? 80;
@@ -133,7 +152,7 @@ export class QuotaService {
             codeRefus === 'quota_utilisateur'
               ? `Vous avez atteint votre quota de ${part} question${part === 1 ? '' : 's'} pour ce mois. ` +
                 `Il sera renouvelé le ${dateReinitialisation(periode)}.`
-              : `Le quota de questions de votre école est épuisé pour ce mois. ` +
+              : `Le quota de questions ${ecoleId === ECOLE_INVITES ? 'des invités' : 'de votre école'} est épuisé pour ce mois. ` +
                 `Il sera renouvelé le ${dateReinitialisation(periode)}.`,
         } as Reservation;
       }
@@ -206,7 +225,7 @@ export class QuotaService {
     }
     const ecoleId = perimetre.ecoleRattachementId;
     const [ecole, usageEcole, usagePersonne] = await Promise.all([
-      this.ecoles.findById(ecoleId),
+      this.reglages(ecoleId),
       this.repository.lireEcole(ecoleId, periode),
       this.repository.lireUtilisateur(perimetre.utilisateurId, periode),
     ]);
@@ -233,6 +252,7 @@ export class QuotaService {
 
   private async parametres(ecoleId: string, periode: string, quota: number | null): Promise<ParametresPeriode> {
     if (quota === null) return { ecoleId, periode, quota, nbComptes: 0, part: null };
+    if (ecoleId === ECOLE_INVITES) return { ecoleId, periode, quota, nbComptes: 0, part: this.partInvite };
     const nbComptes = await this.utilisateurs.compterComptesQuota(ecoleId);
     return { ecoleId, periode, quota, nbComptes, part: calculerPart(quota, nbComptes) };
   }

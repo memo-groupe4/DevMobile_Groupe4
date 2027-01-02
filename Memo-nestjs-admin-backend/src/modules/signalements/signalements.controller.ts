@@ -13,6 +13,7 @@ import {
   TraiterSignalementDto,
 } from './dto/signalement.dto';
 import { Permissions } from '../../shared/decorators/permissions.decorator';
+import { AccessibleInvite } from '../../shared/decorators/accessible-invite.decorator';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { Perimetre } from '../../shared/decorators/perimetre.decorator';
 import { PerimetreAppelant } from '../../shared/acces/perimetre';
@@ -32,6 +33,7 @@ export class SignalementsController {
 
   @Post()
   @Permissions()
+  @AccessibleInvite()
   @ApiOperation({ summary: 'Signaler une réponse fausse ou inadaptée (une fois par réponse)' })
   @ApiResponse({ status: HttpStatus.CREATED, type: MonSignalementDto })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Réponse introuvable (ou d’une autre personne)' })
@@ -42,6 +44,7 @@ export class SignalementsController {
 
   @Get('moi')
   @Permissions()
+  @AccessibleInvite()
   @ApiOperation({ summary: 'Mes signalements et leur statut' })
   @ApiResponse({ status: HttpStatus.OK, type: PaginatedMesSignalementsDto })
   mesSignalements(
