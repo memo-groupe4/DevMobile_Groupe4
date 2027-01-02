@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 import AppText from '@/components/AppText';
 import { IconButton } from '@/components/Buttons';
 import { Card, Divider, MenuCard } from '@/components/Cards';
@@ -72,7 +73,7 @@ export default function ProfileView() {
       <MenuCard title={tr('Paramètres de l’application')} description={tr('Apparence, langue, hors ligne, notifications')} icon="settings-outline" onPress={() => router.navigate('/settings')} />
       <MenuCard title={tr('Confidentialité et sécurité')} description={tr('Gérer vos données et votre accès')} icon="shield-checkmark-outline" onPress={() => router.navigate('/security')} />
       <MenuCard title={tr('Aide et assistance')} description={tr('Questions fréquentes, nous contacter')} icon="help-circle-outline" onPress={() => router.navigate('/help')} />
-      <MenuCard title={tr('À propos de Mémo')} description={tr('Version 1.0.0 • Plus d’informations')} icon="information-circle-outline" onPress={() => router.navigate('/about')} />
+      <MenuCard title={tr('À propos de Mémo')} description={tr('Version {0} • Plus d’informations', Constants.expoConfig?.version ?? '1.0.1')} icon="information-circle-outline" onPress={() => router.navigate('/about')} />
       {guest ? null : <MenuCard title={tr('Se déconnecter')} description={tr('Quitter votre compte sur cet appareil')} icon="log-out-outline" danger onPress={logout} />}
     </Screen>
   );

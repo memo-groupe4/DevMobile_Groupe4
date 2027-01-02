@@ -440,7 +440,7 @@ export const EN = {
   'Confidentialité et sécurité': 'Privacy and security',
   'Gérer vos données et votre accès': 'Manage your data and access',
   'Questions fréquentes, nous contacter': 'FAQ, contact us',
-  'Version 1.0.0 • Plus d’informations': 'Version 1.0.0 • More information',
+  'Version {0} • Plus d’informations': 'Version {0} • More information',
   'Administrateur plateforme': 'Platform administrator',
   'Administrateur d’école': 'School administrator',
   'Contributeur': 'Contributor',
